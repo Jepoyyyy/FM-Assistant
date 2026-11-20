@@ -279,5 +279,110 @@ mod tests {
         assert!(json.contains("\"vec1Capacity\":12"));
         assert!(json.contains("\"hasUndo\":true"));
     }
+
+    #[test]
+    fn test_compute_updated_vec1_entries_all_cases() {
+        use app_lib::fm_core::editor_relations::{
+            compute_updated_vec1_entries, Vec1RawEntry, REL_TYPE_2ND_NAT, REL_TYPE_CAP_ELIG,
+            REL_TYPE_DISPOSABLE_4700, REL_TYPE_HGC, REL_TYPE_HGN,
+        };
+
+        let make_entry = |target_ptr: u64, rel_type: u16| Vec1RawEntry {
+            target_ptr,
+            flags: 0xFF00_0000_0000_0000 | ((rel_type as u64) << 16),
+        };
+
+        // a) Overwriting existing 0x0908, 0x4608, 0x4801 target pointers in-place
+        let current_a = vec![
+            make_entry(0x1001, REL_TYPE_2ND_NAT),
+            make_entry(0x2001, REL_TYPE_HGN),
+            make_entry(0x3001, REL_TYPE_HGC),
+        ];
+        let updated_a = compute_updated_vec1_entries(
+            &current_a,
+            4,
+            Some(&[0x1099]),
+            Some(&[0x2099]),
+            Some(&[0x3099]),
+            false,
+        )
+        .unwrap();
+        assert_eq!(updated_a.len(), 3);
+        assert_eq!(updated_a[0].target_ptr, 0x1099);
+        assert_eq!(updated_a[0].rel_type(), REL_TYPE_2ND_NAT);
+        assert_eq!(updated_a[1].target_ptr, 0x2099);
+        assert_eq!(updated_a[1].rel_type(), REL_TYPE_HGN);
+        assert_eq!(updated_a[2].target_ptr, 0x3099);
+        assert_eq!(updated_a[2].rel_type(), REL_TYPE_HGC);
+
+        // b) Removing 0x6808 cap entries when clear_foreign_cap_relations = true
+        let current_b = vec![
+            make_entry(0x1001, REL_TYPE_2ND_NAT),
+            make_entry(0x4001, REL_TYPE_CAP_ELIG),
+            make_entry(0x4002, REL_TYPE_CAP_ELIG),
+        ];
+        let updated_b =
+            compute_updated_vec1_entries(&current_b, 4, None, None, None, true).unwrap();
+        assert_eq!(updated_b.len(), 1);
+        assert_eq!(updated_b[0].rel_type(), REL_TYPE_2ND_NAT);
+        assert!(!updated_b.iter().any(|e| e.rel_type() == REL_TYPE_CAP_ELIG));
+
+        // c) Appending new relation entries when current.len() < capacity
+        let current_c = vec![make_entry(0x1001, REL_TYPE_2ND_NAT)];
+        let updated_c = compute_updated_vec1_entries(
+            &current_c,
+            4,
+            Some(&[0x1001, 0x1002]),
+            Some(&[0x2001]),
+            None,
+            false,
+        )
+        .unwrap();
+        assert_eq!(updated_c.len(), 3);
+        assert_eq!(updated_c[1].target_ptr, 0x1002);
+        assert_eq!(updated_c[1].rel_type(), REL_TYPE_2ND_NAT);
+        assert_eq!(updated_c[2].target_ptr, 0x2001);
+        assert_eq!(updated_c[2].rel_type(), REL_TYPE_HGN);
+
+        // d) Recycling disposable 0x4700 slot and null (0, 0) slot when current.len() == capacity
+        let current_d = vec![
+            make_entry(0x9001, REL_TYPE_DISPOSABLE_4700),
+            Vec1RawEntry {
+                target_ptr: 0,
+                flags: 0,
+            },
+            make_entry(0x1001, REL_TYPE_2ND_NAT),
+        ];
+        let updated_d = compute_updated_vec1_entries(
+            &current_d,
+            3,
+            None,
+            Some(&[0x2001]),
+            Some(&[0x3001]),
+            false,
+        )
+        .unwrap();
+        assert_eq!(updated_d.len(), 3);
+        assert_eq!(updated_d[0].target_ptr, 0x2001);
+        assert_eq!(updated_d[0].rel_type(), REL_TYPE_HGN);
+        assert_eq!(updated_d[1].target_ptr, 0x3001);
+        assert_eq!(updated_d[1].rel_type(), REL_TYPE_HGC);
+        assert_eq!(updated_d[2].target_ptr, 0x1001);
+
+        // e) Returning Err(...) when current.len() == capacity and no 0x4700/null slots exist
+        let current_e = vec![
+            make_entry(0x1001, REL_TYPE_2ND_NAT),
+            make_entry(0x2001, REL_TYPE_HGN),
+        ];
+        let err_e = compute_updated_vec1_entries(
+            &current_e,
+            2,
+            None,
+            None,
+            Some(&[0x3001]),
+            false,
+        );
+        assert!(err_e.is_err());
+    }
 }
 

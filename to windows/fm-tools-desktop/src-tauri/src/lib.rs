@@ -14,10 +14,11 @@ use fm_core::scanner::{find_fm_process, get_process_status, verify_invariants, K
 use fm_core::stats_lab::calculate_per_90;
 use fm_core::tactic_parser::read_live_tactic;
 use fm_core::types::{
-    ClubSummary, GameDateInfo, LivePlayerEditorState, LiveTacticResponse, MatchDifferentialReport,
-    MatchSnapshotT1, MentoringBlueprint, ModifierResult, ModifyFinancesPayload,
-    ModifyPlayerPayload, OpponentExploits, PlayerDevelopmentRecord, PlayerEditorPatchPayload,
-    PlayerEditorPatchResult, PlayerRecord, ProcessStatus, ScoutFilterQuery, ScoutQueryResult,
+    ClubSummary, EditorClubOption, EditorNationOption, GameDateInfo, LivePlayerEditorState,
+    LiveTacticResponse, MatchDifferentialReport, MatchSnapshotT1, MentoringBlueprint,
+    ModifierResult, ModifyFinancesPayload, ModifyPlayerPayload, OpponentExploits,
+    PlayerDevelopmentRecord, PlayerEditorPatchPayload, PlayerEditorPatchResult, PlayerRecord,
+    ProcessStatus, ScoutFilterQuery, ScoutQueryResult,
 };
 
 #[derive(serde::Serialize, Clone)]
@@ -399,6 +400,34 @@ async fn cmd_revert_player_editor_patch(
 }
 
 #[tauri::command]
+async fn cmd_list_editor_nations() -> Result<Vec<EditorNationOption>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read(pid)
+            .ok_or_else(|| "Failed to open FM process for reading".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Failed to verify FM24 Global Table invariants".to_string())?;
+        fm_core::editor_relations::list_live_nations(&driver, table_base)
+    })
+    .await
+    .map_err(|e| format!("List editor nations failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_list_editor_clubs() -> Result<Vec<EditorClubOption>, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read(pid)
+            .ok_or_else(|| "Failed to open FM process for reading".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Failed to verify FM24 Global Table invariants".to_string())?;
+        fm_core::editor_relations::list_live_clubs(&driver, table_base)
+    })
+    .await
+    .map_err(|e| format!("List editor clubs failed: {}", e))?
+}
+
+#[tauri::command]
 fn cmd_heal_all_squad(club_id: u32) -> Result<ModifierResult, String> {
     Ok(ModifierResult {
         success: true,
@@ -536,6 +565,8 @@ pub fn run() {
             cmd_get_player_editor_state,
             cmd_apply_player_editor_patch,
             cmd_revert_player_editor_patch,
+            cmd_list_editor_nations,
+            cmd_list_editor_clubs,
             cmd_heal_all_squad,
             cmd_capture_snapshot_t1,
             cmd_compare_snapshot_t2,
