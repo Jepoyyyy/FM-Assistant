@@ -433,7 +433,7 @@ fn create_dev_player(
     imp: u8,
     inj: u8,
 ) -> PlayerRecord {
-    let mut attributes = HashMap::new();
+    let mut attributes = std::collections::HashMap::new();
     attributes.insert("professionalism".to_string(), prof);
     attributes.insert("ambition".to_string(), amb);
     attributes.insert("determination".to_string(), det);
@@ -474,11 +474,13 @@ fn create_dev_player(
         positions: vec![super::types::PositionFamiliarity {
             position: pos.to_string(),
             rating: 20,
+            familiarity: "Natural".to_string(),
         }],
         left_foot: 15,
         right_foot: 18,
         personality,
         attributes,
+        ..Default::default()
     }
 }
 

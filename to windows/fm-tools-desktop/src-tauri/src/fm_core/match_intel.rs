@@ -477,7 +477,7 @@ fn create_test_player(
     left_foot: u8,
     right_foot: u8,
 ) -> PlayerRecord {
-    let mut attributes = HashMap::new();
+    let mut attributes = std::collections::HashMap::new();
     attributes.insert("pace".to_string(), pace);
     attributes.insert("acceleration".to_string(), accel);
     attributes.insert("jumpingReach".to_string(), jump);
@@ -508,11 +508,13 @@ fn create_test_player(
         positions: vec![super::types::PositionFamiliarity {
             position: position.to_string(),
             rating: 20,
+            familiarity: "Natural".to_string(),
         }],
         left_foot,
         right_foot,
         personality: "Determined".to_string(),
         attributes,
+        ..Default::default()
     }
 }
 

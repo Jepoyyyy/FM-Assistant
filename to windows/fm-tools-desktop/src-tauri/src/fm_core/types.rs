@@ -23,29 +23,47 @@ pub struct GameDateInfo {
     pub is_pre_season: bool,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PositionFamiliarity {
     pub position: String,
     pub rating: u8,
+    #[serde(default)]
+    pub familiarity: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct PlayerRecord {
     pub id: u32,
     pub person_address: u64,
     pub full_name: String,
+    #[serde(default)]
+    pub legal_full_name: Option<String>,
     pub club_id: u32,
     pub club_name: String,
+    #[serde(default)]
+    pub division: String,
     pub age: u8,
     pub ca: u8,
     pub pa: u8,
     pub rpa: f32,
     pub nationality: String,
+    #[serde(default)]
+    pub nation_code: String,
     pub is_eu_national: bool,
     pub condition: u8,
     pub sharpness: u8,
     pub wage_per_week: u32,
+    #[serde(default)]
+    pub display_value: i32,
+    #[serde(default)]
+    pub height_cm: u16,
+    #[serde(default)]
+    pub weight_kg: u16,
     pub contract_expires_year: u16,
+    #[serde(default)]
+    pub contract_expiry: Option<String>,
+    #[serde(default)]
+    pub is_on_loan: bool,
     pub positions: Vec<PositionFamiliarity>,
     pub left_foot: u8,
     pub right_foot: u8,
