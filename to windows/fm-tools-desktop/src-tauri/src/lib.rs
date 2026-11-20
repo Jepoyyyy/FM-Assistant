@@ -542,6 +542,125 @@ async fn cmd_get_mentoring_blueprint(
         .map_err(|e| format!("Mentoring blueprint task failed: {}", e))?
 }
 
+#[tauri::command]
+async fn cmd_get_player_transfer_state(
+    uid: u32,
+    hint_person_address: Option<u64>,
+) -> Result<fm_core::types::LiveTransferState, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read(pid)
+            .ok_or_else(|| "Failed to open FM process for reading.".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Build invariants check failed.".to_string())?;
+        fm_core::editor_transfers::read_live_transfer_state(
+            &driver,
+            table_base,
+            uid,
+            hint_person_address,
+        )
+    })
+    .await
+    .map_err(|e| format!("Transfer state task failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_execute_permanent_transfer(
+    db: State<'_, InMemoryPlayerDb>,
+    payload: fm_core::types::PermanentTransferPayload,
+) -> Result<fm_core::types::TransferActionResult, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing (run as Administrator if needed).".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Build invariants check failed.".to_string())?;
+        let (result, updated_record) =
+            fm_core::editor_transfers::execute_permanent_transfer(&driver, table_base, payload)?;
+        if let Some(rec) = updated_record {
+            let _ = db.insert_batch(&[rec]);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| format!("Permanent transfer task failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_execute_loan_transfer(
+    db: State<'_, InMemoryPlayerDb>,
+    payload: fm_core::types::LoanTransferPayload,
+) -> Result<fm_core::types::TransferActionResult, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing (run as Administrator if needed).".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Build invariants check failed.".to_string())?;
+        let (result, updated_record) =
+            fm_core::editor_transfers::execute_loan_transfer(&driver, base, table_base, payload)?;
+        if let Some(rec) = updated_record {
+            let _ = db.insert_batch(&[rec]);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| format!("Loan transfer task failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_terminate_player_loan(
+    db: State<'_, InMemoryPlayerDb>,
+    uid: u32,
+    hint_person_address: Option<u64>,
+) -> Result<fm_core::types::TransferActionResult, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing (run as Administrator if needed).".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Build invariants check failed.".to_string())?;
+        let (result, updated_record) = fm_core::editor_transfers::execute_terminate_loan(
+            &driver,
+            table_base,
+            uid,
+            hint_person_address,
+        )?;
+        if let Some(rec) = updated_record {
+            let _ = db.insert_batch(&[rec]);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| format!("Terminate loan task failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_revert_player_transfer(
+    db: State<'_, InMemoryPlayerDb>,
+    uid: u32,
+) -> Result<fm_core::types::TransferActionResult, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing (run as Administrator if needed).".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Build invariants check failed.".to_string())?;
+        let (result, updated_record) =
+            fm_core::editor_transfers::revert_last_transfer_action(&driver, table_base, uid)?;
+        if let Some(rec) = updated_record {
+            let _ = db.insert_batch(&[rec]);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| format!("Revert transfer task failed: {}", e))?
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let db = InMemoryPlayerDb::new().expect("Failed to initialize in-memory SQLite database");
@@ -576,6 +695,11 @@ pub fn run() {
             cmd_get_next_match_intel,
             cmd_get_squad_development_radar,
             cmd_get_mentoring_blueprint,
+            cmd_get_player_transfer_state,
+            cmd_execute_permanent_transfer,
+            cmd_execute_loan_transfer,
+            cmd_terminate_player_loan,
+            cmd_revert_player_transfer,
         ])
         .run(tauri::generate_context!())
         .expect("error while building tauri application");

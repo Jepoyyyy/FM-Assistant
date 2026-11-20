@@ -466,5 +466,191 @@ mod tests {
         assert_eq!(o6[1].id, "end_of_season");
         assert_eq!(o6[1].iso_date, "2032-06-30");
     }
+
+    #[test]
+    fn test_build_loan_contract_bytes_layout() {
+        use app_lib::fm_core::editor_transfers::build_loan_contract_bytes;
+        let vt = 0x145C78638u64;
+        let person = 0x2000_0000_1234u64;
+        let team = 0x2000_0000_5678u64;
+        let bytes = build_loan_contract_bytes(vt, person, team, 45000, 10000, 25000, 0x03, 236, 2030, 30, 2031);
+        assert_eq!(bytes.len(), 0xE8);
+        assert_eq!(u64::from_le_bytes(bytes[0x00..0x08].try_into().unwrap()), vt);
+        assert_eq!(u64::from_le_bytes(bytes[0x08..0x10].try_into().unwrap()), person);
+        assert_eq!(u64::from_le_bytes(bytes[0x10..0x18].try_into().unwrap()), team);
+        assert_eq!(i32::from_le_bytes(bytes[0x18..0x1C].try_into().unwrap()), 45000);
+        assert_eq!(i32::from_le_bytes(bytes[0xBC..0xC0].try_into().unwrap()), 45000);
+        assert_eq!(i32::from_le_bytes(bytes[0xB4..0xB8].try_into().unwrap()), 10000);
+        assert_eq!(i32::from_le_bytes(bytes[0xB8..0xBC].try_into().unwrap()), 25000);
+        assert_eq!(u16::from_le_bytes(bytes[0x3C..0x3E].try_into().unwrap()), 236);
+        assert_eq!(u16::from_le_bytes(bytes[0x3E..0x40].try_into().unwrap()), 2030);
+        assert_eq!(u16::from_le_bytes(bytes[0x40..0x42].try_into().unwrap()), 30);
+        assert_eq!(u16::from_le_bytes(bytes[0x42..0x44].try_into().unwrap()), 2031);
+        assert_eq!(u16::from_le_bytes(bytes[0x44..0x46].try_into().unwrap()), 236);
+        assert_eq!(u16::from_le_bytes(bytes[0x46..0x48].try_into().unwrap()), 2030);
+        assert_eq!(bytes[0x4C], 0x03);
+        assert_eq!(bytes[0x4E], 0x03);
+        assert!(bytes[0x60..0x80].iter().all(|&b| b == 0));
+    }
+
+    #[test]
+    fn test_playing_time_options_and_validation() {
+        use app_lib::fm_core::editor_transfers::{is_valid_playing_time_code, playing_time_options_for_player};
+        let outfield = playing_time_options_for_player(false);
+        let gk = playing_time_options_for_player(true);
+        assert_eq!(outfield.len(), 9);
+        assert_eq!(gk.len(), 9);
+        assert!(outfield.iter().all(|o| o.category == "outfield"));
+        assert!(gk.iter().all(|o| o.category == "goalkeeper"));
+        assert!(is_valid_playing_time_code(0x0F, true));
+        assert!(!is_valid_playing_time_code(0x0F, false));
+        assert!(is_valid_playing_time_code(0x03, false));
+        assert!(!is_valid_playing_time_code(0x03, true));
+        assert!(is_valid_playing_time_code(0x01, false));
+        assert!(is_valid_playing_time_code(0x01, true));
+        assert!(is_valid_playing_time_code(0x02, false));
+        assert!(is_valid_playing_time_code(0x02, true));
+        assert!(!is_valid_playing_time_code(0xFF, false));
+        assert!(!is_valid_playing_time_code(0xFF, true));
+    }
+
+    #[test]
+    fn test_compute_squad_vec_remove() {
+        use app_lib::fm_core::editor_transfers::compute_squad_vec_remove;
+        let entries = vec![0x100, 0x200, 0x300];
+        let (res, removed) = compute_squad_vec_remove(&entries, 0x200);
+        assert!(removed);
+        assert_eq!(res, vec![0x100, 0x300]);
+
+        let (res2, removed2) = compute_squad_vec_remove(&entries, 0x999);
+        assert!(!removed2);
+        assert_eq!(res2, entries);
+    }
+
+    #[test]
+    fn test_compute_squad_vec_add() {
+        use app_lib::fm_core::editor_transfers::compute_squad_vec_add;
+        let entries = vec![0x100, 0x200];
+        let (dedup, realloc0) = compute_squad_vec_add(&entries, 2, 0x200);
+        assert!(!realloc0);
+        assert_eq!(dedup, vec![0x100, 0x200]);
+
+        let (added_no_realloc, realloc1) = compute_squad_vec_add(&entries, 4, 0x300);
+        assert!(!realloc1);
+        assert_eq!(added_no_realloc, vec![0x100, 0x200, 0x300]);
+
+        let (added_realloc, realloc2) = compute_squad_vec_add(&entries, 2, 0x300);
+        assert!(realloc2);
+        assert_eq!(added_realloc, vec![0x100, 0x200, 0x300]);
+    }
+
+    #[test]
+    fn test_compute_finance_settlement() {
+        use app_lib::fm_core::editor_transfers::compute_finance_settlement;
+        let (bb, sb, btb, stb) = compute_finance_settlement(10_000_000, 5_000_000, Some(3_000_000), Some((2_000_000, 50)), 4_000_000);
+        assert_eq!(bb, 6_000_000);
+        assert_eq!(sb, 9_000_000);
+        assert_eq!(btb, Some(0)); // clamped at 0
+        assert_eq!(stb, Some(4_000_000)); // 50% of 4M = 2M
+
+        let (bb2, sb2, btb2, stb2) = compute_finance_settlement(1_000_000, 2_000_000, None, None, 500_000);
+        assert_eq!(bb2, 500_000);
+        assert_eq!(sb2, 2_500_000);
+        assert_eq!(btb2, None);
+        assert_eq!(stb2, None);
+    }
+
+    #[test]
+    fn test_validate_permanent_transfer_input() {
+        use app_lib::fm_core::editor_transfers::validate_permanent_transfer_input;
+        let c1 = 0x2000_0000_1000u64;
+        let c2 = 0x2000_0000_2000u64;
+        assert!(validate_permanent_transfer_input(0, c2, false, 1000).is_err());
+        assert!(validate_permanent_transfer_input(c1, c1, false, 1000).is_err());
+        assert!(validate_permanent_transfer_input(c1, c2, true, 1000).is_err());
+        assert!(validate_permanent_transfer_input(c1, c2, false, -1).is_err());
+        assert!(validate_permanent_transfer_input(c1, c2, false, 0).is_ok());
+        assert!(validate_permanent_transfer_input(c1, c2, false, 5_000_000).is_ok());
+    }
+
+    #[test]
+    fn test_validate_loan_transfer_input_hard_block_and_cutoffs() {
+        use app_lib::fm_core::calendar::date_to_day_of_year;
+        use app_lib::fm_core::editor_transfers::validate_loan_transfer_input;
+        let c1 = 0x2000_0000_1000u64;
+        let c2 = 0x2000_0000_2000u64;
+
+        // Hard-block when live_date == None
+        let err_none = validate_loan_transfer_input(c1, c2, false, 0, 0, 0x03, false, "end_of_season", None).unwrap_err();
+        assert!(err_none.contains("dataUndefine"));
+
+        // Reject winter_window on 30 Jan 2031 and 15 Feb 2031
+        let d_jan30 = date_to_day_of_year(2031, 1, 30).unwrap();
+        assert!(validate_loan_transfer_input(c1, c2, false, 0, 0, 0x03, false, "winter_window", Some((d_jan30, 2031))).is_err());
+        let d_feb15 = date_to_day_of_year(2031, 2, 15).unwrap();
+        assert!(validate_loan_transfer_input(c1, c2, false, 0, 0, 0x03, false, "winter_window", Some((d_feb15, 2031))).is_err());
+
+        // Accept winter_window on 24 Aug 2030 and 29 Jan 2031
+        let d_aug24 = date_to_day_of_year(2030, 8, 24).unwrap();
+        let ok1 = validate_loan_transfer_input(c1, c2, false, 1000, 2000, 0x03, false, "winter_window", Some((d_aug24, 2030))).unwrap();
+        assert_eq!(ok1.iso_date, "2031-01-30");
+        let d_jan29 = date_to_day_of_year(2031, 1, 29).unwrap();
+        let ok2 = validate_loan_transfer_input(c1, c2, false, 1000, 2000, 0x03, false, "winter_window", Some((d_jan29, 2031))).unwrap();
+        assert_eq!(ok2.iso_date, "2031-01-30");
+
+        // Reject negative monthly fees, already on loan, invalid playing time
+        assert!(validate_loan_transfer_input(c1, c2, false, -1, 0, 0x03, false, "end_of_season", Some((d_aug24, 2030))).is_err());
+        assert!(validate_loan_transfer_input(c1, c2, false, 0, -1, 0x03, false, "end_of_season", Some((d_aug24, 2030))).is_err());
+        assert!(validate_loan_transfer_input(c1, c2, true, 0, 0, 0x03, false, "end_of_season", Some((d_aug24, 2030))).is_err());
+        assert!(validate_loan_transfer_input(c1, c2, false, 0, 0, 0x0F, false, "end_of_season", Some((d_aug24, 2030))).is_err());
+    }
+
+    #[test]
+    fn test_transfer_dto_camel_case_serialization() {
+        use app_lib::fm_core::types::{LoanTransferPayload, PermanentTransferPayload, PlayingTimeOption, TransferActionResult};
+        let pt = PlayingTimeOption { code: 0x01, label: "Star Player".to_string(), category: "outfield".to_string() };
+        let pt_json = serde_json::to_string(&pt).unwrap();
+        assert!(pt_json.contains("\"code\":1"));
+
+        let perm = PermanentTransferPayload { uid: 1, hint_person_address: None, destination_club_ptr: 0x2000, transfer_fee: 500000 };
+        let perm_json = serde_json::to_string(&perm).unwrap();
+        assert!(perm_json.contains("destinationClubPtr"));
+        assert!(perm_json.contains("transferFee"));
+
+        let loan = LoanTransferPayload {
+            uid: 1,
+            hint_person_address: Some(0x1000),
+            destination_club_ptr: 0x2000,
+            playing_monthly_fee: 10000,
+            unused_monthly_fee: 20000,
+            agreed_playing_time: 0x03,
+            loan_end_option: "end_of_season".to_string(),
+        };
+        let loan_json = serde_json::to_string(&loan).unwrap();
+        assert!(loan_json.contains("playingMonthlyFee"));
+        assert!(loan_json.contains("unusedMonthlyFee"));
+        assert!(loan_json.contains("agreedPlayingTime"));
+        assert!(loan_json.contains("loanEndOption"));
+
+        let res = TransferActionResult { success: true, action: "permanent".to_string(), message: "ok".to_string(), state: None };
+        let res_json = serde_json::to_string(&res).unwrap();
+        assert!(res_json.contains("\"success\":true"));
+    }
+
+    #[test]
+    fn test_has_transfer_undo_default_false() {
+        use app_lib::fm_core::editor_transfers::has_transfer_undo;
+        assert!(!has_transfer_undo(999_888_777));
+    }
+
+    #[test]
+    fn test_build_loan_contract_bytes_unused_matches_playing_wage() {
+        use app_lib::fm_core::editor_transfers::build_loan_contract_bytes;
+        let bytes = build_loan_contract_bytes(0x145C78638, 0x2000_0000_0000, 0x2000_0000_1000, 123_456, 0, 0, 0x0F, 1, 2028, 181, 2028);
+        let playing_wage = i32::from_le_bytes(bytes[0x18..0x1C].try_into().unwrap());
+        let unused_wage = i32::from_le_bytes(bytes[0xBC..0xC0].try_into().unwrap());
+        assert_eq!(playing_wage, 123_456);
+        assert_eq!(unused_wage, 123_456);
+    }
 }
 

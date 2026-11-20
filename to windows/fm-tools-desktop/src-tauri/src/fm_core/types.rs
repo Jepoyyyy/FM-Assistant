@@ -1,3 +1,4 @@
+use super::calendar::LoanEndDateOption;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -400,5 +401,72 @@ pub struct MentorTransferTarget {
     pub club: String,
     pub professionalism: u8,
     pub estimated_value: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayingTimeOption {
+    pub code: u8,
+    pub label: String,
+    pub category: String, // "outfield" | "goalkeeper"
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LiveTransferState {
+    pub uid: u32,
+    pub person_address: u64,
+    pub player_data_base: u64,
+    pub full_name: String,
+    pub primary_position: String,
+    pub is_goalkeeper: bool,
+    pub current_club_ptr: u64,
+    pub current_club_id: u32,
+    pub current_club_name: String,
+    pub current_team_ptr: u64,
+    pub current_wage_per_week: u32,
+    pub contract_expiry: Option<String>,
+    pub is_on_loan: bool,
+    pub loan_club_ptr: Option<u64>,
+    pub loan_club_name: Option<String>,
+    pub loan_end_date: Option<String>,
+    pub loan_playing_monthly_fee: Option<i32>,
+    pub loan_unused_monthly_fee: Option<i32>,
+    pub loan_agreed_playing_time: Option<u8>,
+    pub in_game_date: String,
+    pub in_game_iso_date: Option<String>,
+    pub loan_end_options: Vec<LoanEndDateOption>,
+    pub playing_time_options: Vec<PlayingTimeOption>,
+    pub has_transfer_undo: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PermanentTransferPayload {
+    pub uid: u32,
+    pub hint_person_address: Option<u64>,
+    pub destination_club_ptr: u64,
+    pub transfer_fee: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LoanTransferPayload {
+    pub uid: u32,
+    pub hint_person_address: Option<u64>,
+    pub destination_club_ptr: u64,
+    pub playing_monthly_fee: i32,
+    pub unused_monthly_fee: i32,
+    pub agreed_playing_time: u8,
+    pub loan_end_option: String, // "winter_window" | "end_of_season"
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TransferActionResult {
+    pub success: bool,
+    pub action: String,
+    pub message: String,
+    pub state: Option<LiveTransferState>,
 }
 
