@@ -291,6 +291,16 @@ pub struct MentoringGroup {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct ClubSummary {
+    pub club_id: u32,
+    pub club_name: String,
+    pub division: String,
+    pub player_count: usize,
+    pub avg_ca: f32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct MentorTransferTarget {
     pub uid: u32,
     pub name: String,

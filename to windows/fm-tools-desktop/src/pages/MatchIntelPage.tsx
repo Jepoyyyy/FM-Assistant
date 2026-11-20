@@ -1,32 +1,100 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Header } from '../components/Header';
 import { getDesktopApi } from '../bridge/tauriDesktopApi';
-import { OpponentExploits } from '../types/assistant';
+import { ClubSummary, MatchIntelQueryOptions, OpponentExploits } from '../types/assistant';
+
+const FORMATION_PRESETS = [
+  '4-3-3 DM Wide',
+  '4-2-3-1 Gegenpress',
+  '4-4-2 Narrow Diamond',
+  '4-3-1-2 Narrow',
+  '3-4-2-1 Box',
+  '5-3-2 Wing-Backs',
+  '4-4-2 Classic',
+  '3-5-2',
+];
 
 export default function MatchIntelPage() {
   const [data, setData] = useState<OpponentExploits | null>(null);
+  const [clubs, setClubs] = useState<ClubSummary[]>([]);
+  const [clubSearch, setClubSearch] = useState<string>('');
+  const [selectedClubId, setSelectedClubId] = useState<number | undefined>(undefined);
+  const [selectedFormation, setSelectedFormation] = useState<string>('4-3-3 DM Wide');
+  const [formationTouched, setFormationTouched] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(true);
   const [copied, setCopied] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchIntel = async () => {
+  const filteredClubs = useMemo(() => {
+    const q = clubSearch.trim().toLowerCase();
+    if (!q) return clubs;
+    return clubs.filter(
+      (c) => c.clubName.toLowerCase().includes(q) || c.division.toLowerCase().includes(q)
+    );
+  }, [clubs, clubSearch]);
+
+  const loadClubs = async () => {
+    try {
+      const api = getDesktopApi();
+      if (api.listScoutClubs) {
+        const list = await api.listScoutClubs(true);
+        setClubs(list);
+      }
+    } catch (err) {
+      console.warn('Failed to load scout clubs:', err);
+    }
+  };
+
+  const fetchIntel = async (overrideOpts?: MatchIntelQueryOptions) => {
     setLoading(true);
     setError(null);
     try {
       const api = getDesktopApi();
-      const res = await api.getNextMatchIntel();
+      const hasClub = overrideOpts?.opponentClubId !== undefined || selectedClubId !== undefined;
+      const queryOpts: MatchIntelQueryOptions | undefined =
+        overrideOpts ??
+        (hasClub || formationTouched
+          ? { opponentClubId: selectedClubId, opponentFormation: selectedFormation }
+          : undefined);
+      const res = await api.getNextMatchIntel(queryOpts);
       setData(res);
     } catch (err) {
       console.error('Failed to load match intel:', err);
-      setError('Failed to fetch upcoming match intel from FM24.');
+      setError('Failed to fetch opponent match intel from database.');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    loadClubs();
     fetchIntel();
   }, []);
+
+  const handleClubChange = (rawVal: string) => {
+    const parsed = rawVal ? Number(rawVal) : undefined;
+    const nextClubId = parsed && Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
+    setSelectedClubId(nextClubId);
+    fetchIntel(
+      nextClubId || formationTouched
+        ? { opponentClubId: nextClubId, opponentFormation: formationTouched || nextClubId ? selectedFormation : undefined }
+        : undefined
+    );
+  };
+
+  const handleFormationChange = (nextFormation: string) => {
+    setSelectedFormation(nextFormation);
+    setFormationTouched(true);
+    fetchIntel({
+      opponentClubId: selectedClubId,
+      opponentFormation: nextFormation,
+    });
+  };
+
+  const handleRescan = async () => {
+    await loadClubs();
+    await fetchIntel();
+  };
 
   const handleCopyToClipboard = async () => {
     if (!data || !data.oppositionInstructions) return;
@@ -88,18 +156,76 @@ export default function MatchIntelPage() {
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-slate-400 mt-1">
-              Live RAM fixture auto-detection, 5-vector vulnerability extraction, and automated Opposition Instructions cheatsheet.
+              Select opponent club &amp; expected formation from synced SQLite scouting data for 5-vector vulnerability extraction and Opposition Instructions.
             </p>
           </div>
 
           <button
-            onClick={fetchIntel}
+            onClick={handleRescan}
             disabled={loading}
             className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded text-xs font-medium transition-colors flex items-center gap-2 cursor-pointer disabled:opacity-50"
           >
             <span className={`inline-block w-2 h-2 rounded-full ${loading ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'}`} />
             {loading ? 'Scanning RAM...' : 'Re-Scan Opponent'}
           </button>
+        </div>
+
+        {/* Opponent Selector Controls */}
+        <div className="bg-[#111b2e] border border-slate-800 rounded p-4 grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+          <div>
+            <label htmlFor="opponent-club-search" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Filter Opponent Club
+            </label>
+            <input
+              id="opponent-club-search"
+              aria-label="Search opponent club"
+              type="text"
+              value={clubSearch}
+              onChange={(e) => setClubSearch(e.target.value)}
+              placeholder="Filter club or league..."
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="opponent-club-select" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Opponent Club ({filteredClubs.length} available)
+            </label>
+            <select
+              id="opponent-club-select"
+              aria-label="Select opponent club"
+              value={selectedClubId ?? ''}
+              onChange={(e) => handleClubChange(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            >
+              <option value="">-- Pilih Klub Lawan --</option>
+              {filteredClubs.map((c) => (
+                <option key={c.clubId} value={c.clubId}>
+                  {c.clubName}
+                  {c.division ? ` (${c.division})` : ''} — Avg CA {Math.round(c.avgCa)} ({c.playerCount})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="opponent-formation-select" className="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">
+              Expected Opponent Formation
+            </label>
+            <select
+              id="opponent-formation-select"
+              aria-label="Select opponent formation"
+              value={selectedFormation}
+              onChange={(e) => handleFormationChange(e.target.value)}
+              className="w-full px-3 py-2 bg-slate-950 border border-slate-700 rounded text-xs text-slate-100 focus:outline-none focus:border-emerald-500"
+            >
+              {FORMATION_PRESETS.map((f) => (
+                <option key={f} value={f}>
+                  {f}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {error && (
@@ -156,6 +282,20 @@ export default function MatchIntelPage() {
               </div>
             </div>
 
+            {/* Unselected / Empty DB Honest Guidance */}
+            {data.clubId === 0 ? (
+              <div className="bg-[#111b2e] border border-slate-800 rounded p-6 text-center space-y-2">
+                <h3 className="text-sm font-bold text-amber-300 uppercase tracking-wider">
+                  {clubs.length === 0 ? 'Synced Scouting Database Kosong' : 'Pilih Klub Lawan Untuk Dianalisis'}
+                </h3>
+                <p className="text-xs text-slate-300 max-w-2xl mx-auto leading-relaxed">
+                  {clubs.length === 0
+                    ? 'Jalankan Sync Live RAM Database terlebih dahulu di Tactical Builder atau Database Scout agar daftar klub lawan dari FM24 tersedia untuk analisis.'
+                    : 'Pilih klub lawan dan formasi yang diperkirakan pada dropdown di atas untuk menghasilkan 5-vector vulnerability analysis dan Opposition Instructions.'}
+                </p>
+              </div>
+            ) : (
+              <>
             {/* 2. Tactical Recommendation: Structural Overhaul Alert vs Surgical Tweaks */}
             {data.tacticalTweak.isOverhaulRecommended ? (
               <div className="bg-amber-950/30 border-2 border-amber-500/80 rounded p-5 space-y-3">
@@ -345,6 +485,8 @@ export default function MatchIntelPage() {
                 </table>
               </div>
             </div>
+              </>
+            )}
           </>
         )}
       </main>

@@ -26,6 +26,19 @@ export interface TacticalTweakDecision {
   overhaulReasoning?: string;
 }
 
+export interface ClubSummary {
+  clubId: number;
+  clubName: string;
+  division: string;
+  playerCount: number;
+  avgCa: number;
+}
+
+export interface MatchIntelQueryOptions {
+  opponentClubId?: number;
+  opponentFormation?: string;
+}
+
 export interface OpponentExploits {
   clubId: number;
   clubName: string;

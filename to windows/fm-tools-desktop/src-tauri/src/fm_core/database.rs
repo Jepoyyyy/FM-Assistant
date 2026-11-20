@@ -1,6 +1,6 @@
 use rusqlite::{params, Connection};
 use std::sync::{Arc, Mutex};
-use super::types::{PlayerRecord, ScoutFilterQuery, ScoutQueryResult};
+use super::types::{ClubSummary, PlayerRecord, ScoutFilterQuery, ScoutQueryResult};
 
 #[derive(Clone)]
 pub struct InMemoryPlayerDb {
@@ -372,6 +372,56 @@ impl InMemoryPlayerDb {
             rusqlite::params![excluded_club_id],
             |r| Ok((r.get(0)?, r.get(1)?)),
         )
+    }
+
+    pub fn list_clubs_summary(
+        &self,
+        exclude_club_id: Option<u32>,
+        limit: Option<usize>,
+    ) -> Result<Vec<ClubSummary>, rusqlite::Error> {
+        let conn = self.conn.lock().unwrap();
+        let limit_val = limit.unwrap_or(500) as i64;
+
+        let map_row = |r: &rusqlite::Row| -> Result<ClubSummary, rusqlite::Error> {
+            let avg_raw: f64 = r.get(4)?;
+            Ok(ClubSummary {
+                club_id: r.get(0)?,
+                club_name: r.get(1)?,
+                division: r.get::<_, Option<String>>(2)?.unwrap_or_default(),
+                player_count: r.get::<_, i64>(3)? as usize,
+                avg_ca: ((avg_raw * 10.0).round() / 10.0) as f32,
+            })
+        };
+
+        let mut clubs = Vec::new();
+        if let Some(eid) = exclude_club_id.filter(|&id| id > 0) {
+            let mut stmt = conn.prepare(
+                "SELECT club_id, club_name, MAX(COALESCE(division, '')) AS division, COUNT(*) AS player_count, AVG(CAST(ca AS REAL)) AS avg_ca
+                 FROM players
+                 WHERE club_id > 0 AND TRIM(club_name) != '' AND club_name != 'Free Agent' AND club_id != ?1
+                 GROUP BY club_id
+                 ORDER BY avg_ca DESC, player_count DESC
+                 LIMIT ?2",
+            )?;
+            let rows = stmt.query_map(params![eid as i64, limit_val], map_row)?;
+            for row in rows {
+                clubs.push(row?);
+            }
+        } else {
+            let mut stmt = conn.prepare(
+                "SELECT club_id, club_name, MAX(COALESCE(division, '')) AS division, COUNT(*) AS player_count, AVG(CAST(ca AS REAL)) AS avg_ca
+                 FROM players
+                 WHERE club_id > 0 AND TRIM(club_name) != '' AND club_name != 'Free Agent'
+                 GROUP BY club_id
+                 ORDER BY avg_ca DESC, player_count DESC
+                 LIMIT ?1",
+            )?;
+            let rows = stmt.query_map(params![limit_val], map_row)?;
+            for row in rows {
+                clubs.push(row?);
+            }
+        }
+        Ok(clubs)
     }
 }
 

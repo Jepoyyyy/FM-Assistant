@@ -177,5 +177,44 @@ mod tests {
         assert!(json.contains("\"oppositionInstructions\":[]"), "oppositionInstructions missing: {}", json);
         assert!(json.contains("\"tacticalTweak\":{"), "tacticalTweak missing: {}", json);
     }
+
+    #[test]
+    fn test_list_clubs_summary_and_opponent_selection() {
+        let db = InMemoryPlayerDb::new().unwrap();
+
+        let mut user_player = make_test_player(1, "Paris Striker", 22, 145, 165, "STC", 16, 16, 12, 18);
+        user_player.club_id = 10;
+        user_player.club_name = "Paris FC".to_string();
+        user_player.division = "Ligue 1".to_string();
+
+        let mut lyon_cb = make_test_player(2, "Lyon Slow CB", 31, 138, 145, "DC", 14, 13, 10, 18);
+        lyon_cb.club_id = 20;
+        lyon_cb.club_name = "Olympique Lyonnais".to_string();
+        lyon_cb.division = "Ligue 1".to_string();
+        lyon_cb.attributes.insert("pace".to_string(), 9);
+
+        let mut free_agent = make_test_player(3, "Unattached Player", 26, 120, 130, "MC", 12, 12, 12, 18);
+        free_agent.club_id = 0;
+        free_agent.club_name = "Free Agent".to_string();
+
+        db.insert_batch(&[user_player, lyon_cb, free_agent]).unwrap();
+
+        let clubs = db.list_clubs_summary(Some(10), Some(100)).unwrap();
+        assert_eq!(clubs.len(), 1);
+        assert_eq!(clubs[0].club_id, 20);
+        assert_eq!(clubs[0].club_name, "Olympique Lyonnais");
+
+        let unselected = evaluate_next_match_intel(&db, None, None).unwrap();
+        assert_eq!(unselected.club_id, 0);
+        assert_eq!(unselected.club_name, "Select Opponent Club");
+        assert_eq!(unselected.danger_rating, 0);
+
+        let intel = evaluate_next_match_intel(&db, Some(20), Some("4-4-2 Narrow Diamond".to_string())).unwrap();
+        assert_eq!(intel.club_id, 20);
+        assert_eq!(intel.club_name, "Olympique Lyonnais");
+        assert_eq!(intel.formation_name, "4-4-2 Narrow Diamond");
+        assert!(intel.danger_rating >= 1);
+        assert!(intel.top_3_weaknesses.iter().any(|w| w.category == "flank_vacuum"));
+    }
 }
 
