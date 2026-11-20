@@ -120,9 +120,11 @@ export default function TacticsPage() {
         if (res?.running) {
           setLiveStatus('connected');
           setFmVersion(res.version);
+          if (res.pid) setFmPid(res.pid);
         } else {
           setLiveStatus('disconnected');
           setFmVersion(undefined);
+          setFmPid(undefined);
         }
       } catch {
         setLiveStatus('disconnected');
@@ -398,15 +400,15 @@ export default function TacticsPage() {
       try {
         const syncRes = await window.desktopAPI.startStreamingSync();
         if (syncRes.success) {
-          setInGameDate(syncRes.inGameDate || '3 Jun 2028');
-          setTotalSyncedPlayers(syncRes.totalWorldPlayers || 63158);
-          setSyncedClubName(syncRes.clubName || 'Europa FC');
+          setInGameDate(syncRes.inGameDate || 'Live Calendar');
+          setTotalSyncedPlayers(syncRes.totalWorldPlayers || 0);
+          setSyncedClubName(syncRes.clubName || 'Active Club');
           setLastSyncTime(syncRes.syncedAt || new Date().toLocaleTimeString());
           setSyncPercent(100);
           setIsSyncComplete(true);
 
           if (syncRes.players && syncRes.players.length > 0) {
-            handleConfirmLiveSync(syncRes.players, `${syncRes.clubName || 'Europa FC'} (Live RAM)`);
+            handleConfirmLiveSync(syncRes.players, `${syncRes.clubName || 'Active Club'} (Live RAM)`);
           }
 
           if (window.desktopAPI.syncLiveTactic) {

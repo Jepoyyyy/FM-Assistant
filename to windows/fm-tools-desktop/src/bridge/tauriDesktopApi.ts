@@ -9,6 +9,7 @@ import {
   Player,
   TacticSlot,
   Position,
+  PositionalFamiliarity,
   OpponentExploits,
   PlayerDevelopmentRecord,
   MentoringBlueprint,
@@ -277,12 +278,150 @@ interface RawTacticResponse {
   slots: LiveTacticSlot[];
 }
 
+export interface RawRustPositionFamiliarity {
+  position: string;
+  rating: number;
+  familiarity?: string;
+}
+
+export interface RawRustPlayerRecord {
+  id: number;
+  person_address?: number;
+  full_name: string;
+  legal_full_name?: string | null;
+  club_id?: number;
+  club_name?: string;
+  division?: string;
+  age: number;
+  ca: number;
+  pa: number;
+  rpa: number;
+  nationality?: string;
+  nation_code?: string;
+  is_eu_national?: boolean;
+  condition?: number;
+  sharpness?: number;
+  wage_per_week?: number;
+  display_value?: number;
+  height_cm?: number;
+  weight_kg?: number;
+  contract_expires_year?: number;
+  contract_expiry?: string | null;
+  is_on_loan?: boolean;
+  positions?: RawRustPositionFamiliarity[];
+  left_foot?: number;
+  right_foot?: number;
+  personality?: string;
+  attributes?: Record<string, number>;
+}
+
+function ratingToFamiliarity(rating: number): PositionalFamiliarity {
+  if (rating >= 18) return 'Natural';
+  if (rating >= 14) return 'Accomplished';
+  if (rating >= 10) return 'Unconvincing';
+  return 'Awkward';
+}
+
+export function mapRustPlayerRecordToPlayer(r: RawRustPlayerRecord): Player {
+  const name = r.full_name && r.full_name.trim().length > 0 ? r.full_name.trim() : `Player ${r.id}`;
+  const attrs = r.attributes ?? {};
+
+  const mappedPositions = (r.positions ?? [])
+    .map((p) => {
+      const normalizedPos = (p.position === 'SW' ? 'DC' : p.position) as Position;
+      const rating = p.rating ?? 10;
+      const familiarity = (
+        p.familiarity && ['Natural', 'Accomplished', 'Unconvincing', 'Awkward'].includes(p.familiarity)
+          ? p.familiarity
+          : ratingToFamiliarity(rating)
+      ) as PositionalFamiliarity;
+      return {
+        position: normalizedPos,
+        familiarity,
+        rawScore: rating,
+      };
+    })
+    .sort((a, b) => (b.rawScore ?? 0) - (a.rawScore ?? 0));
+
+  const filteredPositions = mappedPositions.filter((p) => (p.rawScore ?? 0) >= 10);
+  const positions =
+    filteredPositions.length > 0
+      ? filteredPositions
+      : mappedPositions.length > 0
+      ? [mappedPositions[0]]
+      : [{ position: 'MC' as Position, familiarity: 'Natural' as PositionalFamiliarity, rawScore: 15 }];
+
+  const normalizedName = name
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]/g, '');
+
+  const club =
+    r.club_name && r.club_name !== 'Active Club' && r.club_name !== 'Free Agent'
+      ? r.club_name
+      : r.club_name === 'Free Agent'
+      ? 'Free Agent'
+      : undefined;
+
+  return {
+    id: `fm-uid-${r.id}`,
+    uid: r.id,
+    name,
+    legalFullName: r.legal_full_name || undefined,
+    age: r.age || 24,
+    club,
+    division: r.division || undefined,
+    nationality: r.nationality || undefined,
+    nationCode: r.nation_code || undefined,
+    ca: r.ca,
+    pa: r.pa,
+    rpa: Math.round(r.rpa || r.ca),
+    condition: r.condition,
+    fitness: r.sharpness,
+    heightCm: r.height_cm || undefined,
+    weightKg: r.weight_kg || undefined,
+    displayValue: r.display_value || undefined,
+    wagePerWeek: r.wage_per_week,
+    contractExpiry:
+      r.contract_expiry || (r.contract_expires_year ? String(r.contract_expires_year) : undefined),
+    isOnLoan: Boolean(r.is_on_loan),
+    leftFoot: r.left_foot,
+    rightFoot: r.right_foot,
+    memoryAddress: r.person_address ? `0x${r.person_address.toString(16)}` : undefined,
+    positions,
+    attributes: attrs,
+    personality: {
+      adaptability: attrs.adaptability ?? 12,
+      ambition: attrs.ambition ?? 12,
+      loyalty: attrs.loyalty ?? 12,
+      pressure: attrs.pressure ?? 12,
+      professionalism: attrs.professionalism ?? 12,
+      sportsmanship: attrs.sportsmanship ?? 12,
+      temperament: attrs.temperament ?? 12,
+      controversy: attrs.controversy ?? 10,
+    },
+    hiddenPlaying: {
+      consistency: attrs.consistency ?? 10,
+      importantMatches: attrs.importantMatches ?? 10,
+      injuryProneness: attrs.injuryProneness ?? 10,
+      versatility: attrs.versatility ?? 10,
+      dirtiness: attrs.dirtiness ?? 10,
+    },
+    importedIdentity: {
+      uid: String(r.id),
+      normalizedName,
+      sourceRow: 0,
+    },
+  };
+}
+
 interface RawScoutQueryResult {
   total_database: number;
   total_filtered: number;
   offset: number;
   limit: number;
-  players: Player[];
+  players: RawRustPlayerRecord[];
   in_game_date: string;
 }
 
@@ -291,7 +430,7 @@ interface RawSyncResult {
   club_name?: string;
   manager_name?: string;
   total_world_players?: number;
-  players?: Player[];
+  players?: RawRustPlayerRecord[];
 }
 
 function isTauriEnvironment(): boolean {
@@ -342,11 +481,14 @@ export function createTauriDesktopApi(): FmDesktopAPI {
         };
       }
       try {
-        const players = await invoke<Player[]>('cmd_sync_live_squad', { clubId: undefined });
+        const playersRaw = await invoke<RawRustPlayerRecord[]>('cmd_sync_live_squad', { clubId: undefined });
+        const players = (playersRaw ?? []).map(mapRustPlayerRecordToPlayer);
+        const clubName = players.find((p) => p.club && p.club !== 'Free Agent')?.club;
         return {
           success: true,
           players,
           count: players.length,
+          clubName,
         };
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
@@ -401,13 +543,14 @@ export function createTauriDesktopApi(): FmDesktopAPI {
       }
       try {
         const res = await invoke<RawScoutQueryResult>('cmd_query_scout_players', { query });
+        const players = (res?.players ?? []).map(mapRustPlayerRecordToPlayer);
         return {
           total: res?.total_filtered ?? 0,
           totalDatabase: res?.total_database ?? 0,
           totalFiltered: res?.total_filtered ?? 0,
           offset: res?.offset ?? 0,
           limit: res?.limit ?? 50,
-          players: res?.players ?? [],
+          players,
           inGameDate: res?.in_game_date ?? 'Live Date',
         };
       } catch (err: unknown) {
@@ -437,14 +580,15 @@ export function createTauriDesktopApi(): FmDesktopAPI {
       }
       try {
         const res = await invoke<RawSyncResult>('cmd_start_database_sync', { forceReload: true });
+        const players = res?.players ? res.players.map(mapRustPlayerRecordToPlayer) : undefined;
         return {
           success: true,
           inGameDate: res?.in_game_date,
           clubName: res?.club_name,
           managerName: res?.manager_name,
           totalWorldPlayers: res?.total_world_players,
-          count: res?.players?.length,
-          players: res?.players,
+          count: players?.length,
+          players,
           syncedAt: new Date().toISOString(),
         };
       } catch (err: unknown) {
