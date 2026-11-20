@@ -3,6 +3,7 @@ pub mod database;
 pub mod development;
 pub mod driver;
 pub mod editor_relations;
+pub mod editor_transfers;
 pub mod match_intel;
 pub mod modifier;
 pub mod player_parser;
