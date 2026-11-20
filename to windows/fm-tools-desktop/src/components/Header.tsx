@@ -58,6 +58,12 @@ export function Header({
                 >
                   <span>Development</span>
                 </Link>
+                <Link
+                  to="/editor"
+                  className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold hover:bg-emerald-500/30 transition-colors flex items-center gap-1"
+                >
+                  <span>Editor</span>
+                </Link>
               </div>
             </div>
           </div>
