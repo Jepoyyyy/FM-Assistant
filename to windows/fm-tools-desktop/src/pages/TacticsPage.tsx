@@ -42,6 +42,16 @@ import {
   TacticAnalysisV2,
 } from '../engine/v2';
 
+const VALID_MENTALITIES: Mentality[] = [
+  'very_defensive',
+  'defensive',
+  'cautious',
+  'balanced',
+  'positive',
+  'attacking',
+  'very_attacking',
+];
+
 export default function TacticsPage() {
   // Skuad aktif (default London Red)
   const [squadName, setSquadName] = useState<string>(DEMO_SQUADS[0].name);
@@ -409,21 +419,51 @@ export default function TacticsPage() {
 
           if (syncRes.players && syncRes.players.length > 0) {
             handleConfirmLiveSync(syncRes.players, `${syncRes.clubName || 'Active Club'} (Live RAM)`);
+          } else {
+            setSyncMessage(
+              `Database synced (${syncRes.totalWorldPlayers ?? 0} players), namun klub aktif manajer tidak ditemukan di RAM — mempertahankan skuad saat ini.`
+            );
           }
 
           if (window.desktopAPI.syncLiveTactic) {
             const tacticRes = await window.desktopAPI.syncLiveTactic();
             if (tacticRes.success && tacticRes.slots && tacticRes.slots.length === 11) {
-              const activePool = syncRes.players ?? players;
-              const hasValidIds = tacticRes.slots.every(
-                (s) => s.assignedPlayerId && activePool.some((p) => p.id === s.assignedPlayerId)
-              );
-              const alignedSlots = hasValidIds
-                ? tacticRes.slots
-                : optimizeSquadAssignmentV2(tacticRes.slots, activePool).assignedSlots;
+              const activePool = syncRes.players && syncRes.players.length > 0 ? syncRes.players : players;
+              const poolIds = new Set(activePool.map((p) => p.id));
+              const usedPlayerIds = new Set<string>();
+              const unmatchedSlots: TacticSlot[] = [];
+
+              for (const slot of tacticRes.slots) {
+                if (
+                  slot.assignedPlayerId &&
+                  poolIds.has(slot.assignedPlayerId) &&
+                  !usedPlayerIds.has(slot.assignedPlayerId)
+                ) {
+                  usedPlayerIds.add(slot.assignedPlayerId);
+                } else {
+                  unmatchedSlots.push({ ...slot, assignedPlayerId: undefined });
+                }
+              }
+
+              let alignedSlots = tacticRes.slots;
+              if (unmatchedSlots.length > 0) {
+                const remainingPool = activePool.filter((p) => !usedPlayerIds.has(p.id));
+                const optimized = optimizeSquadAssignmentV2(unmatchedSlots, remainingPool).assignedSlots;
+                const optimizedBySlotId = new Map(optimized.map((s) => [s.slotId, s]));
+                alignedSlots = tacticRes.slots.map((s) => optimizedBySlotId.get(s.slotId) ?? s);
+              }
               setSlots(alignedSlots);
+
+              if (tacticRes.mentality && VALID_MENTALITIES.includes(tacticRes.mentality as Mentality)) {
+                setTeamInstructions((prev) => ({
+                  ...prev,
+                  mentality: tacticRes.mentality as Mentality,
+                }));
+              }
             }
           }
+        } else if (syncRes.error) {
+          setSyncMessage(`Sync failed: ${syncRes.error}`);
         }
       } catch (err: unknown) {
         const msg = err instanceof Error ? err.message : String(err);

@@ -135,8 +135,8 @@ export function SquadImporterModal({ currentSquadId, onSelectDemo, onConfirmImpo
     setMessage(null);
     try {
       const res = await window.desktopAPI.syncLiveSquad();
-      if (!res.success || !res.players) {
-        setMessage(res.error || 'Gagal menyinkronkan data memori FM24.');
+      if (!res.success || !res.players || res.players.length === 0) {
+        setMessage(res.error || 'Klub aktif FM24 tidak ditemukan atau skuad kosong — pastikan save game sudah dimuat.');
         return;
       }
       if (onConfirmLiveSync) {

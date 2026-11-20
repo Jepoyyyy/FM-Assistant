@@ -3,9 +3,11 @@ import {
   getDesktopApi,
   mapLiveTacticSlot,
   mapRustPlayerRecordToPlayer,
+  resolveCanonicalRoleId,
   LiveTacticSlot,
   RawRustPlayerRecord,
 } from '../bridge/tauriDesktopApi';
+import { getRoleById } from '../engine/roles';
 
 describe('Tauri Desktop API Bridge', () => {
   it('exposes expected DesktopAPI methods', () => {
@@ -61,11 +63,11 @@ describe('Tauri Desktop API Bridge', () => {
     expect(mapped2.position).toBe('STC');
     expect(mapped2.x).toBe(50);
     expect(mapped2.y).toBe(14);
-    expect(mapped2.roleId).toBe('iw');
+    expect(mapped2.roleId).toBe('inverted_winger');
     expect(mapped2.duty).toBe('Attack');
     expect(mapped2.assignedPlayerId).toBeUndefined();
 
-    // Duty 1 -> Support, Role 8 -> mez
+    // Duty 1 -> Support, Role 8 -> mezzala
     const rawSlot3: LiveTacticSlot = {
       position_code: 'MC',
       pitch_x: 40,
@@ -76,8 +78,22 @@ describe('Tauri Desktop API Bridge', () => {
     const mapped3 = mapLiveTacticSlot(rawSlot3, 4);
     expect(mapped3.slotId).toBe('4');
     expect(mapped3.position).toBe('MC');
-    expect(mapped3.roleId).toBe('mez');
+    expect(mapped3.roleId).toBe('mezzala');
     expect(mapped3.duty).toBe('Support');
+  });
+
+  it('resolves all raw role IDs 1..21 and position variants to canonical RoleDefinitions', () => {
+    for (let rawId = 1; rawId <= 21; rawId++) {
+      const roleId = resolveCanonicalRoleId(rawId, 'MC');
+      expect(getRoleById(roleId)).toBeDefined();
+    }
+    expect(getRoleById(resolveCanonicalRoleId(7, 'DM'))?.id).toBe('dlp_dm');
+    expect(getRoleById(resolveCanonicalRoleId(17, 'DM'))?.id).toBe('bwm_dm');
+    expect(getRoleById(resolveCanonicalRoleId(5, 'DM'))?.id).toBe('dm');
+    expect(getRoleById(resolveCanonicalRoleId(9, 'AMC'))?.id).toBe('ap_amc');
+    expect(getRoleById(resolveCanonicalRoleId(5, 'AMC'))?.id).toBe('am_amc');
+    expect(getRoleById(resolveCanonicalRoleId(18, 'DL'))?.id).toBe('dl_fb');
+    expect(getRoleById(resolveCanonicalRoleId(14, 'AML'))?.id).toBe('aml_inverted_winger');
   });
 
   it('correctly maps Rust snake_case PlayerRecord to canonical frontend Player', () => {
