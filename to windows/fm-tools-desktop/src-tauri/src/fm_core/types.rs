@@ -301,6 +301,98 @@ pub struct ClubSummary {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+pub struct EditorNationOption {
+    pub nation_ptr: u64,
+    pub name: String,
+    pub code: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EditorClubOption {
+    pub club_ptr: u64,
+    pub club_id: u32,
+    pub name: String,
+    pub short_name: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EditorRelationEntry {
+    pub slot_index: usize,
+    pub rel_type: u16,
+    pub target_ptr: u64,
+    pub target_name: String,
+    pub flags: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct LivePlayerEditorState {
+    pub uid: u32,
+    pub person_address: u64,
+    pub player_data_base: u64,
+    pub full_name: String,
+    pub club_name: String,
+    pub primary_position: String,
+    pub ca: u16,
+    pub pa: u16,
+    pub condition: u8,
+    pub sharpness: u8,
+    pub jadedness: i16,
+    pub attributes: HashMap<String, u8>,
+    pub personality: HashMap<String, u8>,
+    pub positions: HashMap<String, u8>,
+    pub primary_nation_ptr: u64,
+    pub primary_nation_name: String,
+    pub second_nationalities: Vec<EditorRelationEntry>,
+    pub hgn_nations: Vec<EditorRelationEntry>,
+    pub hgc_clubs: Vec<EditorRelationEntry>,
+    pub cap_relations: Vec<EditorRelationEntry>,
+    pub int_caps: u8,
+    pub int_goals: u8,
+    pub u21_caps: u8,
+    pub u21_goals: u8,
+    pub vec1_count: usize,
+    pub vec1_capacity: usize,
+    pub has_undo: bool,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayerEditorPatchPayload {
+    pub uid: u32,
+    pub hint_person_address: Option<u64>,
+    pub ca: Option<u16>,
+    pub pa: Option<u16>,
+    pub condition: Option<u8>,
+    pub sharpness: Option<u8>,
+    pub jadedness: Option<i16>,
+    pub attributes_patch: Option<HashMap<String, u8>>,
+    pub personality_patch: Option<HashMap<String, u8>>,
+    pub positions_patch: Option<HashMap<String, u8>>,
+    pub int_caps: Option<u8>,
+    pub int_goals: Option<u8>,
+    pub u21_caps: Option<u8>,
+    pub u21_goals: Option<u8>,
+    pub primary_nation_ptr: Option<u64>,
+    pub second_nation_ptrs: Option<Vec<u64>>,
+    pub hgn_nation_ptrs: Option<Vec<u64>>,
+    pub hgc_club_ptrs: Option<Vec<u64>>,
+    pub clear_foreign_cap_relations: Option<bool>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayerEditorPatchResult {
+    pub success: bool,
+    pub patched_fields_count: u32,
+    pub message: String,
+    pub state: Option<LivePlayerEditorState>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct MentorTransferTarget {
     pub uid: u32,
     pub name: String,

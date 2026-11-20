@@ -142,7 +142,7 @@ mod tests {
         let toxic_vet = make_test_player(202, "Moody Veteran", 30, 145, 150, "STC", 8, 11, 10, 18);
         let mentee = make_test_player(203, "Young Prospect", 18, 120, 175, "MC", 12, 14, 10, 18);
         db.insert_batch(&[mentor, toxic_vet, mentee]).unwrap();
-        let blueprint = generate_mentoring_blueprint(&db, None).unwrap();
+        let blueprint = generate_mentoring_blueprint(&db, Some(1)).unwrap();
         assert_eq!(blueprint.squad_state, "mentors_available");
         assert!(!blueprint.groups.is_empty());
         assert!(!blueprint.contamination_warnings.is_empty());
@@ -215,6 +215,69 @@ mod tests {
         assert_eq!(intel.formation_name, "4-4-2 Narrow Diamond");
         assert!(intel.danger_rating >= 1);
         assert!(intel.top_3_weaknesses.iter().any(|w| w.category == "flank_vacuum"));
+    }
+
+    #[test]
+    fn test_editor_slot_mappings_and_serialization() {
+        use app_lib::fm_core::modifier::{
+            attribute_slot_index, personality_offset, position_slot_index,
+        };
+        use app_lib::fm_core::types::LivePlayerEditorState;
+
+        assert_eq!(attribute_slot_index("crossing"), Some(0));
+        assert_eq!(attribute_slot_index("finishing"), Some(2));
+        assert_eq!(attribute_slot_index("freeKickTaking"), Some(35));
+        assert_eq!(attribute_slot_index("freeKicks"), Some(35));
+        assert_eq!(attribute_slot_index("tendencyToPunch"), Some(33));
+        assert_eq!(attribute_slot_index("punching"), Some(33));
+        assert_eq!(attribute_slot_index("concentration"), Some(53));
+        assert_eq!(attribute_slot_index("nonexistent"), None);
+
+        assert_eq!(personality_offset("adaptability"), Some(0x78));
+        assert_eq!(personality_offset("professionalism"), Some(0x7C));
+        assert_eq!(personality_offset("controversy"), Some(0x7F));
+        assert_eq!(personality_offset("unknown"), None);
+
+        assert_eq!(position_slot_index("GK"), Some(0));
+        assert_eq!(position_slot_index("STC"), Some(12));
+        assert_eq!(position_slot_index("ST"), Some(12));
+        assert_eq!(position_slot_index("WBR"), Some(14));
+
+        let state = LivePlayerEditorState {
+            uid: 123,
+            person_address: 0x1000,
+            player_data_base: 0xD88,
+            full_name: "Test Player".to_string(),
+            club_name: "Paris FC".to_string(),
+            primary_position: "STC".to_string(),
+            ca: 70,
+            pa: 150,
+            condition: 99,
+            sharpness: 95,
+            jadedness: -120,
+            attributes: HashMap::new(),
+            personality: HashMap::new(),
+            positions: HashMap::new(),
+            primary_nation_ptr: 0x2000,
+            primary_nation_name: "France".to_string(),
+            second_nationalities: vec![],
+            hgn_nations: vec![],
+            hgc_clubs: vec![],
+            cap_relations: vec![],
+            int_caps: 2,
+            int_goals: 1,
+            u21_caps: 4,
+            u21_goals: 0,
+            vec1_count: 10,
+            vec1_capacity: 12,
+            has_undo: true,
+        };
+        let json = serde_json::to_string(&state).unwrap();
+        assert!(json.contains("\"personAddress\":"));
+        assert!(json.contains("\"playerDataBase\":"));
+        assert!(json.contains("\"primaryNationName\":\"France\""));
+        assert!(json.contains("\"vec1Capacity\":12"));
+        assert!(json.contains("\"hasUndo\":true"));
     }
 }
 
