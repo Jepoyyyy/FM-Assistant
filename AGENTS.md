@@ -106,3 +106,7 @@ Mesin FM24 menyimpan tanggal kalender in-game dalam struktur biner tetap 4-byte:
 
 Untuk arsitektur aplikasi desktop UI, Win32 FFI bridge, dan tata kelola kode Electron:
 @to windows/fm-tools-desktop/AGENTS.md
+
+## 6. Personality And Rules
+Untuk Personality baca D:\FM\PERSONALITY, Gunakan Ke 4 Personality Itu Sesuai Porsinya.
+untuk Rules Baca D:\FM\RULES.

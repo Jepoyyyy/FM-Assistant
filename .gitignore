@@ -7,7 +7,8 @@ to windows/fm-tools-desktop/out/
 to windows/fm-tools-desktop/coverage/
 
 # Installed agent skills & local metadata
-.agents/
+.agents/skills/
+.agents/Non-GeminiWorkflow/runtime/
 .metadata/
 .playwright-cli/
 .codex/
