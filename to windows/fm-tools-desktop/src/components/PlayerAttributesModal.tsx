@@ -15,6 +15,24 @@ import {
 } from '../engine/projection';
 import { DynamicStarRating } from './DynamicStarRating';
 import { X } from 'lucide-react';
+import { Link, useInRouterContext } from 'react-router-dom';
+
+function EditLiveLink({ uid, onClose }: { uid?: number; onClose: () => void }) {
+  const inRouter = useInRouterContext();
+  if (uid === undefined || uid === null) return null;
+  const href = `/editor?uid=${uid}`;
+  const cls =
+    'px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10.5px] font-semibold hover:bg-emerald-500/30 transition-colors';
+  return inRouter ? (
+    <Link to={href} onClick={onClose} className={cls}>
+      Edit Live
+    </Link>
+  ) : (
+    <a href={href} className={cls}>
+      Edit Live
+    </a>
+  );
+}
 
 interface PlayerAttributesModalProps {
   player: Player;
@@ -253,6 +271,8 @@ export function PlayerAttributesModal({
                   </span>
                 </div>
               </div>
+
+              <EditLiveLink uid={player.uid} onClose={onClose} />
 
               {/* Symmetrical Switcher Buttons */}
               <div className="flex items-center bg-[#111b2e] border border-[#1e2d47] rounded-md p-0.5 text-xs font-medium w-[238px] justify-between">

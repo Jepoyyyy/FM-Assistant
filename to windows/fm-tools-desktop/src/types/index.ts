@@ -426,10 +426,15 @@ export interface DatabaseQueryResult {
 export * from './assistant';
 import {
   ClubSummary,
+  EditorClubOption,
+  EditorNationOption,
+  LivePlayerEditorState,
   MatchIntelQueryOptions,
   MentoringBlueprint,
   OpponentExploits,
   PlayerDevelopmentRecord,
+  PlayerEditorPatchPayload,
+  PlayerEditorPatchResult,
 } from './assistant';
 
 export interface FmDesktopAPI {
@@ -447,6 +452,11 @@ export interface FmDesktopAPI {
   getNextMatchIntel: (options?: MatchIntelQueryOptions) => Promise<OpponentExploits>;
   getSquadDevelopmentRadar: (clubId?: number) => Promise<PlayerDevelopmentRecord[]>;
   getMentoringBlueprint: (clubId?: number) => Promise<MentoringBlueprint>;
+  getPlayerEditorState: (uid: number, hintPersonAddress?: number) => Promise<LivePlayerEditorState>;
+  applyPlayerEditorPatch: (payload: PlayerEditorPatchPayload) => Promise<PlayerEditorPatchResult>;
+  revertPlayerEditorPatch: (uid: number) => Promise<PlayerEditorPatchResult>;
+  listEditorNations: () => Promise<EditorNationOption[]>;
+  listEditorClubs: () => Promise<EditorClubOption[]>;
 }
 
 declare global {
