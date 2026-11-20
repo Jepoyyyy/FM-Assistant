@@ -410,7 +410,7 @@ export default function TacticsPage() {
       try {
         const syncRes = await window.desktopAPI.startStreamingSync();
         if (syncRes.success) {
-          setInGameDate(syncRes.inGameDate || 'Live Calendar');
+          setInGameDate(syncRes.inGameDate || 'dataUndefine');
           setTotalSyncedPlayers(syncRes.totalWorldPlayers || 0);
           setSyncedClubName(syncRes.clubName || 'Active Club');
           setLastSyncTime(syncRes.syncedAt || new Date().toLocaleTimeString());

@@ -842,7 +842,7 @@ export function createTauriDesktopApi(): FmDesktopAPI {
           offset: res?.offset ?? 0,
           limit: res?.limit ?? 50,
           players,
-          inGameDate: res?.in_game_date ?? 'Live Date',
+          inGameDate: res?.in_game_date ?? 'dataUndefine',
         };
       } catch (err: unknown) {
         console.warn('Failed to invoke cmd_query_scout_players:', err);

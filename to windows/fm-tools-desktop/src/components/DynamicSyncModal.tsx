@@ -117,7 +117,7 @@ export function DynamicSyncModal({
           <div className="mt-5 p-3.5 rounded-lg bg-[#0e2118] border border-emerald-600/50 flex flex-col gap-2">
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-300">In-Game Calendar Date:</span>
-              <span className="font-bold text-emerald-300 font-mono">{inGameDate || 'Live Calendar'}</span>
+              <span className="font-bold text-emerald-300 font-mono">{inGameDate || 'dataUndefine'}</span>
             </div>
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-300">Total Valid Players Extracted:</span>

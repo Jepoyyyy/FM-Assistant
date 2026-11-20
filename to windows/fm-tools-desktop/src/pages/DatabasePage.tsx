@@ -40,7 +40,7 @@ export default function DatabaseScoutPage() {
   const [players, setPlayers] = useState<Player[]>([]);
   const [totalDatabase, setTotalDatabase] = useState(0);
   const [totalFiltered, setTotalFiltered] = useState(0);
-  const [inGameDate, setInGameDate] = useState<string>('Live Calendar');
+  const [inGameDate, setInGameDate] = useState<string>('dataUndefine');
   const [isLiveConnected, setIsLiveConnected] = useState(false);
   const [livePid, setLivePid] = useState(5492);
   const [lastSyncTime, setLastSyncTime] = useState<string | undefined>();
@@ -166,7 +166,7 @@ export default function DatabaseScoutPage() {
     try {
       const res = await window.desktopAPI.startStreamingSync();
       if (res.success) {
-        setInGameDate(res.inGameDate || 'Live Calendar');
+        setInGameDate(res.inGameDate || 'dataUndefine');
         setSyncedClubName(res.clubName);
         setLastSyncTime(res.syncedAt);
         setSyncPercent(100);
