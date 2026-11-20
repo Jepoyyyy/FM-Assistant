@@ -182,3 +182,70 @@ export interface PlayerEditorPatchResult {
   message: string;
   state?: LivePlayerEditorState | null;
 }
+
+
+export interface LoanEndDateOption {
+  id: 'winter_window' | 'end_of_season' | string;
+  label: string;
+  dayOfYear: number;
+  year: number;
+  isoDate: string;
+  displayDate: string;
+}
+
+export interface PlayingTimeOption {
+  code: number;
+  label: string;
+  category: 'outfield' | 'goalkeeper' | string;
+}
+
+export interface LiveTransferState {
+  uid: number;
+  personAddress: number;
+  playerDataBase: number;
+  fullName: string;
+  primaryPosition: string;
+  isGoalkeeper: boolean;
+  currentClubPtr: number;
+  currentClubId: number;
+  currentClubName: string;
+  currentTeamPtr: number;
+  currentWagePerWeek: number;
+  contractExpiry?: string | null;
+  isOnLoan: boolean;
+  loanClubPtr?: number | null;
+  loanClubName?: string | null;
+  loanEndDate?: string | null;
+  loanPlayingMonthlyFee?: number | null;
+  loanUnusedMonthlyFee?: number | null;
+  loanAgreedPlayingTime?: number | null;
+  inGameDate: string;
+  inGameIsoDate?: string | null;
+  loanEndOptions: LoanEndDateOption[];
+  playingTimeOptions: PlayingTimeOption[];
+  hasTransferUndo: boolean;
+}
+
+export interface PermanentTransferPayload {
+  uid: number;
+  hintPersonAddress?: number;
+  destinationClubPtr: number;
+  transferFee: number;
+}
+
+export interface LoanTransferPayload {
+  uid: number;
+  hintPersonAddress?: number;
+  destinationClubPtr: number;
+  playingMonthlyFee: number;
+  unusedMonthlyFee: number;
+  agreedPlayingTime: number;
+  loanEndOption: string;
+}
+
+export interface TransferActionResult {
+  success: boolean;
+  action: string;
+  message: string;
+  state?: LiveTransferState | null;
+}
