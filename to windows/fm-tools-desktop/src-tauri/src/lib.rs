@@ -231,7 +231,7 @@ async fn cmd_start_database_sync(
             .unwrap_or_else(|| ("Human Manager".to_string(), 0, "Active Club".to_string()));
         let date_info = fm_core::calendar::scan_live_date_fast(&driver)
             .map(|(d, y)| calculate_season(d, y).display_date)
-            .unwrap_or_else(|| "Live In-Game Date".to_string());
+            .unwrap_or_else(|| "dataUndefine".to_string());
 
         Ok((players, mgr_name, cid, club_name, date_info))
     })

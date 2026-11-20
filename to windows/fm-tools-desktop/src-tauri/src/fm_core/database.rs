@@ -344,7 +344,7 @@ impl InMemoryPlayerDb {
             .in_game_date
             .lock()
             .map(|g| g.clone())
-            .unwrap_or_else(|_| "Live Calendar".to_string());
+            .unwrap_or_else(|_| "dataUndefine".to_string());
 
         Ok(ScoutQueryResult {
             total_database,
