@@ -3451,6 +3451,1278 @@ fn run_wave3d_probe() {
     unsafe { CloseHandle(h_proc) };
 }
 
+struct Wave3eMaps {
+    person_map: HashMap<u64, (u32, String, u64, u64)>, // person_ptr -> (uid, name, contract_ptr, sub_d0_ptr)
+    pd_map: HashMap<u64, (u32, String, u64)>,          // pd_base -> (uid, name, person_ptr)
+    club_map: HashMap<u64, String>,                    // club_ptr -> club_name
+    team_map: HashMap<u64, (u64, String)>,             // team_ptr -> (club_ptr, club_name)
+}
+
+fn read_person_name_fast(h_proc: *mut c_void, person_buf: &[u8]) -> String {
+    let uid = u32::from_le_bytes(person_buf[0x0C..0x10].try_into().unwrap());
+    let f_entry = u64::from_le_bytes(person_buf[0x58..0x60].try_into().unwrap());
+    let l_entry = u64::from_le_bytes(person_buf[0x60..0x68].try_into().unwrap());
+    let c_entry = u64::from_le_bytes(person_buf[0x68..0x70].try_into().unwrap());
+    let direct = u64::from_le_bytes(person_buf[0x48..0x50].try_into().unwrap());
+    let cm = if c_entry > 0x1000000 && c_entry < 0x7FFFFFFFFFFF {
+        read_u64(h_proc, c_entry).map(|p| read_fm_string(h_proc, p)).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    if !cm.is_empty() {
+        return cm;
+    }
+    let f = if f_entry > 0x1000000 && f_entry < 0x7FFFFFFFFFFF {
+        read_u64(h_proc, f_entry).map(|p| read_fm_string(h_proc, p)).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    let l = if l_entry > 0x1000000 && l_entry < 0x7FFFFFFFFFFF {
+        read_u64(h_proc, l_entry).map(|p| read_fm_string(h_proc, p)).unwrap_or_default()
+    } else {
+        String::new()
+    };
+    if !f.is_empty() || !l.is_empty() {
+        return format!("{} {}", f, l).trim().to_string();
+    }
+    let d = read_fm_string(h_proc, direct);
+    if !d.is_empty() { d } else { format!("UID {}", uid) }
+}
+
+fn read_mem_resilient(h_proc: *mut c_void, start: u64, buf: &mut [u8]) -> Vec<bool> {
+    let total = buf.len();
+    let mut valid = vec![false; total];
+    if total == 0 {
+        return valid;
+    }
+    if read_mem(h_proc, start, buf) {
+        valid.fill(true);
+        return valid;
+    }
+    let sub_sz = 0x1000usize;
+    let mut off = 0usize;
+    while off < total {
+        let len = (total - off).min(sub_sz);
+        if read_mem(h_proc, start + off as u64, &mut buf[off..off + len]) {
+            valid[off..off + len].fill(true);
+        }
+        off += len;
+    }
+    valid
+}
+
+fn resolve_team_label(h_proc: *mut c_void, team_ptr: u64, maps: &Wave3eMaps) -> String {
+    if team_ptr == 0 {
+        return "NULL".to_string();
+    }
+    if let Some((c_ptr, cname)) = maps.team_map.get(&team_ptr) {
+        if !cname.is_empty() {
+            return format!("{} (team=0x{:X}, club=0x{:X})", cname, team_ptr, c_ptr);
+        }
+        return format!("Club(0x{:X}) (team=0x{:X})", c_ptr, team_ptr);
+    }
+    if let Some((c_ptr, cname)) = read_team_club_info(h_proc, team_ptr) {
+        if !cname.is_empty() {
+            return format!("{} (team=0x{:X}, club=0x{:X})", cname, team_ptr, c_ptr);
+        }
+    }
+    format!("0x{:X}", team_ptr)
+}
+
+fn resolve_team_short(h_proc: *mut c_void, team_ptr: u64, maps: &Wave3eMaps) -> String {
+    if team_ptr == 0 {
+        return "-".to_string();
+    }
+    if let Some((_, cname)) = maps.team_map.get(&team_ptr) {
+        if !cname.is_empty() {
+            return cname.clone();
+        }
+    }
+    if let Some((_, cname)) = read_team_club_info(h_proc, team_ptr) {
+        if !cname.is_empty() {
+            return cname;
+        }
+    }
+    format!("0x{:X}", team_ptr)
+}
+
+fn resolve_person_clubs(
+    h_proc: *mut c_void,
+    base: u64,
+    idata_range: Option<(u64, u64)>,
+    img_end: u64,
+    vt_cache: &mut HashMap<u64, Option<String>>,
+    person_ptr: u64,
+    maps: &Wave3eMaps,
+) -> (String, String, String) {
+    let (pname, contract_ptr, sub_d0_ptr) = if let Some((_, n, cp, d0)) = maps.person_map.get(&person_ptr) {
+        (n.clone(), *cp, *d0)
+    } else {
+        let mut pb = [0u8; 0xE0];
+        if read_mem(h_proc, person_ptr, &mut pb) {
+            let n = read_person_name_fast(h_proc, &pb);
+            let cp = u64::from_le_bytes(pb[0xC8..0xD0].try_into().unwrap());
+            let d0 = u64::from_le_bytes(pb[0xD0..0xD8].try_into().unwrap());
+            (n, cp, d0)
+        } else {
+            (format!("0x{:X}", person_ptr), 0, 0)
+        }
+    };
+
+    let curr_club = if contract_ptr >= 0x1000000 && contract_ptr <= 0x7FFFFFFFFFFF {
+        read_u64(h_proc, contract_ptr + 0x10)
+            .map(|tp| resolve_team_short(h_proc, tp, maps))
+            .unwrap_or_else(|| "ContractNoTeam".to_string())
+    } else {
+        "FreeAgent".to_string()
+    };
+
+    let loan_club = if sub_d0_ptr >= 0x1000000 && sub_d0_ptr <= 0x7FFFFFFFFFFF {
+        if let Some(slot0) = read_u64(h_proc, sub_d0_ptr) {
+            if slot0 >= 0x1000000 && slot0 <= 0x7FFFFFFFFFFF {
+                let rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, slot0, vt_cache)
+                    .unwrap_or_else(|| "None".to_string());
+                if rtti.contains("LOAN_CONTRACT") {
+                    read_u64(h_proc, slot0 + 0x10)
+                        .map(|tp| resolve_team_short(h_proc, tp, maps))
+                        .unwrap_or_else(|| "LoanNoTeam".to_string())
+                } else {
+                    format!("slot0:{}", rtti)
+                }
+            } else {
+                "-".to_string()
+            }
+        } else {
+            "-".to_string()
+        }
+    } else {
+        "-".to_string()
+    };
+
+    (pname, curr_club, loan_club)
+}
+
+fn annotate_wave3e_buf(
+    out: &mut String,
+    h_proc: *mut c_void,
+    base: u64,
+    idata_range: Option<(u64, u64)>,
+    img_end: u64,
+    vt_cache: &mut HashMap<u64, Option<String>>,
+    buf: &[u8],
+    maps: &Wave3eMaps,
+) {
+    let mut ptr_slots: HashSet<usize> = HashSet::new();
+    let mut ptrs: Vec<String> = Vec::new();
+    for off in (0..buf.len().saturating_sub(7)).step_by(8) {
+        let val = u64::from_le_bytes(buf[off..off + 8].try_into().unwrap());
+        if val < 0x1000000 || val > 0x7FFFFFFFFFFF {
+            continue;
+        }
+        if let Some((uid, name, _, _)) = maps.person_map.get(&val) {
+            ptr_slots.insert(off);
+            ptrs.push(format!("+0x{:03X}=0x{:X} -> PERSON(\"{}\", UID={})", off, val, name, uid));
+            continue;
+        }
+        if let Some((uid, name, _)) = maps.pd_map.get(&val) {
+            ptr_slots.insert(off);
+            ptrs.push(format!("+0x{:03X}=0x{:X} -> PLAYER_DATA(\"{}\", UID={})", off, val, name, uid));
+            continue;
+        }
+        if let Some(cname) = maps.club_map.get(&val) {
+            ptr_slots.insert(off);
+            ptrs.push(format!("+0x{:03X}=0x{:X} -> CLUB(\"{}\")", off, val, cname));
+            continue;
+        }
+        if let Some((c_ptr, cname)) = maps.team_map.get(&val) {
+            ptr_slots.insert(off);
+            ptrs.push(format!("+0x{:03X}=0x{:X} -> TEAM(club=\"{}\", club_ptr=0x{:X})", off, val, cname, c_ptr));
+            continue;
+        }
+        if let Some(rtti) = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, val, vt_cache) {
+            ptr_slots.insert(off);
+            let s18 = read_u64(h_proc, val + 0x18).map(|p| read_fm_string(h_proc, p)).unwrap_or_default();
+            let extra = if !s18.is_empty() { format!(" str@+18=\"{}\"", s18) } else { String::new() };
+            ptrs.push(format!("+0x{:03X}=0x{:X} -> RTTI({}){}", off, val, rtti, extra));
+            continue;
+        }
+        let s = read_fm_string(h_proc, val);
+        if !s.is_empty() && s.chars().all(|c| !c.is_control()) {
+            ptr_slots.insert(off);
+            ptrs.push(format!("+0x{:03X}=0x{:X} -> FMStr(\"{}\")", off, val, s));
+            continue;
+        }
+        if let (Some(ivs), Some(ive), Some(ivc)) = (read_u64(h_proc, val), read_u64(h_proc, val + 8), read_u64(h_proc, val + 16)) {
+            if ivs >= 0x1000000 && ive >= ivs && ivc >= ive && (ive - ivs) <= 0x200_0000 && (ive - ivs) % 8 == 0 && (ivc - ivs) % 8 == 0 {
+                ptr_slots.insert(off);
+                ptrs.push(format!(
+                    "+0x{:03X}=0x{:X} -> VecLike(start=0x{:X}, cnt={}, cap={})",
+                    off, val, ivs, (ive - ivs) / 8, (ivc - ivs) / 8
+                ));
+            }
+        }
+    }
+    if !ptrs.is_empty() {
+        let _ = writeln!(out, "  Pointers decoded:");
+        for p in ptrs {
+            let _ = writeln!(out, "    {}", p);
+        }
+    }
+
+    let mut date_slots: HashSet<usize> = HashSet::new();
+    let mut dates: Vec<String> = Vec::new();
+    for off in (0..buf.len().saturating_sub(3)).step_by(4) {
+        if ptr_slots.contains(&(off & !7usize)) {
+            continue;
+        }
+        let raw_d = u16::from_le_bytes([buf[off], buf[off + 1]]);
+        let y = u16::from_le_bytes([buf[off + 2], buf[off + 3]]);
+        if (2023..=2040).contains(&y) {
+            let d = raw_d & 0x01FF;
+            if let Some(iso) = day_of_year_to_iso(d, y) {
+                date_slots.insert(off);
+                if raw_d == d {
+                    dates.push(format!("+0x{:03X}: {} (d={}, yr={})", off, iso, d, y));
+                } else {
+                    dates.push(format!("+0x{:03X}: {} (d={}, yr={}, raw=0x{:04X})", off, iso, d, y, raw_d));
+                }
+            }
+        }
+    }
+    if !dates.is_empty() {
+        let _ = writeln!(out, "  DateStruct (masked &0x1FF): {}", dates.join(" | "));
+    }
+
+    let mut moneys: Vec<String> = Vec::new();
+    for off in (0..buf.len().saturating_sub(3)).step_by(4) {
+        if ptr_slots.contains(&(off & !7usize)) || date_slots.contains(&off) {
+            continue;
+        }
+        let v = i32::from_le_bytes([buf[off], buf[off + 1], buf[off + 2], buf[off + 3]]);
+        if (100..=500_000_000).contains(&v) {
+            moneys.push(format!("+0x{:03X}={}", off, v));
+        }
+    }
+    if !moneys.is_empty() {
+        let _ = writeln!(out, "  i32 money/int candidates: {}", moneys.join(" | "));
+    }
+}
+
+fn inspect_ptr_vec_wave3e(
+    out: &mut String,
+    label: &str,
+    h_proc: *mut c_void,
+    base: u64,
+    idata_range: Option<(u64, u64)>,
+    img_end: u64,
+    vt_cache: &mut HashMap<u64, Option<String>>,
+    obj_ptr: u64,
+    vec_off: u64,
+    sample_head: usize,
+    sample_tail: usize,
+    dump_bytes: usize,
+    maps: &Wave3eMaps,
+    compact_inline: bool,
+) {
+    let (Some(vs), Some(ve), Some(vc)) = (
+        read_u64(h_proc, obj_ptr + vec_off),
+        read_u64(h_proc, obj_ptr + vec_off + 8),
+        read_u64(h_proc, obj_ptr + vec_off + 16),
+    ) else {
+        let _ = writeln!(out, "\n### {} (+0x{:03X}): unreadable vector header", label, vec_off);
+        return;
+    };
+    if vs < 0x1000000 || ve < vs || vc < ve || (vc - vs) > 0x400_0000 {
+        let _ = writeln!(out, "\n### {} (+0x{:03X}): invalid [vs=0x{:X}, ve=0x{:X}, vc=0x{:X}]", label, vec_off, vs, ve, vc);
+        return;
+    }
+    let blen = (ve - vs) as usize;
+    let cap_bytes = (vc - vs) as usize;
+    let cnt_u64 = blen / 8;
+    let cap_u64 = cap_bytes / 8;
+    let free_u64 = cap_u64.saturating_sub(cnt_u64);
+    let _ = writeln!(
+        out,
+        "\n### {} (+0x{:03X}): vs=0x{:X} byte_len={} | count_u64={} cap_u64={} free_u64={}",
+        label, vec_off, vs, blen, cnt_u64, cap_u64, free_u64
+    );
+    if blen == 0 {
+        return;
+    }
+
+    let is_mult8 = blen % 8 == 0 && cnt_u64 > 0;
+    let mut ptr_vec_confirmed = false;
+    let mut head_slots = Vec::new();
+    if is_mult8 {
+        let probe_n = cnt_u64.min(16);
+        let mut hbuf = vec![0u8; probe_n * 8];
+        if read_mem(h_proc, vs, &mut hbuf) {
+            let mut valid_ptrs = 0usize;
+            for ch in hbuf.chunks_exact(8) {
+                let p = u64::from_le_bytes(ch.try_into().unwrap());
+                head_slots.push(p);
+                if (0x1000000..=0x7FFFFFFFFFFF).contains(&p) {
+                    let mut tmp = [0u8; 16];
+                    if read_mem(h_proc, p, &mut tmp) {
+                        valid_ptrs += 1;
+                    }
+                }
+            }
+            if valid_ptrs * 2 >= probe_n {
+                ptr_vec_confirmed = true;
+            }
+        }
+    }
+
+    if ptr_vec_confirmed {
+        // Compute stride / sizeof histogram over first min(cnt_u64, 2000) pointers
+        let stride_n = cnt_u64.min(2000);
+        let mut sbuf = vec![0u8; stride_n * 8];
+        if read_mem(h_proc, vs, &mut sbuf) {
+            let mut ptrs: Vec<u64> = sbuf
+                .chunks_exact(8)
+                .filter_map(|c| {
+                    let p = u64::from_le_bytes(c.try_into().unwrap());
+                    if (0x1000000..=0x7FFFFFFFFFFF).contains(&p) { Some(p) } else { None }
+                })
+                .collect();
+            ptrs.sort_unstable();
+            ptrs.dedup();
+            let mut diff_hist: HashMap<u64, usize> = HashMap::new();
+            for w in ptrs.windows(2) {
+                let d = w[1] - w[0];
+                if (8..=0x2000).contains(&d) {
+                    *diff_hist.entry(d).or_insert(0) += 1;
+                }
+            }
+            let mut diff_vec: Vec<(u64, usize)> = diff_hist.into_iter().collect();
+            diff_vec.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
+            diff_vec.truncate(5);
+            let _ = writeln!(out, "  Pointer vector CONFIRMED! Top consecutive ptr diffs (sizeof est): {:?}", diff_vec);
+        }
+
+        let mut indices: Vec<usize> = Vec::new();
+        for i in 0..sample_head.min(cnt_u64) {
+            indices.push(i);
+        }
+        let tail_start = cnt_u64.saturating_sub(sample_tail);
+        for i in tail_start..cnt_u64 {
+            if !indices.contains(&i) {
+                indices.push(i);
+            }
+        }
+
+        for idx in indices {
+            let Some(ep) = read_u64(h_proc, vs + (idx as u64) * 8) else { continue; };
+            if !(0x1000000..=0x7FFFFFFFFFFF).contains(&ep) {
+                let _ = writeln!(out, "  [idx={}] invalid/null ptr 0x{:X}", idx, ep);
+                continue;
+            }
+            let rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, ep, vt_cache)
+                .unwrap_or_else(|| "None".to_string());
+            let mut read_ok = Vec::new();
+            for try_len in [dump_bytes, 0x40, 0x20, 0x10] {
+                if try_len == 0 { continue; }
+                let mut eb = vec![0u8; try_len];
+                if read_mem(h_proc, ep, &mut eb) {
+                    read_ok = eb;
+                    break;
+                }
+            }
+            let _ = writeln!(out, "\n  [idx={}] 0x{:X} RTTI={} (read {}B)", idx, ep, rtti, read_ok.len());
+            if !read_ok.is_empty() {
+                out.push_str(&format_hex_dump(&read_ok, read_ok.len()));
+                annotate_wave3e_buf(out, h_proc, base, idata_range, img_end, vt_cache, &read_ok, maps);
+            }
+        }
+    } else {
+        let to_read = blen.min(0x100);
+        let mut buf = vec![0u8; to_read];
+        if read_mem(h_proc, vs, &mut buf) {
+            let _ = writeln!(out, "  INLINE VALUE BUFFER (dump 0x00..0x{:X}, total {}B):", to_read, blen);
+            out.push_str(&format_hex_dump(&buf, to_read));
+            if !compact_inline {
+                annotate_wave3e_buf(out, h_proc, base, idata_range, img_end, vt_cache, &buf, maps);
+            } else {
+                let u32s: Vec<u32> = buf
+                    .chunks_exact(4)
+                    .take(32)
+                    .map(|c| u32::from_le_bytes(c.try_into().unwrap()))
+                    .collect();
+                let _ = writeln!(out, "  u32s[..32]: {:?}", u32s);
+                annotate_wave3e_buf(out, h_proc, base, idata_range, img_end, vt_cache, &buf, maps);
+            }
+        } else {
+            let _ = writeln!(out, "  (Failed to read inline buffer at 0x{:X})", vs);
+        }
+    }
+}
+
+fn run_wave3e_probe() {
+    let report_path = r"C:\Users\ASUS\.gemini\antigravity-cli\brain\7f879ed4-9384-417a-b35d-213e6c9267c4\scratch\wave3e_probe_report.txt";
+    let mut out = String::new();
+
+    let (pid, base) = match find_fm_process() {
+        Some(v) => v,
+        None => {
+            eprintln!("[ERROR] Proses fm.exe tidak ditemukan!");
+            std::process::exit(1);
+        }
+    };
+    let h_proc = unsafe { OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_INFORMATION, 0, pid) };
+    if h_proc.is_null() {
+        eprintln!("[ERROR] Gagal membuka fm.exe READ handle");
+        std::process::exit(1);
+    }
+
+    let mut detected_build = None;
+    let mut table_base = 0u64;
+    for (bname, rva) in KNOWN_PROBE_RVAS {
+        let tb = base + rva;
+        if let (Some((_, _, 7)), Some((_, _, 28))) = (resolve_vector(h_proc, tb, 0x70), resolve_vector(h_proc, tb, 0xC8)) {
+            detected_build = Some(bname);
+            table_base = tb;
+            break;
+        }
+    }
+    let build_name = match detected_build {
+        Some(b) => b,
+        None => {
+            eprintln!("[ERROR] Double invariant Continents==7 && Injuries==28 gagal!");
+            unsafe { CloseHandle(h_proc) };
+            std::process::exit(1);
+        }
+    };
+
+    // Parse PE sections (.idata, .xtls, .udata, .sbss, img_end)
+    let mut dos_pe = [0u8; 0x1000];
+    let mut img_end = base + 0x2000_0000;
+    let mut sections: Vec<(String, u64, u64)> = Vec::new();
+    let mut idata_range: Option<(u64, u64)> = None;
+    if read_mem(h_proc, base, &mut dos_pe) && &dos_pe[0..2] == b"MZ" {
+        let e_lfanew = u32::from_le_bytes(dos_pe[0x3C..0x40].try_into().unwrap()) as usize;
+        if e_lfanew + 24 + 240 < dos_pe.len() && &dos_pe[e_lfanew..e_lfanew + 4] == b"PE\0\0" {
+            let num_sec = u16::from_le_bytes(dos_pe[e_lfanew + 6..e_lfanew + 8].try_into().unwrap()) as usize;
+            let opt_sz = u16::from_le_bytes(dos_pe[e_lfanew + 20..e_lfanew + 22].try_into().unwrap()) as usize;
+            let size_of_image = u32::from_le_bytes(dos_pe[e_lfanew + 24 + 56..e_lfanew + 24 + 60].try_into().unwrap()) as u64;
+            img_end = base + size_of_image;
+            let sec_off = e_lfanew + 24 + opt_sz;
+            for i in 0..num_sec {
+                let off = sec_off + i * 40;
+                if off + 40 > dos_pe.len() { break; }
+                let raw_name = &dos_pe[off..off + 8];
+                let end_n = raw_name.iter().position(|&b| b == 0).unwrap_or(8);
+                let sname = String::from_utf8_lossy(&raw_name[..end_n]).into_owned();
+                let vsize = u32::from_le_bytes(dos_pe[off + 8..off + 12].try_into().unwrap()) as u64;
+                let rva = u32::from_le_bytes(dos_pe[off + 12..off + 16].try_into().unwrap()) as u64;
+                if sname == ".idata" {
+                    idata_range = Some((base + rva, base + rva + vsize));
+                }
+                sections.push((sname, base + rva, base + rva + vsize));
+            }
+        }
+    }
+
+    // Tahap 3-5 Pre-Pass: Build person_map, pd_map, club_map, team_map
+    let mut club_map: HashMap<u64, String> = HashMap::new();
+    let mut clubs_ordered: Vec<(u64, String, String)> = Vec::new();
+    if let Some((cvs, cve, _)) = resolve_vector(h_proc, table_base, 0x60) {
+        let mut cbytes = vec![0u8; (cve - cvs) as usize];
+        if read_mem(h_proc, cvs, &mut cbytes) {
+            for ch in cbytes.chunks_exact(8) {
+                let cptr = u64::from_le_bytes(ch.try_into().unwrap());
+                if !(0x1000000..=0x7FFFFFFFFFFF).contains(&cptr) { continue; }
+                let mut cbuf = [0u8; 0xD0];
+                if !read_mem(h_proc, cptr, &mut cbuf) { continue; }
+                let full_p = u64::from_le_bytes(cbuf[0xC0..0xC8].try_into().unwrap());
+                let short_p = u64::from_le_bytes(cbuf[0xC8..0xD0].try_into().unwrap());
+                let short_n = read_fm_string(h_proc, short_p);
+                let full_n = read_fm_string(h_proc, full_p);
+                let disp = if !short_n.is_empty() { short_n.clone() } else { full_n.clone() };
+                club_map.insert(cptr, disp.clone());
+                clubs_ordered.push((cptr, short_n, full_n));
+            }
+        }
+    }
+
+    let mut team_map: HashMap<u64, (u64, String)> = HashMap::new();
+    if let Some((tvs, tve, _)) = resolve_vector(h_proc, table_base, 0xE8) {
+        let mut tbytes = vec![0u8; (tve - tvs) as usize];
+        if read_mem(h_proc, tvs, &mut tbytes) {
+            for ch in tbytes.chunks_exact(8) {
+                let tptr = u64::from_le_bytes(ch.try_into().unwrap());
+                if !(0x1000000..=0x7FFFFFFFFFFF).contains(&tptr) { continue; }
+                let Some(cptr) = read_u64(h_proc, tptr + 0x30) else { continue; };
+                if let Some(cname) = club_map.get(&cptr) {
+                    team_map.insert(tptr, (cptr, cname.clone()));
+                } else {
+                    let cname = read_club_name_at(h_proc, cptr);
+                    if !cname.is_empty() {
+                        team_map.insert(tptr, (cptr, cname));
+                    }
+                }
+            }
+        }
+    }
+
+    let mut person_map: HashMap<u64, (u32, String, u64, u64)> = HashMap::new();
+    let mut pd_map: HashMap<u64, (u32, String, u64)> = HashMap::new();
+    let mut people_ordered: Vec<(u64, u64, u32, String, u64, u64)> = Vec::new();
+    if let Some((pv_start, pv_end, _)) = resolve_vector(h_proc, table_base, 0xB8) {
+        let mut pv_bytes = vec![0u8; (pv_end - pv_start) as usize];
+        if read_mem(h_proc, pv_start, &mut pv_bytes) {
+            for ch in pv_bytes.chunks_exact(8) {
+                let person_ptr = u64::from_le_bytes(ch.try_into().unwrap());
+                if !(0x1000000..=0x7FFFFFFFFFFF).contains(&person_ptr) { continue; }
+                let mut person_buf = [0u8; 0xE0];
+                if !read_mem(h_proc, person_ptr, &mut person_buf) { continue; }
+                let uid = u32::from_le_bytes(person_buf[0x0C..0x10].try_into().unwrap());
+                if uid == 0 { continue; }
+                let vt = u64::from_le_bytes(person_buf[0..8].try_into().unwrap());
+                let low16 = (vt & 0xFFFF) as u16;
+                let is_pure = matches!(low16, 0xEE78 | 0x41D8 | 0xCE28 | 0x8778);
+                let is_staff = matches!(low16, 0xECB8 | 0xEC98 | 0x45B8 | 0xCC08 | 0x8138);
+                if !is_pure && !is_staff { continue; }
+                let is_gp = matches!(low16, 0x8778 | 0x8138);
+                let sub_offset = if is_gp {
+                    if is_staff { 0x2C0u64 } else { 0x1D0u64 }
+                } else if is_staff {
+                    0x368u64
+                } else {
+                    0x278u64
+                };
+                if person_ptr <= sub_offset { continue; }
+                let pd_base = person_ptr - sub_offset;
+                let pname = read_person_name_fast(h_proc, &person_buf);
+                let contract_ptr = u64::from_le_bytes(person_buf[0xC8..0xD0].try_into().unwrap());
+                let sub_d0_ptr = u64::from_le_bytes(person_buf[0xD0..0xD8].try_into().unwrap());
+                person_map.insert(person_ptr, (uid, pname.clone(), contract_ptr, sub_d0_ptr));
+                pd_map.insert(pd_base, (uid, pname.clone(), person_ptr));
+                people_ordered.push((person_ptr, pd_base, uid, pname, contract_ptr, sub_d0_ptr));
+            }
+        }
+    }
+
+    let maps = Wave3eMaps { person_map, pd_map, club_map, team_map };
+    let mut vt_cache: HashMap<u64, Option<String>> = HashMap::new();
+
+    let _ = writeln!(out, "=== FM24 WAVE 3E DEEP READ-ONLY LIVE RAM PROBE REPORT ===");
+    let _ = writeln!(
+        out,
+        "PID: {} | ModuleBase: 0x{:X} | Build: {} | TableBase: 0x{:X} | Maps(people={}, pd={}, clubs={}, teams={})\n",
+        pid, base, build_name, table_base, maps.person_map.len(), maps.pd_map.len(), maps.club_map.len(), maps.team_map.len()
+    );
+
+    // -------------------------------------------------------------------------
+    // SECTION 1: AUTHORITATIVE LIVE IN-GAME DATE RESOLUTION
+    // -------------------------------------------------------------------------
+    let _ = writeln!(out, "## 1. AUTHORITATIVE LIVE IN-GAME DATE RESOLUTION");
+    let widget_vt = base + 0x56637A8;
+    let mut widget_hits: Vec<u64> = Vec::new();
+    let mut cur_addr = 0x7000_0000u64;
+    let end_addr = 0x7E00_0000u64;
+    let chunk_1m = 0x100000usize;
+    let mut page_buf = vec![0u8; chunk_1m];
+    while cur_addr < end_addr {
+        let valids = read_mem_resilient(h_proc, cur_addr, &mut page_buf);
+        for off in (0..chunk_1m.saturating_sub(7)).step_by(8) {
+            if !valids[off] || !valids[off + 7] { continue; }
+            let v = u64::from_le_bytes(page_buf[off..off + 8].try_into().unwrap());
+            if v == widget_vt {
+                widget_hits.push(cur_addr + off as u64);
+            }
+        }
+        cur_addr += chunk_1m as u64;
+    }
+    let _ = writeln!(out, "\n### 1A. CURRENT_GAME_DATE_WIDGET (VTable 0x{:X}): hits={}", widget_vt, widget_hits.len());
+    for (hi, &waddr) in widget_hits.iter().take(3).enumerate() {
+        let mut wbuf = [0u8; 0x100];
+        if read_mem(h_proc, waddr, &mut wbuf) {
+            let _ = writeln!(out, "\n  [Widget #{}] addr=0x{:X}", hi, waddr);
+            out.push_str(&format_hex_dump(&wbuf, 0x100));
+            annotate_wave3e_buf(&mut out, h_proc, base, idata_range, img_end, &mut vt_cache, &wbuf, &maps);
+            // Also scan ASCII & UTF-16LE strings directly inside widget +0x00..0x100 and 1-level child ptrs
+            let mut txt_hits: Vec<String> = Vec::new();
+            let extract_strs = |b: &[u8], tag: &str, dst: &mut Vec<String>| {
+                let mut i = 0usize;
+                while i < b.len() {
+                    if b[i].is_ascii_graphic() || b[i] == b' ' {
+                        let start = i;
+                        while i < b.len() && (b[i].is_ascii_graphic() || b[i] == b' ') { i += 1; }
+                        if i - start >= 4 {
+                            let s = String::from_utf8_lossy(&b[start..i]).into_owned();
+                            if s.chars().any(|c| c.is_ascii_digit()) || s.contains("dtam") || s.contains("dytm") {
+                                dst.push(format!("{}@+0x{:02X} ascii=\"{}\"", tag, start, s));
+                            }
+                        }
+                    } else {
+                        i += 1;
+                    }
+                }
+                let mut u16_cur = Vec::new();
+                let mut u16_start = 0usize;
+                for off in (0..b.len().saturating_sub(1)).step_by(2) {
+                    let ch = u16::from_le_bytes([b[off], b[off + 1]]);
+                    if (0x20..=0x7E).contains(&ch) {
+                        if u16_cur.is_empty() { u16_start = off; }
+                        u16_cur.push(ch);
+                    } else {
+                        if u16_cur.len() >= 4 {
+                            let s = String::from_utf16_lossy(&u16_cur);
+                            if s.chars().any(|c| c.is_ascii_digit()) || s.contains("203") || s.contains("Aug") || s.contains("Sep") || s.contains("dtam") || s.contains("dytm") {
+                                dst.push(format!("{}@+0x{:02X} u16=\"{}\"", tag, u16_start, s));
+                            }
+                        }
+                        u16_cur.clear();
+                    }
+                }
+            };
+            extract_strs(&wbuf, "self", &mut txt_hits);
+            for off in (0x08..0x100usize).step_by(8) {
+                let cp = u64::from_le_bytes(wbuf[off..off + 8].try_into().unwrap());
+                if (0x1000000..=0x7FFFFFFFFFFF).contains(&cp) {
+                    let mut cbuf = [0u8; 0x80];
+                    if read_mem(h_proc, cp, &mut cbuf) {
+                        extract_strs(&cbuf, &format!("*(+0x{:02X}=0x{:X})", off, cp), &mut txt_hits);
+                    }
+                }
+            }
+            if !txt_hits.is_empty() {
+                let _ = writeln!(out, "  Strings inside widget/children: {:?}", txt_hits);
+            }
+        }
+    }
+
+    let inspect_db_record = |out: &mut String, label: &str, rva: u64, dump_len: usize, vt_cache: &mut HashMap<u64, Option<String>>| {
+        let ptr1 = read_u64(h_proc, base + rva).unwrap_or(0);
+        let vec = if ptr1 >= 0x1000000 { read_u64(h_proc, ptr1 + 0x80).unwrap_or(0) } else { 0 };
+        let vs = if vec >= 0x1000000 { read_u64(h_proc, vec).unwrap_or(0) } else { 0 };
+        let elem0 = if vs >= 0x1000000 { read_u64(h_proc, vs).unwrap_or(0) } else { 0 };
+        let p1_rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, ptr1, vt_cache).unwrap_or_else(|| "None".to_string());
+        let e0_rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, elem0, vt_cache).unwrap_or_else(|| "None".to_string());
+        let _ = writeln!(out, "\n### {}: *(base+0x{:X})=0x{:X} ({}) -> vec+0x80=0x{:X} -> vs=0x{:X} -> elem0=0x{:X} RTTI={}", label, rva, ptr1, p1_rtti, vec, vs, elem0, e0_rtti);
+        if elem0 >= 0x1000000 {
+            let mut dbuf = vec![0u8; dump_len];
+            if read_mem(h_proc, elem0, &mut dbuf) {
+                out.push_str(&format_hex_dump(&dbuf, dump_len));
+                annotate_wave3e_buf(out, h_proc, base, idata_range, img_end, vt_cache, &dbuf, &maps);
+            }
+        }
+    };
+    inspect_db_record(&mut out, "1B. GAME_GAME_DATABASE_RECORD", 0x642F1F8, 0x200, &mut vt_cache);
+    inspect_db_record(&mut out, "1C. GAME_APP_DATABASE_RECORD", 0x642F200, 0x180, &mut vt_cache);
+
+    let _ = writeln!(out, "\n### 1D. Date/Calendar/Clock Singletons in .xtls + .udata + .sbss (cap 30)");
+    let date_kws = ["GAME_DATE", "CALENDAR", "CLOCK", "DATE_MANAGER", "WORLD_TIME"];
+    let mut seen_date_objs: HashSet<u64> = HashSet::new();
+    let mut date_singles = 0usize;
+    for sec_target in [".xtls", ".udata", ".sbss"] {
+        if let Some((_, ds_ref, de_ref)) = sections.iter().find(|(n, _, _)| n == sec_target) {
+            let (ds, de) = (*ds_ref, *de_ref);
+            let mut cur = ds;
+            while cur < de && date_singles < 30 {
+                let to_read = ((de - cur) as usize).min(0x100000);
+                let mut dbuf = vec![0u8; to_read];
+                let valids = read_mem_resilient(h_proc, cur, &mut dbuf);
+                for off in (0..dbuf.len().saturating_sub(7)).step_by(8) {
+                    if date_singles >= 30 { break; }
+                    if !valids[off] || !valids[off + 7] { continue; }
+                    let data_addr = cur + off as u64;
+                    let val = u64::from_le_bytes(dbuf[off..off + 8].try_into().unwrap());
+                    let cand_opt = if let Some((is, ie)) = idata_range {
+                        if val >= is && val < ie {
+                            read_msvc_rtti_cached(h_proc, base, idata_range, img_end, data_addr, &mut vt_cache).map(|r| (data_addr, r, "INLINE"))
+                        } else if val >= 0x1000000 && val <= 0x7FFFFFFFFFFF && val % 8 == 0 && !(val >= base && val < img_end) {
+                            read_msvc_rtti_cached(h_proc, base, idata_range, img_end, val, &mut vt_cache).map(|r| (val, r, "PTR"))
+                        } else {
+                            None
+                        }
+                    } else {
+                        None
+                    };
+                    if let Some((obj, rtti, kind)) = cand_opt {
+                        let up = rtti.to_ascii_uppercase();
+                        if date_kws.iter().any(|k| up.contains(k)) && seen_date_objs.insert(obj) {
+                            date_singles += 1;
+                            let mut obuf = [0u8; 0x120];
+                            let mut d30s = Vec::new();
+                            let mut dall = Vec::new();
+                            if read_mem(h_proc, obj, &mut obuf) {
+                                for o4 in (0..0x11Cusize).step_by(4) {
+                                    let rd = u16::from_le_bytes([obuf[o4], obuf[o4 + 1]]);
+                                    let ry = u16::from_le_bytes([obuf[o4 + 2], obuf[o4 + 3]]);
+                                    if (2023..=2040).contains(&ry) {
+                                        if let Some(iso) = day_of_year_to_iso(rd & 0x1FF, ry) {
+                                            let s = format!("+0x{:03X}:{}", o4, iso);
+                                            if ry == 2030 { d30s.push(s.clone()); }
+                                            dall.push(s);
+                                        }
+                                    }
+                                }
+                            }
+                            let _ = writeln!(out, "  [{}] {}+0x{:X} obj=0x{:X} RTTI={} | yr2030={:?} | all_dates={:?}", kind, sec_target, data_addr - ds, obj, rtti, d30s, dall);
+                        }
+                    }
+                }
+                cur += to_read as u64;
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 2: DEREFERENCE NON-RTTI VECTORS IN TRANSFER_MANAGER & CONTRACT_MANAGER
+    // -------------------------------------------------------------------------
+    let tm_ptr = read_u64(h_proc, base + 0x6374650).unwrap_or(0);
+    let tm_rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, tm_ptr, &mut vt_cache).unwrap_or_else(|| "None".to_string());
+    let cm_ptr = read_u64(h_proc, base + 0x6433160).unwrap_or(0);
+    let cm_rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, cm_ptr, &mut vt_cache).unwrap_or_else(|| "None".to_string());
+    let _ = writeln!(out, "\n## 2. TRANSFER_MANAGER (0x{:X}, {}) & CONTRACT_MANAGER (0x{:X}, {}) SUB-VECTORS", tm_ptr, tm_rtti, cm_ptr, cm_rtti);
+    if !tm_rtti.contains("TRANSFER_MANAGER") || !cm_rtti.contains("CONTRACT_MANAGER") {
+        let _ = writeln!(out, "[ERROR] Singleton RTTI mismatch!");
+        let _ = std::fs::write(report_path, &out);
+        unsafe { CloseHandle(h_proc) };
+        std::process::exit(1);
+    }
+
+    for (off, sh, st, dl) in [
+        (0x050u64, 5usize, 2usize, 0x80usize),
+        (0x070u64, 3, 5, 0xA0),
+        (0x0A8u64, 5, 3, 0xA0),
+        (0x0D0u64, 5, 2, 0x60),
+        (0x0E8u64, 5, 2, 0x60),
+    ] {
+        inspect_ptr_vec_wave3e(&mut out, &format!("TM_VEC_{:03X}", off), h_proc, base, idata_range, img_end, &mut vt_cache, tm_ptr, off, sh, st, dl, &maps, false);
+    }
+    for off in [0x100u64, 0x118, 0x130, 0x148, 0x160, 0x178, 0x190, 0x1A8, 0x1C0, 0x1D8, 0x1F0, 0x208, 0x220] {
+        inspect_ptr_vec_wave3e(&mut out, &format!("TM_VEC_{:03X}", off), h_proc, base, idata_range, img_end, &mut vt_cache, tm_ptr, off, 2, 0, 0x60, &maps, true);
+    }
+    inspect_ptr_vec_wave3e(&mut out, "CM_VEC_048", h_proc, base, idata_range, img_end, &mut vt_cache, cm_ptr, 0x048, 5, 2, 0x60, &maps, false);
+    inspect_ptr_vec_wave3e(&mut out, "CM_VEC_060", h_proc, base, idata_range, img_end, &mut vt_cache, cm_ptr, 0x060, 5, 2, 0x80, &maps, false);
+
+    // -------------------------------------------------------------------------
+    // SECTION 3: FULL SEMANTIC AUDIT OF TM+0x038 & TM+0x020
+    // -------------------------------------------------------------------------
+    let _ = writeln!(out, "\n## 3. FULL SEMANTIC AUDIT OF TM+0x038 & TM+0x020 OFFERS");
+    let _ = writeln!(out, "\n### 3A. ALL Non-Null Elements of TM+0x038:");
+    if let (Some(vs), Some(ve), Some(vc)) = (read_u64(h_proc, tm_ptr + 0x038), read_u64(h_proc, tm_ptr + 0x040), read_u64(h_proc, tm_ptr + 0x048)) {
+        if ve >= vs && (ve - vs) % 8 == 0 && (ve - vs) <= 0x10_0000 {
+            let cnt = ((ve - vs) / 8) as usize;
+            let cap = (vc.saturating_sub(vs) / 8) as usize;
+            let _ = writeln!(out, "TM+0x038 count={}, cap={}", cnt, cap);
+            let mut ptrs_buf = vec![0u8; cnt * 8];
+            if read_mem(h_proc, vs, &mut ptrs_buf) {
+                for (idx, ch) in ptrs_buf.chunks_exact(8).enumerate() {
+                    let op = u64::from_le_bytes(ch.try_into().unwrap());
+                    if !(0x1000000..=0x7FFFFFFFFFFF).contains(&op) {
+                        let _ = writeln!(out, "  [038 idx={}] ptr=0x{:X} (NULL)", idx, op);
+                        continue;
+                    }
+                    let mut ob = [0u8; 0x100];
+                    if !read_mem(h_proc, op, &mut ob) { continue; }
+                    let rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, op, &mut vt_cache).unwrap_or_else(|| "None".to_string());
+                    let person_ptr = u64::from_le_bytes(ob[0x30..0x38].try_into().unwrap());
+                    let from_tp = u64::from_le_bytes(ob[0x38..0x40].try_into().unwrap());
+                    let to_tp = u64::from_le_bytes(ob[0x48..0x50].try_into().unwrap());
+                    let fee = i32::from_le_bytes(ob[0x50..0x54].try_into().unwrap());
+                    let idx20 = i32::from_le_bytes(ob[0x54..0x58].try_into().unwrap());
+                    let offer_uid = i32::from_le_bytes(ob[0x58..0x5C].try_into().unwrap());
+                    let idx38 = i32::from_le_bytes(ob[0x5C..0x60].try_into().unwrap());
+                    let dec_d = |o: usize| -> String {
+                        let rd = u16::from_le_bytes([ob[o], ob[o + 1]]) & 0x1FF;
+                        let ry = u16::from_le_bytes([ob[o + 2], ob[o + 3]]);
+                        day_of_year_to_iso(rd, ry).unwrap_or_else(|| "-".to_string())
+                    };
+                    let (pname, curr_c, loan_c) = resolve_person_clubs(h_proc, base, idata_range, img_end, &mut vt_cache, person_ptr, &maps);
+                    let from_c = resolve_team_short(h_proc, from_tp, &maps);
+                    let to_c = resolve_team_short(h_proc, to_tp, &maps);
+                    let status_hex: Vec<String> = ob[0x78..0x90].iter().map(|b| format!("{:02X}", b)).collect();
+                    let extra_loan = if rtti.contains("LOAN_OFFER") {
+                        format!(
+                            " | loan(d8={}, dc={}, e0={}, e8={}, wP={}%, wU={}%)",
+                            i32::from_le_bytes(ob[0xD8..0xDC].try_into().unwrap()),
+                            i32::from_le_bytes(ob[0xDC..0xE0].try_into().unwrap()),
+                            i32::from_le_bytes(ob[0xE0..0xE4].try_into().unwrap()),
+                            i32::from_le_bytes(ob[0xE8..0xEC].try_into().unwrap()),
+                            ob[0xF4], ob[0xF6]
+                        )
+                    } else {
+                        String::new()
+                    };
+                    let _ = writeln!(
+                        out,
+                        "  [idx={:02}] 0x{:X} {} | {} | curr={} loan={} | {} -> {} | fee={} | idx20={} uid={} idx38={} | d64={} d68={} d6c={} d70={} d74={} | st=[{}]{}",
+                        idx, op, rtti, pname, curr_c, loan_c, from_c, to_c, fee, idx20, offer_uid, idx38,
+                        dec_d(0x64), dec_d(0x68), dec_d(0x6C), dec_d(0x70), dec_d(0x74), status_hex.join(" "), extra_loan
+                    );
+                }
+            }
+        }
+    }
+
+    let _ = writeln!(out, "\n### 3B. FULL SCAN OF TM+0x020:");
+    if let (Some(vs), Some(ve), Some(vc)) = (read_u64(h_proc, tm_ptr + 0x020), read_u64(h_proc, tm_ptr + 0x028), read_u64(h_proc, tm_ptr + 0x030)) {
+        if ve >= vs && (ve - vs) % 8 == 0 && (ve - vs) <= 0x400_0000 {
+            let cnt = ((ve - vs) / 8) as usize;
+            let cap = (vc.saturating_sub(vs) / 8) as usize;
+            let mut ptrs_buf = vec![0u8; cnt * 8];
+            let mut rtti_hist: BTreeMap<String, usize> = BTreeMap::new();
+            let mut y68_hist: BTreeMap<u16, usize> = BTreeMap::new();
+            let mut y70_hist: BTreeMap<u16, usize> = BTreeMap::new();
+            let mut d70_after_aug24 = 0usize;
+            let mut d70_yr2031_plus = 0usize;
+            let mut to_team_zero = 0usize;
+            let mut idx38_not_neg1 = 0usize;
+            let mut y68_2030_curr_eq_to = 0usize;
+            let mut y68_2030_curr_eq_from = 0usize;
+            let mut y68_2030_curr_other = 0usize;
+            let mut interesting_rows: Vec<String> = Vec::new();
+            let mut ob = [0u8; 0x90];
+
+            if read_mem(h_proc, vs, &mut ptrs_buf) {
+                for (idx, ch) in ptrs_buf.chunks_exact(8).enumerate() {
+                    let op = u64::from_le_bytes(ch.try_into().unwrap());
+                    if !(0x1000000..=0x7FFFFFFFFFFF).contains(&op) { continue; }
+                    if !read_mem(h_proc, op, &mut ob) { continue; }
+                    let rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, op, &mut vt_cache)
+                        .unwrap_or_else(|| "None".to_string());
+                    *rtti_hist.entry(rtti.clone()).or_insert(0) += 1;
+
+                    let person_ptr = u64::from_le_bytes(ob[0x30..0x38].try_into().unwrap());
+                    let from_tp = u64::from_le_bytes(ob[0x38..0x40].try_into().unwrap());
+                    let to_tp = u64::from_le_bytes(ob[0x48..0x50].try_into().unwrap());
+                    let fee = i32::from_le_bytes(ob[0x50..0x54].try_into().unwrap());
+                    let idx38 = i32::from_le_bytes(ob[0x5C..0x60].try_into().unwrap());
+                    let d68 = u16::from_le_bytes([ob[0x68], ob[0x69]]) & 0x1FF;
+                    let y68 = u16::from_le_bytes([ob[0x6A], ob[0x6B]]);
+                    let d70 = u16::from_le_bytes([ob[0x70], ob[0x71]]) & 0x1FF;
+                    let y70 = u16::from_le_bytes([ob[0x72], ob[0x73]]);
+
+                    *y68_hist.entry(y68).or_insert(0) += 1;
+                    *y70_hist.entry(y70).or_insert(0) += 1;
+                    if y70 > 2030 || (y70 == 2030 && d70 > 236) { d70_after_aug24 += 1; }
+                    if (2031..=2045).contains(&y70) { d70_yr2031_plus += 1; }
+                    if to_tp == 0 { to_team_zero += 1; }
+                    if idx38 != -1 { idx38_not_neg1 += 1; }
+
+                    let to_club_ptr = if to_tp != 0 { maps.team_map.get(&to_tp).map(|(c, _)| *c).unwrap_or(0) } else { 0 };
+                    let from_club_ptr = if from_tp != 0 { maps.team_map.get(&from_tp).map(|(c, _)| *c).unwrap_or(0) } else { 0 };
+
+                    let mut curr_club_ptr = 0u64;
+                    if let Some((_, _, cp, _)) = maps.person_map.get(&person_ptr) {
+                        if *cp >= 0x1000000 {
+                            if let Some(ctp) = read_u64(h_proc, *cp + 0x10) {
+                                curr_club_ptr = maps.team_map.get(&ctp).map(|(c, _)| *c).unwrap_or(0);
+                            }
+                        }
+                    }
+
+                    if y68 == 2030 && to_tp != 0 {
+                        if curr_club_ptr != 0 && curr_club_ptr == to_club_ptr {
+                            y68_2030_curr_eq_to += 1;
+                        } else if curr_club_ptr != 0 && curr_club_ptr == from_club_ptr {
+                            y68_2030_curr_eq_from += 1;
+                        } else {
+                            y68_2030_curr_other += 1;
+                        }
+                    }
+
+                    let is_interesting = ((2031..=2045).contains(&y70) && d68 <= 366 && d70 <= 366)
+                        || (y68 == 2030 && to_tp != 0 && curr_club_ptr != to_club_ptr);
+                    if is_interesting && interesting_rows.len() < 15 {
+                        let dec_d = |o: usize| -> String {
+                            let rd = u16::from_le_bytes([ob[o], ob[o + 1]]) & 0x1FF;
+                            let ry = u16::from_le_bytes([ob[o + 2], ob[o + 3]]);
+                            day_of_year_to_iso(rd, ry).unwrap_or_else(|| "-".to_string())
+                        };
+                        let (pname, curr_c, loan_c) = resolve_person_clubs(h_proc, base, idata_range, img_end, &mut vt_cache, person_ptr, &maps);
+                        let from_c = resolve_team_short(h_proc, from_tp, &maps);
+                        let to_c = resolve_team_short(h_proc, to_tp, &maps);
+                        let st_hex: Vec<String> = ob[0x78..0x8E].iter().map(|b| format!("{:02X}", b)).collect();
+                        interesting_rows.push(format!(
+                            "  idx20={:5} | {} | {} | curr={} loan={} | {} -> {} | fee={} | d64={} d68={} d6c={} d70={} d74={} | b78=[{}]",
+                            idx, rtti, pname, curr_c, loan_c, from_c, to_c, fee,
+                            dec_d(0x64), dec_d(0x68), dec_d(0x6C), dec_d(0x70), dec_d(0x74), st_hex.join(" ")
+                        ));
+                    }
+                }
+            }
+            let _ = writeln!(out, "TM+0x020 total={}, cap={}", cnt, cap);
+            let _ = writeln!(out, "  RTTI hist: {:?}", rtti_hist);
+            let _ = writeln!(out, "  year(+0x68) hist: {:?}", y68_hist);
+            let _ = writeln!(out, "  year(+0x70) hist: {:?}", y70_hist);
+            let _ = writeln!(
+                out,
+                "  Stats: d70>2030-08-24={} | yr70>=2031={} | to_team==0={} | idx38!=-1={}",
+                d70_after_aug24, d70_yr2031_plus, to_team_zero, idx38_not_neg1
+            );
+            let _ = writeln!(
+                out,
+                "  y68==2030 (to!=0): curr==to_club={}, curr==from_club={}, curr_other={}",
+                y68_2030_curr_eq_to, y68_2030_curr_eq_from, y68_2030_curr_other
+            );
+            let _ = writeln!(out, "  Sample interesting rows (cap 15):");
+            for r in interesting_rows {
+                let _ = writeln!(out, "{}", r);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 4: SQUAD VECTOR MEMBERSHIP & PD+0x130/+0x138/+0x140 (LOANED VS NORMAL)
+    // -------------------------------------------------------------------------
+    let _ = writeln!(out, "\n## 4. SQUAD VECTOR MEMBERSHIP (TEAM+0x038) & PD+0x130/+0x138/+0x140");
+    let check_team_squad = |team_ptr: u64, needle_pd: u64, needle_person: u64| -> (usize, usize, bool, bool) {
+        let (Some(svs), Some(sve), Some(svc)) = (read_u64(h_proc, team_ptr + 0x38), read_u64(h_proc, team_ptr + 0x40), read_u64(h_proc, team_ptr + 0x48)) else {
+            return (0, 0, false, false);
+        };
+        if svs < 0x1000000 || sve < svs || svc < sve || (sve - svs) % 8 != 0 || (sve - svs) > 0x10000 {
+            return (0, 0, false, false);
+        }
+        let cnt = ((sve - svs) / 8) as usize;
+        let cap = ((svc - svs) / 8) as usize;
+        let mut sb = vec![0u8; cnt * 8];
+        let mut has_pd = false;
+        let mut has_p = false;
+        if read_mem(h_proc, svs, &mut sb) {
+            for c in sb.chunks_exact(8) {
+                let ptr = u64::from_le_bytes(c.try_into().unwrap());
+                if ptr == needle_pd { has_pd = true; }
+                if ptr == needle_person { has_p = true; }
+            }
+        }
+        (cnt, cap, has_pd, has_p)
+    };
+    let scan_team_vecs_for = |out: &mut String, tlabel: &str, team_ptr: u64, pd_b: u64, p_b: u64, lc_b: u64| {
+        let mut tb = [0u8; 0xB8];
+        if !read_mem(h_proc, team_ptr, &mut tb) { return; }
+        let mut hits = Vec::new();
+        for voff in (0..0xA0usize).step_by(8) {
+            let vs = u64::from_le_bytes(tb[voff..voff + 8].try_into().unwrap());
+            let ve = u64::from_le_bytes(tb[voff + 8..voff + 16].try_into().unwrap());
+            let vc = u64::from_le_bytes(tb[voff + 16..voff + 24].try_into().unwrap());
+            if vs >= 0x1000000 && vs <= 0x7FFFFFFFFFFF && ve >= vs && vc >= ve && (ve - vs) % 8 == 0 && (vc - vs) % 8 == 0 && (ve - vs) <= 0x20000 {
+                let cnt = ((ve - vs) / 8) as usize;
+                let cap = ((vc - vs) / 8) as usize;
+                let mut vb = vec![0u8; cnt * 8];
+                let mut found = Vec::new();
+                if cnt > 0 && read_mem(h_proc, vs, &mut vb) {
+                    for c in vb.chunks_exact(8) {
+                        let p = u64::from_le_bytes(c.try_into().unwrap());
+                        if p == pd_b { found.push("PD"); }
+                        if p == p_b { found.push("Person"); }
+                        if lc_b != 0 && p == lc_b { found.push("LoanContract"); }
+                    }
+                }
+                hits.push(format!("+0x{:02X}(cnt={},cap={},hits={:?})", voff, cnt, cap, found));
+            }
+        }
+        let _ = writeln!(out, "    {} (0x{:X}) inline vecs in 0x00..0xB8: {}", tlabel, team_ptr, hits.join(", "));
+    };
+
+    let priority_loans = ["Patrick Ouotro", "Alexander Prass", "Alessio Castro-Montes"];
+    let mut loaned_targets: Vec<(u64, u64, u32, String, u64, u64, u64)> = Vec::new();
+    let mut paris_loaned_added = 0usize;
+    let mut normal_targets: Vec<(u64, u64, u32, String, u64, String)> = Vec::new();
+    let mut normal_paris = 0usize;
+    let mut normal_gent = 0usize;
+
+    for &(person_ptr, pd_base, uid, ref pname, contract_ptr, sub_d0_ptr) in &people_ordered {
+        if contract_ptr < 0x1000000 || contract_ptr > 0x7FFFFFFFFFFF { continue; }
+        let Some(p_team) = read_u64(h_proc, contract_ptr + 0x10) else { continue; };
+        let Some((p_club, ref p_cname)) = maps.team_map.get(&p_team).cloned() else { continue; };
+
+        let slot0 = if sub_d0_ptr >= 0x1000000 && sub_d0_ptr <= 0x7FFFFFFFFFFF {
+            read_u64(h_proc, sub_d0_ptr).unwrap_or(0)
+        } else { 0 };
+        let is_loan = slot0 >= 0x1000000
+            && read_msvc_rtti_cached(h_proc, base, idata_range, img_end, slot0, &mut vt_cache)
+                .map(|r| r.contains("LOAN_CONTRACT"))
+                .unwrap_or(false);
+
+        if is_loan {
+            let want_prio = priority_loans.iter().any(|&n| pname.eq_ignore_ascii_case(n));
+            let want_paris = paris_loaned_added < 2 && p_cname.eq_ignore_ascii_case("Paris FC");
+            if (want_prio || want_paris) && !loaned_targets.iter().any(|x| x.2 == uid) {
+                if want_paris { paris_loaned_added += 1; }
+                loaned_targets.push((person_ptr, pd_base, uid, pname.clone(), contract_ptr, slot0, p_club));
+            }
+        } else if normal_targets.len() < 5 {
+            if normal_paris < 3 && p_cname.eq_ignore_ascii_case("Paris FC") {
+                normal_paris += 1;
+                normal_targets.push((person_ptr, pd_base, uid, pname.clone(), contract_ptr, p_cname.clone()));
+            } else if normal_gent < 2 && (p_cname.eq_ignore_ascii_case("AA Gent") || p_cname.eq_ignore_ascii_case("KAA Gent")) {
+                normal_gent += 1;
+                normal_targets.push((person_ptr, pd_base, uid, pname.clone(), contract_ptr, p_cname.clone()));
+            }
+        }
+    }
+
+    let _ = writeln!(out, "\n### 4A. 5 Loaned Players Squad Vector Membership:");
+    for (person_ptr, pd_base, uid, pname, contract_ptr, loan_ptr, parent_club) in loaned_targets.into_iter().take(5) {
+        let parent_team = read_u64(h_proc, contract_ptr + 0x10).unwrap_or(0);
+        let loan_team = read_u64(h_proc, loan_ptr + 0x10).unwrap_or(0);
+        let loan_club = maps.team_map.get(&loan_team).map(|(c, _)| *c).unwrap_or(0);
+        let mut pd_buf = [0u8; 0x150];
+        let _ = read_mem(h_proc, pd_base, &mut pd_buf);
+        let pd130 = u64::from_le_bytes(pd_buf[0x130..0x138].try_into().unwrap());
+        let pd138 = u64::from_le_bytes(pd_buf[0x138..0x140].try_into().unwrap());
+        let pd140 = u64::from_le_bytes(pd_buf[0x140..0x148].try_into().unwrap());
+
+        let _ = writeln!(out, "\n--- [LOANED] {} (UID={}) Person=0x{:X} PD=0x{:X} ---", pname, uid, person_ptr, pd_base);
+        let _ = writeln!(out, "  Parent Team : {}", resolve_team_label(h_proc, parent_team, &maps));
+        let _ = writeln!(out, "  Loan Team   : {}", resolve_team_label(h_proc, loan_team, &maps));
+        let _ = writeln!(out, "  PD+0x130    : {}", resolve_team_label(h_proc, pd130, &maps));
+        let _ = writeln!(out, "  PD+0x138    : {}", resolve_team_label(h_proc, pd138, &maps));
+        let _ = writeln!(out, "  PD+0x140    : {}", resolve_team_label(h_proc, pd140, &maps));
+
+        let check_club_teams = |out: &mut String, cl_label: &str, cl_ptr: u64| {
+            if let (Some(tvs), Some(tve)) = (read_u64(h_proc, cl_ptr + 0x18), read_u64(h_proc, cl_ptr + 0x20)) {
+                if tvs >= 0x1000000 && tve >= tvs && (tve - tvs) % 8 == 0 && (tve - tvs) <= 0x200 {
+                    let tcnt = ((tve - tvs) / 8) as usize;
+                    for ti in 0..tcnt {
+                        if let Some(tp) = read_u64(h_proc, tvs + (ti as u64) * 8) {
+                            let (cnt, cap, hpd, hp) = check_team_squad(tp, pd_base, person_ptr);
+                            let _ = writeln!(out, "  {} CLUB+0x018[{}] (0x{:X}): squad=({}/{}) has_PD={} has_Person={}", cl_label, ti, tp, cnt, cap, hpd, hp);
+                        }
+                    }
+                }
+            }
+        };
+        let (pc, pcap, phpd, php) = check_team_squad(parent_team, pd_base, person_ptr);
+        let _ = writeln!(out, "  Direct parent_team+0x38: ({}/{}) has_PD={} has_Person={}", pc, pcap, phpd, php);
+        check_club_teams(&mut out, "ParentClub", parent_club);
+        let (lc, lcap, lhpd, lhp) = check_team_squad(loan_team, pd_base, person_ptr);
+        let _ = writeln!(out, "  Direct loan_team+0x38  : ({}/{}) has_PD={} has_Person={}", lc, lcap, lhpd, lhp);
+        if loan_club != 0 {
+            check_club_teams(&mut out, "LoanClub", loan_club);
+        }
+        scan_team_vecs_for(&mut out, "parent_team", parent_team, pd_base, person_ptr, loan_ptr);
+        scan_team_vecs_for(&mut out, "loan_team", loan_team, pd_base, person_ptr, loan_ptr);
+    }
+
+    let _ = writeln!(out, "\n### 4B. 5 Normal Contracted Players (Paris FC & AA Gent):");
+    for (person_ptr, pd_base, uid, pname, contract_ptr, cname) in normal_targets {
+        let fc_team = read_u64(h_proc, contract_ptr + 0x10).unwrap_or(0);
+        let club_ptr = maps.team_map.get(&fc_team).map(|(c, _)| *c).unwrap_or(0);
+        let mut pd_buf = [0u8; 0x150];
+        let _ = read_mem(h_proc, pd_base, &mut pd_buf);
+        let pd130 = u64::from_le_bytes(pd_buf[0x130..0x138].try_into().unwrap());
+        let pd138 = u64::from_le_bytes(pd_buf[0x138..0x140].try_into().unwrap());
+        let pd140 = u64::from_le_bytes(pd_buf[0x140..0x148].try_into().unwrap());
+        let _ = writeln!(out, "\n--- [NORMAL] {} (UID={}, {}) Person=0x{:X} PD=0x{:X} ---", pname, uid, cname, person_ptr, pd_base);
+        let _ = writeln!(out, "  FULL_CONTRACT+0x10 : {}", resolve_team_label(h_proc, fc_team, &maps));
+        let _ = writeln!(out, "  PD+0x130           : {}", resolve_team_label(h_proc, pd130, &maps));
+        let _ = writeln!(out, "  PD+0x138           : {}", resolve_team_label(h_proc, pd138, &maps));
+        let _ = writeln!(out, "  PD+0x140           : {}", resolve_team_label(h_proc, pd140, &maps));
+        if club_ptr != 0 {
+            if let (Some(tvs), Some(tve)) = (read_u64(h_proc, club_ptr + 0x18), read_u64(h_proc, club_ptr + 0x20)) {
+                if tvs >= 0x1000000 && tve >= tvs && (tve - tvs) % 8 == 0 && (tve - tvs) <= 0x200 {
+                    let tcnt = ((tve - tvs) / 8) as usize;
+                    for ti in 0..tcnt {
+                        if let Some(tp) = read_u64(h_proc, tvs + (ti as u64) * 8) {
+                            let (cnt, cap, hpd, hp) = check_team_squad(tp, pd_base, person_ptr);
+                            let _ = writeln!(out, "  CLUB+0x018[{}] (0x{:X}): squad=({}/{}) has_PD={} has_Person={}", ti, tp, cnt, cap, hpd, hp);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 5: CLUB_FINANCE DEEP LAYOUT (Paris FC, Paris SG, AA Gent, R. Madrid)
+    // -------------------------------------------------------------------------
+    let _ = writeln!(out, "\n## 5. CLUB_FINANCE DEEP LAYOUT (Paris FC, Paris SG, AA Gent, R. Madrid)");
+    let want_clubs = ["Paris FC", "Paris SG", "Paris Saint-Germain", "AA Gent", "KAA Gent", "R. Madrid", "Real Madrid"];
+    let mut inspected_clubs: HashSet<u64> = HashSet::new();
+    for (cptr, sn, fn_) in &clubs_ordered {
+        let matched = want_clubs.iter().any(|w| sn.eq_ignore_ascii_case(w) || fn_.eq_ignore_ascii_case(w));
+        if !matched || !inspected_clubs.insert(*cptr) { continue; }
+        let fin_ptr = read_u64(h_proc, *cptr + 0x150).unwrap_or(0);
+        let fin_rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, fin_ptr, &mut vt_cache).unwrap_or_else(|| "None".to_string());
+        let _ = writeln!(out, "\n--- CLUB \"{}\" (full=\"{}\", ptr=0x{:X}) -> +0x150 FinanceObj=0x{:X} RTTI={} ---", sn, fn_, cptr, fin_ptr, fin_rtti);
+
+        let mut fbuf = [0u8; 0x280];
+        if read_mem(h_proc, fin_ptr, &mut fbuf) {
+            let bal = i32::from_le_bytes(fbuf[0x14..0x18].try_into().unwrap());
+            let f18 = f32::from_le_bytes(fbuf[0x18..0x1C].try_into().unwrap());
+            let f1c = f32::from_le_bytes(fbuf[0x1C..0x20].try_into().unwrap());
+            let f20 = f32::from_le_bytes(fbuf[0x20..0x24].try_into().unwrap());
+            let f24 = f32::from_le_bytes(fbuf[0x24..0x28].try_into().unwrap());
+            let f28 = f32::from_le_bytes(fbuf[0x28..0x2C].try_into().unwrap());
+            let _ = writeln!(out, "  +0x14 BankBalance(i32)={} | floats +18={:.3}, +1C={:.3}, +20={:.3}, +24={:.3}, +28={:.3}", bal, f18, f1c, f20, f24, f28);
+            out.push_str(&format_hex_dump(&fbuf, 0x280));
+
+            let mut i32_cands = Vec::new();
+            let mut ptr_seen: HashSet<u64> = HashSet::new();
+            for off in (0..0x280usize).step_by(4) {
+                if off % 8 == 0 && off + 8 <= 0x280 {
+                    let pv = u64::from_le_bytes(fbuf[off..off + 8].try_into().unwrap());
+                    if (0x1000000..=0x7FFFFFFFFFFF).contains(&pv) {
+                        continue;
+                    }
+                }
+                let aligned8 = off & !7usize;
+                let pv8 = u64::from_le_bytes(fbuf[aligned8..aligned8 + 8].try_into().unwrap());
+                if (0x1000000..=0x7FFFFFFFFFFF).contains(&pv8) {
+                    continue;
+                }
+                let v = i32::from_le_bytes(fbuf[off..off + 4].try_into().unwrap());
+                if (10_000..=1_500_000_000).contains(&v) || (v < -10_000 && v > -500_000_000) {
+                    i32_cands.push(format!("+0x{:03X}={}", off, v));
+                }
+            }
+            let _ = writeln!(out, "  CLUB_FINANCE i32 budget candidates (0x00..0x280): {}", i32_cands.join(" | "));
+
+            // Check inline vectors on CLUB_FINANCE
+            for off in (0..0x268usize).step_by(8) {
+                let vs = u64::from_le_bytes(fbuf[off..off + 8].try_into().unwrap());
+                let ve = u64::from_le_bytes(fbuf[off + 8..off + 16].try_into().unwrap());
+                let vc = u64::from_le_bytes(fbuf[off + 16..off + 24].try_into().unwrap());
+                if (0x1000000..=0x7FFFFFFFFFFF).contains(&vs) && ve >= vs && vc >= ve && (vc - vs) <= 0x100_0000 && (ve - vs) % 8 == 0 && (vc - vs) % 8 == 0 {
+                    let _ = writeln!(out, "  CLUB_FINANCE inlineVec @+0x{:03X}: cnt={}, cap={}", off, (ve - vs) / 8, (vc - vs) / 8);
+                }
+            }
+
+            let _ = writeln!(out, "  Sub-objects referenced in fin_ptr +0x40..+0x180:");
+            for off in (0x40..0x180usize).step_by(8) {
+                let pv = u64::from_le_bytes(fbuf[off..off + 8].try_into().unwrap());
+                if (0x1000000..=0x7FFFFFFFFFFF).contains(&pv) && !(pv >= base && pv < img_end) && ptr_seen.insert(pv) {
+                    let sub_rtti = read_msvc_rtti_cached(h_proc, base, idata_range, img_end, pv, &mut vt_cache).unwrap_or_else(|| "None".to_string());
+                    let mut sb = [0u8; 0x40];
+                    if read_mem(h_proc, pv, &mut sb) {
+                        let mut sub_ints = Vec::new();
+                        let mut sub_floats = Vec::new();
+                        let mut sub_dates = Vec::new();
+                        for o4 in (0..0x40usize).step_by(4) {
+                            let iv = i32::from_le_bytes(sb[o4..o4 + 4].try_into().unwrap());
+                            if (1_000..=1_500_000_000).contains(&iv) || (iv < 0 && iv > -2_000_000_000) {
+                                sub_ints.push(format!("+0x{:02X}={}", o4, iv));
+                            }
+                            let fv = f32::from_le_bytes(sb[o4..o4 + 4].try_into().unwrap());
+                            if fv.is_finite() && ((fv >= 0.001 && fv <= 1e10) || (fv <= -0.001 && fv >= -1e10)) {
+                                sub_floats.push(format!("+0x{:02X}={:.3}", o4, fv));
+                            }
+                            let rd = u16::from_le_bytes([sb[o4], sb[o4 + 1]]) & 0x1FF;
+                            let ry = u16::from_le_bytes([sb[o4 + 2], sb[o4 + 3]]);
+                            if (2023..=2040).contains(&ry) {
+                                if let Some(iso) = day_of_year_to_iso(rd, ry) {
+                                    sub_dates.push(format!("+0x{:02X}:{}", o4, iso));
+                                }
+                            }
+                        }
+                        let _ = writeln!(out, "    +0x{:03X}=0x{:X} RTTI={}", off, pv, sub_rtti);
+                        out.push_str(&format_hex_dump(&sb, 0x40));
+                        let _ = writeln!(out, "      ints={:?} | floats={:?} | dates={:?}", sub_ints, sub_floats, sub_dates);
+                    }
+                }
+            }
+        }
+
+        if sn.eq_ignore_ascii_case("Paris FC") || sn.eq_ignore_ascii_case("R. Madrid") || fn_.eq_ignore_ascii_case("Real Madrid") {
+            let mut clbuf = [0u8; 0x170];
+            if read_mem(h_proc, *cptr, &mut clbuf) {
+                let mut cl_cands = Vec::new();
+                for off in (0..0x170usize).step_by(4) {
+                    let a8 = off & !7usize;
+                    let pv = u64::from_le_bytes(clbuf[a8..a8 + 8].try_into().unwrap());
+                    if (0x1000000..=0x7FFFFFFFFFFF).contains(&pv) { continue; }
+                    let v = i32::from_le_bytes(clbuf[off..off + 4].try_into().unwrap());
+                    if (10_000..=1_500_000_000).contains(&v) {
+                        cl_cands.push(format!("+0x{:03X}={}", off, v));
+                    }
+                }
+                let _ = writeln!(out, "  CLUB(0x00..0x170) non-ptr i32 10k..1.5B candidates: {}", cl_cands.join(" | "));
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // SECTION 6: LOADED MODULES (ALLOCATOR) & FIXED .?AV RTTI SCAN
+    // -------------------------------------------------------------------------
+    let _ = writeln!(out, "\n## 6. LOADED MODULES IN fm.exe & FIXED RTTI SCAN");
+    let _ = writeln!(out, "\n### 6A. Loaded Modules:");
+    unsafe {
+        let msnap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
+        if !msnap.is_null() && msnap != (-1isize as *mut c_void) {
+            let mut me: ModuleEntry32W = std::mem::zeroed();
+            me.dw_size = std::mem::size_of::<ModuleEntry32W>() as u32;
+            if Module32FirstW(msnap, &mut me) != 0 {
+                loop {
+                    let len = me.sz_module.iter().position(|&c| c == 0).unwrap_or(256);
+                    let mname = String::from_utf16_lossy(&me.sz_module[..len]);
+                    let plen = me.sz_exe_path.iter().position(|&c| c == 0).unwrap_or(260);
+                    let mpath = String::from_utf16_lossy(&me.sz_exe_path[..plen]);
+                    let _ = writeln!(out, "  {:32} base=0x{:012X} size=0x{:08X} | {}", mname, me.mod_base_addr as u64, me.mod_base_size, mpath);
+                    if Module32NextW(msnap, &mut me) == 0 { break; }
+                }
+            }
+            CloseHandle(msnap);
+        }
+    }
+
+    let rtti_filter = [
+        "FUTURE_TRANSFER", "IMMEDIATE_TRANSFER", "TRANSFER_OFFER", "LOAN_OFFER",
+        "LOAN_CONTRACT", "TRANSFER_MANAGER", "PAST_TRANSFER", "SWAP",
+        "GAME_DATE", "GAME_CLOCK", "BUDGET", "FINANCE",
+    ];
+    let mut found_rttis: BTreeMap<String, (String, u64)> = BTreeMap::new();
+    for sec_target in [".idata", ".xtls", ".udata"] {
+        if let Some((_, rs_ref, re_ref)) = sections.iter().find(|(n, _, _)| n == sec_target) {
+            let (rs, re) = (*rs_ref, *re_ref);
+            let chunk_sz = 0x100000usize;
+            let overlap = 140usize;
+            let mut cur = rs;
+            while cur < re {
+                let to_read = ((re - cur) as usize).min(chunk_sz + overlap);
+                let mut buf = vec![0u8; to_read];
+                let valids = read_mem_resilient(h_proc, cur, &mut buf);
+                let lim = ((re - cur) as usize).min(chunk_sz);
+                for i in 0..lim {
+                    if !valids[i] || i + 6 >= buf.len() { continue; }
+                    if &buf[i..i + 4] == b".?AV" {
+                        let max_end = buf.len().min(i + 128);
+                        if let Some(rel_end) = buf[i..max_end].iter().position(|&b| b == 0) {
+                            if rel_end > 6 && valids[i..i + rel_end].iter().all(|&v| v) {
+                                let s = String::from_utf8_lossy(&buf[i..i + rel_end]).into_owned();
+                                let up = s.to_ascii_uppercase();
+                                if rtti_filter.iter().any(|k| up.contains(k)) {
+                                    found_rttis.entry(s).or_insert_with(|| (sec_target.to_string(), (cur + i as u64) - base));
+                                }
+                            }
+                        }
+                    }
+                }
+                cur += chunk_sz as u64;
+            }
+        }
+    }
+    let mut rtti_list: Vec<(String, u64, String)> = found_rttis
+        .into_iter()
+        .map(|(name, (sec, rva))| (sec, rva, name))
+        .collect();
+    rtti_list.sort();
+    let _ = writeln!(out, "\n### 6B. Filtered RTTI Names in .idata/.xtls/.udata (total={}, showing cap 150):", rtti_list.len());
+    for (sec, rva, name) in rtti_list.iter().take(150) {
+        let _ = writeln!(out, "  {:6} +0x{:08X}  {}", sec, rva, name);
+    }
+
+    if let Some(parent) = std::path::Path::new(report_path).parent() {
+        let _ = std::fs::create_dir_all(parent);
+    }
+    if let Err(e) = std::fs::write(report_path, &out) {
+        eprintln!("[ERROR] Gagal menulis laporan probe wave3e: {}", e);
+        unsafe { CloseHandle(h_proc) };
+        std::process::exit(1);
+    }
+    println!("[OK] Wave 3E read-only probe selesai! Report: {}", report_path);
+    println!(
+        "WidgetHits={} | People={} Clubs={} Teams={} | FilteredRTTIs={}",
+        widget_hits.len(), maps.person_map.len(), maps.club_map.len(), maps.team_map.len(), rtti_list.len()
+    );
+    unsafe { CloseHandle(h_proc) };
+}
+
 fn main() {
     if std::env::args().any(|a| a == "--probe-wave2") {
         run_wave2_probe();
@@ -3470,6 +4742,10 @@ fn main() {
     }
     if std::env::args().any(|a| a == "--probe-wave3d") {
         run_wave3d_probe();
+        return;
+    }
+    if std::env::args().any(|a| a == "--probe-wave3e") {
+        run_wave3e_probe();
         return;
     }
     println!("=======================================================================");
