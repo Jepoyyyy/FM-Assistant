@@ -93,13 +93,38 @@ pub struct LiveTacticResponse {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ScoutFilterQuery {
     pub search: Option<String>,
     pub position: Option<String>,
+    #[serde(alias = "min_ca")]
     pub min_ca: Option<u8>,
+    #[serde(alias = "min_pa")]
     pub min_pa: Option<u8>,
+    #[serde(alias = "min_rpa")]
     pub min_rpa: Option<f32>,
+    #[serde(alias = "max_age")]
     pub max_age: Option<u8>,
+    #[serde(alias = "min_headroom")]
+    pub min_headroom: Option<u8>,
+    pub foot: Option<String>,
+    #[serde(alias = "wonderkids_only")]
+    pub wonderkids_only: Option<bool>,
+    #[serde(alias = "min_pace")]
+    pub min_pace: Option<u8>,
+    #[serde(alias = "min_finishing")]
+    pub min_finishing: Option<u8>,
+    #[serde(alias = "min_tackling")]
+    pub min_tackling: Option<u8>,
+    #[serde(alias = "min_passing")]
+    pub min_passing: Option<u8>,
+    #[serde(alias = "transfer_type")]
+    pub transfer_type: Option<String>,
+    #[serde(alias = "sort_by")]
+    pub sort_by: Option<String>,
+    #[serde(alias = "sort_direction")]
+    pub sort_direction: Option<String>,
+    #[serde(alias = "club_id")]
     pub club_id: Option<u32>,
     pub limit: Option<usize>,
     pub offset: Option<usize>,
