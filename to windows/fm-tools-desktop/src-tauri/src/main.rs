@@ -138,6 +138,10 @@ mod tests {
     #[test]
     fn test_mentoring_blueprint_and_contamination_guard() {
         let db = InMemoryPlayerDb::new().unwrap();
+        let mentor = make_test_player(201, "Model Mentor", 27, 165, 170, "MC", 18, 16, 12, 18);
+        let toxic_vet = make_test_player(202, "Moody Veteran", 30, 145, 150, "STC", 8, 11, 10, 18);
+        let mentee = make_test_player(203, "Young Prospect", 18, 120, 175, "MC", 12, 14, 10, 18);
+        db.insert_batch(&[mentor, toxic_vet, mentee]).unwrap();
         let blueprint = generate_mentoring_blueprint(&db, None).unwrap();
         assert_eq!(blueprint.squad_state, "mentors_available");
         assert!(!blueprint.groups.is_empty());

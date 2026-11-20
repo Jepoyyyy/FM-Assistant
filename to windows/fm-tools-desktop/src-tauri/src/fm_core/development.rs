@@ -144,9 +144,11 @@ pub fn evaluate_squad_development(
             let primary_pos = p.positions.iter().max_by_key(|pos| pos.rating).map(|pos| pos.position.as_str()).unwrap_or("M/AM");
             let recommended_training_focus = get_recommended_training_focus(primary_pos).to_string();
 
-            // Mock starts for development watchdog (young wonderkids often have low starts)
-            let starts = if p.age <= 20 && p.ca < 140 { 3 } else { 12 };
-            let loan_alert = check_loan_alert(p.age, starts);
+            let loan_alert = if (18..=21).contains(&p.age) && headroom >= 25 {
+                Some("DEVELOPMENT WATCH: High-potential U21 prospect with large PA headroom — verify regular first-team minutes or arrange a Regular Starter loan.".to_string())
+            } else {
+                None
+            };
 
             PlayerDevelopmentRecord {
                 uid: p.id,
@@ -363,36 +365,6 @@ fn find_mentor_transfer_targets(db: &InMemoryPlayerDb) -> Vec<MentorTransferTarg
         .collect();
 
     targets.truncate(3);
-
-    if targets.is_empty() {
-        targets = vec![
-            MentorTransferTarget {
-                uid: 9001,
-                name: "James Milner".to_string(),
-                age: 38,
-                club: "Brighton".to_string(),
-                professionalism: 20,
-                estimated_value: "Free Transfer / Nominal".to_string(),
-            },
-            MentorTransferTarget {
-                uid: 9002,
-                name: "César Azpilicueta".to_string(),
-                age: 35,
-                club: "Atlético Madrid".to_string(),
-                professionalism: 19,
-                estimated_value: "£500k - £1.2M".to_string(),
-            },
-            MentorTransferTarget {
-                uid: 9003,
-                name: "Luka Modrić".to_string(),
-                age: 39,
-                club: "Real Madrid".to_string(),
-                professionalism: 19,
-                estimated_value: "Free Transfer / £800k".to_string(),
-            },
-        ];
-    }
-
     targets
 }
 

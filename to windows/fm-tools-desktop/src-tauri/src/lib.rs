@@ -36,8 +36,10 @@ struct SyncProgressPayload {
 
 // 1. System Domain
 #[tauri::command]
-fn cmd_check_fm_status() -> Result<ProcessStatus, String> {
-    Ok(get_process_status())
+async fn cmd_check_fm_status() -> Result<ProcessStatus, String> {
+    tauri::async_runtime::spawn_blocking(get_process_status)
+        .await
+        .map_err(|e| format!("Status task failed: {}", e))
 }
 
 #[tauri::command]
@@ -50,119 +52,136 @@ fn cmd_attach_fm_process(pid: Option<u32>) -> Result<ProcessStatus, String> {
 }
 
 #[tauri::command]
-fn cmd_get_in_game_date() -> Result<GameDateInfo, String> {
-    if let Some((pid, _)) = find_fm_process() {
-        if let Some(driver) = ProcessHandle::open_read(pid) {
-            if let Some((day, yr)) = fm_core::calendar::scan_live_date_fast(&driver) {
-                return Ok(calculate_season(day, yr));
-            }
-        }
-    }
-    Ok(calculate_season(7, 2037))
+async fn cmd_get_in_game_date() -> Result<GameDateInfo, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let (pid, _) = find_fm_process().ok_or_else(|| "FM24 process not running or date unavailable".to_string())?;
+        let driver = ProcessHandle::open_read(pid).ok_or_else(|| "Failed to open FM process".to_string())?;
+        let (day, yr) = fm_core::calendar::scan_live_date_fast(&driver)
+            .ok_or_else(|| "FM24 process not running or date unavailable".to_string())?;
+        Ok(calculate_season(day, yr))
+    })
+    .await
+    .map_err(|e| format!("Date task failed: {}", e))?
 }
 
 // 2. Tactics Domain
 #[tauri::command]
-fn cmd_sync_live_tactic() -> Result<LiveTacticResponse, String> {
-    let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
-    let driver = ProcessHandle::open_read(pid).ok_or_else(|| "Failed to open FM process".to_string())?;
+async fn cmd_sync_live_tactic() -> Result<LiveTacticResponse, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read(pid).ok_or_else(|| "Failed to open FM process".to_string())?;
 
-    for build in KNOWN_BUILDS {
-        let table_base = base.wrapping_add(build.global_table_rva);
-        if let Some(tactic) = read_live_tactic(&driver, table_base) {
-            return Ok(tactic);
+        for build in KNOWN_BUILDS {
+            let table_base = base.wrapping_add(build.global_table_rva);
+            if fm_core::scanner::verify_invariants(&driver, table_base) {
+                if let Some(mut tactic) = read_live_tactic(&driver, table_base) {
+                    if let Some((_, cid, cname)) = fm_core::scanner::resolve_active_human_club(&driver, table_base) {
+                        tactic.club_id = cid;
+                        tactic.club_name = cname;
+                    }
+                    return Ok(tactic);
+                }
+                break;
+            }
         }
-    }
-    Err("Failed to parse live tactics from active table".to_string())
+        Err("Failed to parse live tactics from active table".to_string())
+    })
+    .await
+    .map_err(|e| format!("Tactic sync task failed: {}", e))?
 }
 
 #[tauri::command]
-fn cmd_sync_live_squad(
+async fn cmd_sync_live_squad(
     db: State<'_, InMemoryPlayerDb>,
     club_id: Option<u32>,
 ) -> Result<Vec<PlayerRecord>, String> {
-    let mut resolved_cid = club_id;
-    let mut resolved_cname: Option<String> = None;
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut resolved_cid = club_id;
+        let mut resolved_cname: Option<String> = None;
 
-    if resolved_cid.is_none() {
-        if let Some((pid, base)) = find_fm_process() {
-            if let Some(driver) = ProcessHandle::open_read(pid) {
-                for build in KNOWN_BUILDS {
-                    let table_base = base.wrapping_add(build.global_table_rva);
-                    if fm_core::scanner::verify_invariants(&driver, table_base) {
-                        if let Some((_, c, n)) = fm_core::scanner::resolve_active_human_club(&driver, table_base) {
-                            resolved_cid = Some(c);
-                            resolved_cname = Some(n);
+        if resolved_cid.is_none() {
+            if let Some((pid, base)) = find_fm_process() {
+                if let Some(driver) = ProcessHandle::open_read(pid) {
+                    for build in KNOWN_BUILDS {
+                        let table_base = base.wrapping_add(build.global_table_rva);
+                        if fm_core::scanner::verify_invariants(&driver, table_base) {
+                            if let Some((_, c, n)) = fm_core::scanner::resolve_active_human_club(&driver, table_base) {
+                                resolved_cid = Some(c);
+                                resolved_cname = Some(n);
+                            }
+                            break;
                         }
-                        break;
                     }
                 }
             }
         }
-    }
 
-    if let Some(cid) = resolved_cid {
-        if cid > 0 {
-            let query = ScoutFilterQuery {
-                club_id: Some(cid),
-                limit: Some(60),
-                offset: Some(0),
-                ..Default::default()
-            };
-            if let Ok(res) = db.query_players(&query) {
-                if !res.players.is_empty() {
-                    return Ok(res.players);
-                }
-            }
-        }
-    }
-
-    if let Some(ref cname) = resolved_cname {
-        if !cname.is_empty() {
-            let query = ScoutFilterQuery {
-                search: Some(cname.clone()),
-                limit: Some(60),
-                offset: Some(0),
-                ..Default::default()
-            };
-            if let Ok(res) = db.query_players(&query) {
-                let matched: Vec<PlayerRecord> = res
-                    .players
-                    .into_iter()
-                    .filter(|p| p.club_name.eq_ignore_ascii_case(cname) || p.club_name.contains(cname.as_str()))
-                    .collect();
-                if !matched.is_empty() {
-                    return Ok(matched);
-                }
-            }
-        }
-    }
-
-    // Cold-boot lazy extraction from RAM if SQLite has not been populated yet
-    if resolved_cid.unwrap_or(0) > 0 || resolved_cname.as_deref().map(|s| !s.is_empty()).unwrap_or(false) {
-        if let Some((pid, base)) = find_fm_process() {
-            if let Some(driver) = ProcessHandle::open_read(pid) {
-                for build in KNOWN_BUILDS {
-                    let table_base = base.wrapping_add(build.global_table_rva);
-                    if fm_core::scanner::verify_invariants(&driver, table_base) {
-                        let squad = fm_core::player_parser::extract_club_players_fast(
-                            &driver,
-                            table_base,
-                            resolved_cid.unwrap_or(0),
-                            resolved_cname.as_deref(),
-                        );
-                        if !squad.is_empty() {
-                            let _ = db.insert_batch(&squad);
-                            return Ok(squad);
-                        }
-                        break;
+        if let Some(cid) = resolved_cid {
+            if cid > 0 {
+                let query = ScoutFilterQuery {
+                    club_id: Some(cid),
+                    limit: Some(60),
+                    offset: Some(0),
+                    ..Default::default()
+                };
+                if let Ok(res) = db.query_players(&query) {
+                    if !res.players.is_empty() {
+                        return Ok(res.players);
                     }
                 }
             }
         }
-    }
 
-    Ok(Vec::new())
+        if let Some(ref cname) = resolved_cname {
+            if !cname.is_empty() {
+                let query = ScoutFilterQuery {
+                    search: Some(cname.clone()),
+                    limit: Some(60),
+                    offset: Some(0),
+                    ..Default::default()
+                };
+                if let Ok(res) = db.query_players(&query) {
+                    let matched: Vec<PlayerRecord> = res
+                        .players
+                        .into_iter()
+                        .filter(|p| p.club_name.eq_ignore_ascii_case(cname) || p.club_name.contains(cname.as_str()))
+                        .collect();
+                    if !matched.is_empty() {
+                        return Ok(matched);
+                    }
+                }
+            }
+        }
+
+        // Cold-boot lazy extraction from RAM if SQLite has not been populated yet
+        if resolved_cid.unwrap_or(0) > 0 || resolved_cname.as_deref().map(|s| !s.is_empty()).unwrap_or(false) {
+            if let Some((pid, base)) = find_fm_process() {
+                if let Some(driver) = ProcessHandle::open_read(pid) {
+                    for build in KNOWN_BUILDS {
+                        let table_base = base.wrapping_add(build.global_table_rva);
+                        if fm_core::scanner::verify_invariants(&driver, table_base) {
+                            let squad = fm_core::player_parser::extract_club_players_fast(
+                                &driver,
+                                table_base,
+                                resolved_cid.unwrap_or(0),
+                                resolved_cname.as_deref(),
+                            );
+                            if !squad.is_empty() {
+                                let _ = db.insert_batch(&squad);
+                                return Ok(squad);
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        Ok(Vec::new())
+    })
+    .await
+    .map_err(|e| format!("Squad sync task failed: {}", e))?
 }
 
 // 3. Scout Domain
@@ -351,26 +370,35 @@ fn cmd_get_player_118_columns(_player_id: u32) -> Result<HashMap<String, f32>, S
 
 // 6. Assistant Helper Domain (Phase 1 Pilot)
 #[tauri::command]
-fn cmd_get_next_match_intel(
+async fn cmd_get_next_match_intel(
     db: State<'_, InMemoryPlayerDb>,
 ) -> Result<OpponentExploits, String> {
-    fm_core::match_intel::evaluate_next_match_intel(&db)
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || fm_core::match_intel::evaluate_next_match_intel(&db))
+        .await
+        .map_err(|e| format!("Match intel task failed: {}", e))?
 }
 
 #[tauri::command]
-fn cmd_get_squad_development_radar(
+async fn cmd_get_squad_development_radar(
     db: State<'_, InMemoryPlayerDb>,
     club_id: Option<u32>,
 ) -> Result<Vec<PlayerDevelopmentRecord>, String> {
-    fm_core::development::evaluate_squad_development(&db, club_id)
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || fm_core::development::evaluate_squad_development(&db, club_id))
+        .await
+        .map_err(|e| format!("Development radar task failed: {}", e))?
 }
 
 #[tauri::command]
-fn cmd_get_mentoring_blueprint(
+async fn cmd_get_mentoring_blueprint(
     db: State<'_, InMemoryPlayerDb>,
     club_id: Option<u32>,
 ) -> Result<MentoringBlueprint, String> {
-    fm_core::development::generate_mentoring_blueprint(&db, club_id)
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || fm_core::development::generate_mentoring_blueprint(&db, club_id))
+        .await
+        .map_err(|e| format!("Mentoring blueprint task failed: {}", e))?
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]

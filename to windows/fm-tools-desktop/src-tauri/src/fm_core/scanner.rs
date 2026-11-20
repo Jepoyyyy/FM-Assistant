@@ -1,6 +1,9 @@
 use std::ffi::c_void;
+use std::sync::{Mutex, OnceLock};
 use super::driver::ProcessHandle;
 use super::types::ProcessStatus;
+
+static HUMAN_CLUB_CACHE: OnceLock<Mutex<Option<(u32, String, u32, String)>>> = OnceLock::new();
 
 const TH32CS_SNAPPROCESS: u32 = 0x00000002;
 const TH32CS_SNAPMODULE: u32 = 0x00000008;
@@ -205,12 +208,18 @@ pub fn resolve_active_human_club(driver: &ProcessHandle, table_base: u64) -> Opt
                         if club_ptr <= 0x1000000 || club_ptr >= 0x7FFFFFFFFFFF { continue; }
 
                         if let Some(cl_buf) = driver.read_bytes(club_ptr, 0xD0) {
-                            if cl_buf.len() < 0xC8 { continue; }
+                            if cl_buf.len() < 0xD0 { continue; }
                             let full_p = u64::from_le_bytes([
                                 cl_buf[0xC0], cl_buf[0xC1], cl_buf[0xC2], cl_buf[0xC3],
                                 cl_buf[0xC4], cl_buf[0xC5], cl_buf[0xC6], cl_buf[0xC7]
                             ]);
+                            let short_p = u64::from_le_bytes([
+                                cl_buf[0xC8], cl_buf[0xC9], cl_buf[0xCA], cl_buf[0xCB],
+                                cl_buf[0xCC], cl_buf[0xCD], cl_buf[0xCE], cl_buf[0xCF]
+                            ]);
                             let club_full = if full_p > 0x10000 { driver.read_fm_string(full_p) } else { String::new() };
+                            let club_short = if short_p > 0x10000 { driver.read_fm_string(short_p) } else { String::new() };
+                            let resolved_club = if !club_short.is_empty() { club_short } else { club_full };
                             let club_id = (club_ptr & 0xFFFFFF) as u32;
 
                             let f_entry = u64::from_le_bytes([
@@ -233,8 +242,8 @@ pub fn resolve_active_human_club(driver: &ProcessHandle, table_base: u64) -> Opt
                             let mgr_name = format!("{} {}", f_name, l_name).trim().to_string();
                             let final_mgr = if !mgr_name.is_empty() { mgr_name } else if !direct_name.is_empty() { direct_name } else { "Human Manager".to_string() };
 
-                            if !club_full.is_empty() {
-                                return Some((final_mgr, club_id, club_full));
+                            if !resolved_club.is_empty() {
+                                return Some((final_mgr, club_id, resolved_club));
                             }
                         }
                     }
@@ -286,9 +295,24 @@ pub fn get_process_status() -> ProcessStatus {
     for build in KNOWN_BUILDS {
         let table_base = base.wrapping_add(build.global_table_rva);
         if verify_invariants(&driver, table_base) {
-            let (mgr, club_id, club_name) = resolve_active_human_club(&driver, table_base)
-                .map(|(m, id, n)| (Some(m), Some(id), Some(n)))
-                .unwrap_or((Some("Human Manager".to_string()), None, None));
+            let cache_lock = HUMAN_CLUB_CACHE.get_or_init(|| Mutex::new(None));
+            let cached = cache_lock
+                .lock()
+                .ok()
+                .and_then(|g| g.clone())
+                .filter(|(cached_pid, _, _, _)| *cached_pid == pid);
+
+            let (mgr, club_id, club_name) = if let Some((_, m, id, n)) = cached {
+                (Some(m), Some(id), Some(n))
+            } else if let Some((m, id, n)) = resolve_active_human_club(&driver, table_base) {
+                if let Ok(mut guard) = cache_lock.lock() {
+                    *guard = Some((pid, m.clone(), id, n.clone()));
+                }
+                (Some(m), Some(id), Some(n))
+            } else {
+                (Some("Human Manager".to_string()), None, None)
+            };
+
             return ProcessStatus {
                 is_connected: true,
                 pid: Some(pid),

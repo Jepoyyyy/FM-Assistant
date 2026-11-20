@@ -1,10 +1,11 @@
 use rusqlite::{params, Connection};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use super::types::{PlayerRecord, ScoutFilterQuery, ScoutQueryResult};
 
+#[derive(Clone)]
 pub struct InMemoryPlayerDb {
-    conn: Mutex<Connection>,
-    in_game_date: Mutex<String>,
+    conn: Arc<Mutex<Connection>>,
+    in_game_date: Arc<Mutex<String>>,
 }
 
 impl InMemoryPlayerDb {
@@ -52,8 +53,8 @@ impl InMemoryPlayerDb {
         )?;
 
         Ok(Self {
-            conn: Mutex::new(conn),
-            in_game_date: Mutex::new("Not Synced".to_string()),
+            conn: Arc::new(Mutex::new(conn)),
+            in_game_date: Arc::new(Mutex::new("Not Synced".to_string())),
         })
     }
 

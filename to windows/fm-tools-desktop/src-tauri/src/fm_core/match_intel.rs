@@ -329,45 +329,32 @@ pub fn evaluate_next_match_intel(db: &InMemoryPlayerDb) -> Result<OpponentExploi
         .collect();
 
     // 3. Resolve opponent club (distinct from user club)
-    let (opponent_club_id, mut opponent_club_name) = match db.get_distinct_club_excluding(user_club_id) {
+    let (opponent_club_id, opponent_club_name) = match db.get_distinct_club_excluding(user_club_id) {
         Ok((cid, cname)) => (cid, cname),
         Err(_) => (0, String::new()),
     };
-    let opponent_formation = "4-3-3 DM Wide".to_string();
+    let opponent_formation = "Estimated 4-3-3 (Scouted Squad)".to_string();
 
     let query = ScoutFilterQuery {
         club_id: if opponent_club_id > 0 { Some(opponent_club_id) } else { None },
         limit: Some(18),
         ..Default::default()
     };
-    let mut opponent_players = if opponent_club_id > 0 {
+    let opponent_players = if opponent_club_id > 0 {
         db.query_players(&query).map(|r| r.players).unwrap_or_default()
     } else {
         Vec::new()
     };
 
     if opponent_players.is_empty() {
-        if let Some((pid, base)) = find_fm_process() {
-            if let Some(driver) = ProcessHandle::open_read(pid) {
-                for build in KNOWN_BUILDS {
-                    let table_base = base.wrapping_add(build.global_table_rva);
-                    let rivals = super::player_parser::extract_club_players_fast(&driver, table_base, 0, Some("Marseille"));
-                    if !rivals.is_empty() {
-                        opponent_club_name = "Olympique de Marseille".to_string();
-                        opponent_players = rivals;
-                        let _ = db.insert_batch(&opponent_players);
-                        break;
-                    }
-                }
-            }
-        }
-    }
-
-    if opponent_players.is_empty() {
         return Ok(OpponentExploits {
             club_id: 0,
-            club_name: if user_players.is_empty() { "No Opponent (FM Disconnected)".to_string() } else { "Upcoming Opponent".to_string() },
-            formation_name: "Awaiting Next Match".to_string(),
+            club_name: if user_players.is_empty() {
+                "No Opponent (FM Disconnected)".to_string()
+            } else {
+                "Awaiting Opponent Data".to_string()
+            },
+            formation_name: "Sync Full Database to Scout Opponents".to_string(),
             danger_rating: 0,
             top_3_weaknesses: Vec::new(),
             opposition_instructions: Vec::new(),
@@ -442,23 +429,6 @@ pub fn evaluate_next_match_intel(db: &InMemoryPlayerDb) -> Result<OpponentExploi
         opposition_instructions,
         tactical_tweak: tweak_decision,
     })
-}
-
-#[cfg(test)]
-fn generate_fallback_opponent_players() -> Vec<PlayerRecord> {
-    vec![
-        create_test_player(101, "Kyle Walker", 33, 150, 160, "DR", 17, 16, 12, 14, 18, 12, 8),
-        create_test_player(102, "Rúben Dias", 27, 168, 175, "DC", 13, 11, 16, 15, 17, 12, 18),
-        create_test_player(103, "Harry Maguire", 31, 142, 152, "DC", 10, 9, 17, 9, 14, 16, 8), // Slow CB + low composure
-        create_test_player(104, "Joško Gvardiol", 22, 160, 178, "DL", 15, 14, 15, 14, 16, 19, 7),
-        create_test_player(105, "Rodri", 28, 178, 180, "DM", 12, 12, 16, 18, 18, 15, 14),
-        create_test_player(106, "Kevin De Bruyne", 33, 180, 185, "MC", 13, 12, 11, 19, 19, 16, 17), // Maestro
-        create_test_player(107, "Bernardo Silva", 30, 172, 175, "AMC", 14, 15, 9, 17, 18, 8, 18),
-        create_test_player(108, "Jack Grealish", 29, 162, 168, "AML", 15, 16, 9, 14, 16, 7, 19), // One-footed right
-        create_test_player(109, "Erling Haaland", 24, 190, 195, "STC", 19, 18, 19, 17, 18, 15, 17),
-        create_test_player(110, "Phil Foden", 24, 176, 184, "AMR", 16, 17, 10, 16, 17, 19, 8), // One-footed left
-        create_test_player(111, "Ederson", 31, 166, 172, "GK", 14, 13, 12, 16, 17, 15, 18),
-    ]
 }
 
 #[cfg(test)]
