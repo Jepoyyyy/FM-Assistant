@@ -59,9 +59,10 @@ fn cmd_attach_fm_process(pid: Option<u32>) -> Result<ProcessStatus, String> {
 #[tauri::command]
 async fn cmd_get_in_game_date() -> Result<GameDateInfo, String> {
     tauri::async_runtime::spawn_blocking(|| {
-        let (pid, _) = find_fm_process().ok_or_else(|| "FM24 process not running or date unavailable".to_string())?;
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not running or date unavailable".to_string())?;
         let driver = ProcessHandle::open_read(pid).ok_or_else(|| "Failed to open FM process".to_string())?;
-        let (day, yr) = fm_core::calendar::scan_live_date_fast(&driver)
+        let table_base = find_verified_table_base(&driver, base);
+        let (day, yr) = fm_core::calendar::resolve_live_date(&driver, table_base)
             .ok_or_else(|| "FM24 process not running or date unavailable".to_string())?;
         Ok(calculate_season(day, yr))
     })
@@ -229,7 +230,7 @@ async fn cmd_start_database_sync(
 
         let (mgr_name, cid, club_name) = fm_core::scanner::resolve_active_human_club(&driver, table_base)
             .unwrap_or_else(|| ("Human Manager".to_string(), 0, "Active Club".to_string()));
-        let date_info = fm_core::calendar::scan_live_date_fast(&driver)
+        let date_info = fm_core::calendar::resolve_live_date(&driver, Some(table_base))
             .map(|(d, y)| calculate_season(d, y).display_date)
             .unwrap_or_else(|| "dataUndefine".to_string());
 

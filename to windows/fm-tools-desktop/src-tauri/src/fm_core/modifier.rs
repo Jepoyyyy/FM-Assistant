@@ -543,7 +543,7 @@ pub fn apply_player_editor_patch(
     }
 
     let state = read_live_player_editor_state_from_ptrs(driver, &ptrs)?;
-    let (day, yr) = super::calendar::scan_live_date_fast(driver).unwrap_or((182, 2027));
+    let (day, yr) = super::calendar::resolve_live_date(driver, Some(table_base)).unwrap_or((182, 2027));
     let refreshed_record = extract_single_player(driver, ptrs.person_ptr, day, yr);
 
     Ok((
@@ -559,7 +559,7 @@ pub fn apply_player_editor_patch(
 
 pub fn revert_player_editor_patch(
     driver: &ProcessHandle,
-    _table_base: u64,
+    table_base: u64,
     uid: u32,
 ) -> Result<(PlayerEditorPatchResult, Option<PlayerRecord>), String> {
     let snap = take_undo_snapshot(uid)
@@ -609,7 +609,7 @@ pub fn revert_player_editor_patch(
     let ptrs = validate_person_at(driver, snap.person_ptr, uid)
         .ok_or_else(|| "Failed to validate player after undo".to_string())?;
     let state = read_live_player_editor_state_from_ptrs(driver, &ptrs)?;
-    let (day, yr) = super::calendar::scan_live_date_fast(driver).unwrap_or((182, 2027));
+    let (day, yr) = super::calendar::resolve_live_date(driver, Some(table_base)).unwrap_or((182, 2027));
     let refreshed_record = extract_single_player(driver, snap.person_ptr, day, yr);
 
     Ok((

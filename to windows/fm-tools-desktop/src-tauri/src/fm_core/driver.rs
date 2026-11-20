@@ -5,6 +5,27 @@ const PROCESS_VM_WRITE: u32 = 0x0020;
 const PROCESS_VM_OPERATION: u32 = 0x0008;
 const PROCESS_QUERY_INFORMATION: u32 = 0x0400;
 const PAGE_EXECUTE_READWRITE: u32 = 0x40;
+const MEM_COMMIT: u32 = 0x1000;
+const MEM_RESERVE: u32 = 0x2000;
+#[allow(dead_code)]
+const PAGE_READWRITE: u32 = 0x04;
+pub const PAGE_NOACCESS: u32 = 0x01;
+pub const PAGE_GUARD: u32 = 0x100;
+
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct MemoryBasicInformation {
+    pub base_address: u64,
+    pub allocation_base: u64,
+    pub allocation_protect: u32,
+    pub partition_id: u16,
+    pub _pad1: u16,
+    pub region_size: usize,
+    pub state: u32,
+    pub protect: u32,
+    pub region_type: u32,
+    pub _pad2: u32,
+}
 
 unsafe extern "system" {
     fn OpenProcess(dwDesiredAccess: u32, bInheritHandle: i32, dwProcessId: u32) -> *mut c_void;
@@ -29,6 +50,19 @@ unsafe extern "system" {
         flNewProtect: u32,
         lpflOldProtect: *mut u32,
     ) -> i32;
+    fn VirtualQueryEx(
+        hProcess: *mut c_void,
+        lpAddress: *const c_void,
+        lpBuffer: *mut MemoryBasicInformation,
+        dwLength: usize,
+    ) -> usize;
+    fn VirtualAllocEx(
+        hProcess: *mut c_void,
+        lpAddress: *mut c_void,
+        dwSize: usize,
+        flAllocationType: u32,
+        flProtect: u32,
+    ) -> *mut c_void;
     fn CloseHandle(hObject: *mut c_void) -> i32;
 }
 
@@ -104,6 +138,100 @@ impl ProcessHandle {
     pub fn read_u32(&self, addr: u64) -> Option<u32> {
         let b = self.read_bytes(addr, 4)?;
         Some(u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    }
+
+    #[inline]
+    pub fn read_i32(&self, addr: u64) -> Option<i32> {
+        let b = self.read_bytes(addr, 4)?;
+        Some(i32::from_le_bytes([b[0], b[1], b[2], b[3]]))
+    }
+
+    pub fn query_memory_region(&self, addr: u64) -> Option<(u64, usize, u32, u32)> {
+        let mut mbi = MemoryBasicInformation {
+            base_address: 0,
+            allocation_base: 0,
+            allocation_protect: 0,
+            partition_id: 0,
+            _pad1: 0,
+            region_size: 0,
+            state: 0,
+            protect: 0,
+            region_type: 0,
+            _pad2: 0,
+        };
+        let res = unsafe {
+            VirtualQueryEx(
+                self.handle,
+                addr as *const c_void,
+                &mut mbi,
+                std::mem::size_of::<MemoryBasicInformation>(),
+            )
+        };
+        if res == 0 {
+            None
+        } else {
+            Some((mbi.base_address, mbi.region_size, mbi.state, mbi.protect))
+        }
+    }
+
+    pub fn read_bytes_resilient(&self, addr: u64, size: usize) -> (Vec<u8>, Vec<bool>) {
+        if size == 0 {
+            return (Vec::new(), Vec::new());
+        }
+        if !(0x10000..=0x7FFFFFFFFFFF).contains(&addr) {
+            return (vec![0u8; size], vec![false; size]);
+        }
+        if let Some(buf) = self.read_bytes(addr, size) {
+            return (buf, vec![true; size]);
+        }
+
+        let mut buf = vec![0u8; size];
+        let mut valid = vec![false; size];
+        let mut off = 0usize;
+        while off < size {
+            let cur_addr = addr.saturating_add(off as u64);
+            let page_rem = 0x1000usize - ((cur_addr & 0xFFF) as usize);
+            let len = page_rem.min(size - off);
+            let mut bytes_read: usize = 0;
+            let ok = unsafe {
+                ReadProcessMemory(
+                    self.handle,
+                    cur_addr as *const c_void,
+                    buf[off..off + len].as_mut_ptr() as *mut c_void,
+                    len,
+                    &mut bytes_read,
+                )
+            };
+            if ok != 0 && bytes_read == len {
+                valid[off..off + len].fill(true);
+            }
+            off += len;
+        }
+        (buf, valid)
+    }
+
+    pub fn alloc_rw_page(&self, size: usize) -> Result<u64, String> {
+        let aligned = (size.max(0x1000) + 0xFFF) & !0xFFF;
+        let ptr = unsafe {
+            VirtualAllocEx(
+                self.handle,
+                std::ptr::null_mut(),
+                aligned,
+                MEM_COMMIT | MEM_RESERVE,
+                PAGE_READWRITE,
+            )
+        };
+        if ptr.is_null() {
+            return Err(
+                "VirtualAllocEx failed to allocate memory in fm.exe (ensure Write permissions)"
+                    .to_string(),
+            );
+        }
+        let addr = ptr as u64;
+        if !(0x10000..=0x7FFFFFFFFFFF).contains(&addr) {
+            return Err("VirtualAllocEx returned an invalid address range".to_string());
+        }
+        Ok(addr)
     }
 
     #[inline]

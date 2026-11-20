@@ -384,5 +384,87 @@ mod tests {
         );
         assert!(err_e.is_err());
     }
+
+    #[test]
+    fn test_memory_basic_information_size_is_48() {
+        assert_eq!(
+            std::mem::size_of::<app_lib::fm_core::driver::MemoryBasicInformation>(),
+            48
+        );
+    }
+
+    #[test]
+    fn test_read_bytes_resilient_zero_size() {
+        let handle = app_lib::fm_core::driver::ProcessHandle {
+            pid: 0,
+            handle: std::ptr::null_mut(),
+        };
+        let (buf, valid) = handle.read_bytes_resilient(0, 0);
+        assert!(buf.is_empty());
+        assert!(valid.is_empty());
+        std::mem::forget(handle);
+    }
+
+    #[test]
+    fn test_date_round_trip_leap_and_non_leap() {
+        use app_lib::fm_core::calendar::{date_to_day_of_year, day_of_year_to_month_day};
+        let d_non_leap = date_to_day_of_year(2031, 6, 30).unwrap();
+        assert_eq!(d_non_leap, 181);
+        assert_eq!(day_of_year_to_month_day(181, 2031), Some((6, 30)));
+
+        let d_leap = date_to_day_of_year(2032, 6, 30).unwrap();
+        assert_eq!(d_leap, 182);
+        assert_eq!(day_of_year_to_month_day(182, 2032), Some((6, 30)));
+    }
+
+    #[test]
+    fn test_loan_end_options_cutoffs() {
+        use app_lib::fm_core::calendar::{calculate_season, compute_loan_end_options, date_to_day_of_year};
+        let summer = calculate_season(216, 2027);
+        assert_eq!(summer.active_season, "2027/2028");
+        assert!(summer.is_pre_season);
+
+        let spring = calculate_season(125, 2027);
+        assert_eq!(spring.active_season, "2026/2027");
+        assert!(!spring.is_pre_season);
+
+        let d1 = date_to_day_of_year(2030, 8, 24).unwrap();
+        let o1 = compute_loan_end_options(d1, 2030);
+        assert_eq!(o1.len(), 2);
+        assert_eq!(o1[0].id, "winter_window");
+        assert_eq!(o1[0].iso_date, "2031-01-30");
+        assert_eq!(o1[1].id, "end_of_season");
+        assert_eq!(o1[1].iso_date, "2031-06-30");
+
+        let d2 = date_to_day_of_year(2031, 1, 29).unwrap();
+        let o2 = compute_loan_end_options(d2, 2031);
+        assert_eq!(o2.len(), 2);
+        assert_eq!(o2[0].iso_date, "2031-01-30");
+        assert_eq!(o2[1].iso_date, "2031-06-30");
+
+        let d3 = date_to_day_of_year(2031, 1, 30).unwrap();
+        let o3 = compute_loan_end_options(d3, 2031);
+        assert_eq!(o3.len(), 1);
+        assert_eq!(o3[0].id, "end_of_season");
+        assert_eq!(o3[0].iso_date, "2031-06-30");
+
+        let d4 = date_to_day_of_year(2031, 2, 15).unwrap();
+        let o4 = compute_loan_end_options(d4, 2031);
+        assert_eq!(o4.len(), 1);
+        assert_eq!(o4[0].iso_date, "2031-06-30");
+
+        let d5 = date_to_day_of_year(2031, 6, 29).unwrap();
+        let o5 = compute_loan_end_options(d5, 2031);
+        assert_eq!(o5.len(), 1);
+        assert_eq!(o5[0].iso_date, "2031-06-30");
+
+        let d6 = date_to_day_of_year(2031, 6, 30).unwrap();
+        let o6 = compute_loan_end_options(d6, 2031);
+        assert_eq!(o6.len(), 2);
+        assert_eq!(o6[0].id, "winter_window");
+        assert_eq!(o6[0].iso_date, "2032-01-30");
+        assert_eq!(o6[1].id, "end_of_season");
+        assert_eq!(o6[1].iso_date, "2032-06-30");
+    }
 }
 

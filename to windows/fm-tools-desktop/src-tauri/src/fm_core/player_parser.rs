@@ -314,7 +314,14 @@ pub fn extract_single_player(
         person_buf[0xD0], person_buf[0xD1], person_buf[0xD2], person_buf[0xD3],
         person_buf[0xD4], person_buf[0xD5], person_buf[0xD6], person_buf[0xD7],
     ]);
-    let is_on_loan = loan_ptr > 0x1000000 && loan_ptr < 0x7FFFFFFFFFFF;
+    let is_on_loan = if loan_ptr >= 0x1000000 && loan_ptr < 0x7FFFFFFFFFFF {
+        driver
+            .read_u64(loan_ptr)
+            .map(|slot0| slot0 >= 0x1000000 && slot0 < 0x7FFFFFFFFFFF)
+            .unwrap_or(false)
+    } else {
+        false
+    };
 
     if contract_ptr >= 0x1000000 && contract_ptr < 0x7FFFFFFFFFFF {
         if let Some(c_buf) = driver.read_bytes(contract_ptr, 0xB4) {
@@ -446,7 +453,7 @@ pub fn scan_all_players(
     table_base: u64,
     mut progress_cb: impl FnMut(&str, usize, usize),
 ) -> Vec<PlayerRecord> {
-    let (current_day, current_year) = super::calendar::scan_live_date_fast(driver).unwrap_or((182, 2024));
+    let (current_day, current_year) = super::calendar::resolve_live_date(driver, Some(table_base)).unwrap_or((182, 2024));
 
     progress_cb("vectors", 0, 100);
     let (v_start, v_end, count) = match resolve_global_vector(driver, table_base, 0xB8) {
@@ -494,7 +501,7 @@ pub fn extract_club_players_fast(
     target_club_id: u32,
     target_club_name: Option<&str>,
 ) -> Vec<PlayerRecord> {
-    let (current_day, current_year) = super::calendar::scan_live_date_fast(driver).unwrap_or((7, 2037));
+    let (current_day, current_year) = super::calendar::resolve_live_date(driver, Some(table_base)).unwrap_or((7, 2037));
     let (v_start, v_end, count) = match resolve_global_vector(driver, table_base, 0xB8) {
         Some(v) => v,
         None => return Vec::new(),
