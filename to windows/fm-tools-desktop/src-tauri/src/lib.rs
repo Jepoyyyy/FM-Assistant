@@ -121,7 +121,7 @@ async fn cmd_sync_live_squad(
             if cid > 0 {
                 let query = ScoutFilterQuery {
                     club_id: Some(cid),
-                    limit: Some(60),
+                    limit: Some(200),
                     offset: Some(0),
                     ..Default::default()
                 };
@@ -137,7 +137,7 @@ async fn cmd_sync_live_squad(
             if !cname.is_empty() {
                 let query = ScoutFilterQuery {
                     search: Some(cname.clone()),
-                    limit: Some(60),
+                    limit: Some(200),
                     offset: Some(0),
                     ..Default::default()
                 };
@@ -205,6 +205,7 @@ async fn cmd_start_database_sync(
             }
         }
         let table_base = verified_table_base.ok_or_else(|| "Failed to verify FM24 Global Table invariants".to_string())?;
+        fm_core::scanner::invalidate_human_club_cache();
 
         let progress_app = app_handle.clone();
         let players = scan_all_players(&driver, table_base, move |stage, done, total| {
@@ -249,7 +250,7 @@ async fn cmd_start_database_sync(
     let squad = if active_club_id > 0 {
         let club_query = ScoutFilterQuery {
             club_id: Some(active_club_id),
-            limit: Some(60),
+            limit: Some(200),
             offset: Some(0),
             ..Default::default()
         };
@@ -259,7 +260,7 @@ async fn cmd_start_database_sync(
         } else if !club_name.is_empty() && club_name != "Active Club" {
             let name_query = ScoutFilterQuery {
                 search: Some(club_name.clone()),
-                limit: Some(60),
+                limit: Some(200),
                 offset: Some(0),
                 ..Default::default()
             };
