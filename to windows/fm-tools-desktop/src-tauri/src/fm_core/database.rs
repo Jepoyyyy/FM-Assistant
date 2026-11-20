@@ -16,25 +16,38 @@ impl InMemoryPlayerDb {
                 id INTEGER PRIMARY KEY,
                 person_address INTEGER,
                 full_name TEXT,
+                legal_full_name TEXT,
                 club_id INTEGER,
                 club_name TEXT,
+                division TEXT,
                 age INTEGER,
                 ca INTEGER,
                 pa INTEGER,
                 rpa REAL,
                 nationality TEXT,
+                nation_code TEXT,
                 is_eu_national INTEGER,
                 condition INTEGER,
                 sharpness INTEGER,
                 wage_per_week INTEGER,
+                display_value INTEGER,
+                height_cm INTEGER,
+                weight_kg INTEGER,
                 contract_expires_year INTEGER,
+                contract_expiry TEXT,
+                is_on_loan INTEGER,
                 positions_json TEXT,
                 left_foot INTEGER,
                 right_foot INTEGER,
                 personality TEXT,
-                attributes_json TEXT
+                attributes_json TEXT,
+                pace INTEGER,
+                finishing INTEGER,
+                tackling INTEGER,
+                passing INTEGER
             );
             CREATE INDEX IF NOT EXISTS idx_players_scout ON players (ca, pa, rpa, age, club_id);
+            CREATE INDEX IF NOT EXISTS idx_players_attrs ON players (pace, finishing, tackling, passing, wage_per_week);
             "
         )?;
 
@@ -56,36 +69,57 @@ impl InMemoryPlayerDb {
         {
             let mut stmt = tx.prepare(
                 "INSERT OR REPLACE INTO players (
-                    id, person_address, full_name, club_id, club_name, age, ca, pa, rpa,
-                    nationality, is_eu_national, condition, sharpness, wage_per_week,
-                    contract_expires_year, positions_json, left_foot, right_foot, personality, attributes_json
-                ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)"
+                    id, person_address, full_name, legal_full_name, club_id, club_name, division,
+                    age, ca, pa, rpa, nationality, nation_code, is_eu_national, condition, sharpness,
+                    wage_per_week, display_value, height_cm, weight_kg, contract_expires_year,
+                    contract_expiry, is_on_loan, positions_json, left_foot, right_foot, personality,
+                    attributes_json, pace, finishing, tackling, passing
+                ) VALUES (
+                    ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16,
+                    ?17, ?18, ?19, ?20, ?21, ?22, ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31, ?32
+                )"
             )?;
 
             for p in players {
                 let positions_json = serde_json::to_string(&p.positions).unwrap_or_else(|_| "[]".to_string());
                 let attributes_json = serde_json::to_string(&p.attributes).unwrap_or_else(|_| "{}".to_string());
+                let pace = p.attributes.get("pace").copied().unwrap_or(0);
+                let finishing = p.attributes.get("finishing").copied().unwrap_or(0);
+                let tackling = p.attributes.get("tackling").copied().unwrap_or(0);
+                let passing = p.attributes.get("passing").copied().unwrap_or(0);
                 stmt.execute(params![
                     p.id,
                     p.person_address as i64,
                     p.full_name,
+                    p.legal_full_name,
                     p.club_id,
                     p.club_name,
+                    p.division,
                     p.age,
                     p.ca,
                     p.pa,
                     p.rpa,
                     p.nationality,
+                    p.nation_code,
                     if p.is_eu_national { 1 } else { 0 },
                     p.condition,
                     p.sharpness,
                     p.wage_per_week,
+                    p.display_value,
+                    p.height_cm,
+                    p.weight_kg,
                     p.contract_expires_year,
+                    p.contract_expiry,
+                    if p.is_on_loan { 1 } else { 0 },
                     positions_json,
                     p.left_foot,
                     p.right_foot,
                     p.personality,
                     attributes_json,
+                    pace,
+                    finishing,
+                    tackling,
+                    passing,
                 ])?;
             }
         }
@@ -103,8 +137,9 @@ impl InMemoryPlayerDb {
 
         if let Some(search) = &query.search {
             if !search.trim().is_empty() {
-                conditions.push("(full_name LIKE ? OR club_name LIKE ?)".to_string());
+                conditions.push("(full_name LIKE ? OR club_name LIKE ? OR nationality LIKE ?)".to_string());
                 let pattern = format!("%{}%", search.trim());
+                params.push(Box::new(pattern.clone()));
                 params.push(Box::new(pattern.clone()));
                 params.push(Box::new(pattern));
             }
@@ -145,6 +180,72 @@ impl InMemoryPlayerDb {
             }
         }
 
+        if let Some(min_headroom) = query.min_headroom {
+            if min_headroom > 0 {
+                conditions.push("(pa - ca) >= ?".to_string());
+                params.push(Box::new(min_headroom as i32));
+            }
+        }
+
+        if let Some(foot) = &query.foot {
+            match foot.as_str() {
+                "both" => conditions.push("(left_foot >= 15 AND right_foot >= 15)".to_string()),
+                "left" => conditions.push("left_foot >= 15".to_string()),
+                "right" => conditions.push("right_foot >= 15".to_string()),
+                _ => {}
+            }
+        }
+
+        if query.wonderkids_only == Some(true) {
+            conditions.push("(age <= 21 AND (pa >= 155 OR rpa >= 145))".to_string());
+        }
+
+        if let Some(min_pace) = query.min_pace {
+            if min_pace > 0 {
+                conditions.push("pace >= ?".to_string());
+                params.push(Box::new(min_pace));
+            }
+        }
+
+        if let Some(min_finishing) = query.min_finishing {
+            if min_finishing > 0 {
+                conditions.push("finishing >= ?".to_string());
+                params.push(Box::new(min_finishing));
+            }
+        }
+
+        if let Some(min_tackling) = query.min_tackling {
+            if min_tackling > 0 {
+                conditions.push("tackling >= ?".to_string());
+                params.push(Box::new(min_tackling));
+            }
+        }
+
+        if let Some(min_passing) = query.min_passing {
+            if min_passing > 0 {
+                conditions.push("passing >= ?".to_string());
+                params.push(Box::new(min_passing));
+            }
+        }
+
+        if let Some(transfer_type) = &query.transfer_type {
+            match transfer_type.as_str() {
+                "permanent" => {
+                    conditions.push(
+                        "((age >= 18 OR is_eu_national = 1) AND wage_per_week <= 2500 AND (club_name = '' OR club_name = 'Free Agent' OR display_value <= 1000000))"
+                            .to_string(),
+                    );
+                }
+                "loan" => {
+                    conditions.push(
+                        "((age >= 18 OR is_eu_national = 1) AND club_name != '' AND club_name != 'Free Agent' AND age <= 23 AND wage_per_week <= 5000 AND (pa >= 140 OR ca >= 65))"
+                            .to_string(),
+                    );
+                }
+                _ => {}
+            }
+        }
+
         if let Some(club_id) = query.club_id {
             conditions.push("club_id = ?".to_string());
             params.push(Box::new(club_id));
@@ -164,20 +265,37 @@ impl InMemoryPlayerDb {
         let limit = query.limit.unwrap_or(50);
         let offset = query.offset.unwrap_or(0);
 
+        let sort_col = match query.sort_by.as_deref() {
+            Some("pa") => "pa",
+            Some("ca") => "ca",
+            Some("headroom") => "(pa - ca)",
+            Some("value") => "display_value",
+            Some("age") => "age",
+            Some("name") => "full_name",
+            _ => "rpa",
+        };
+        let sort_dir = if query.sort_direction.as_deref() == Some("asc") {
+            "ASC"
+        } else {
+            "DESC"
+        };
+
         let select_sql = format!(
-            "SELECT id, person_address, full_name, club_id, club_name, age, ca, pa, rpa,
-                    nationality, is_eu_national, condition, sharpness, wage_per_week,
-                    contract_expires_year, positions_json, left_foot, right_foot, personality, attributes_json
-             FROM players {} ORDER BY rpa DESC, ca DESC LIMIT {} OFFSET {}",
-            where_clause, limit, offset
+            "SELECT id, person_address, full_name, legal_full_name, club_id, club_name, division,
+                    age, ca, pa, rpa, nationality, nation_code, is_eu_national, condition, sharpness,
+                    wage_per_week, display_value, height_cm, weight_kg, contract_expires_year,
+                    contract_expiry, is_on_loan, positions_json, left_foot, right_foot, personality, attributes_json
+             FROM players {} ORDER BY {} {}, ca DESC LIMIT {} OFFSET {}",
+            where_clause, sort_col, sort_dir, limit, offset
         );
 
         let mut stmt = conn.prepare(&select_sql)?;
         let player_iter = stmt.query_map(&param_refs[..], |row| {
             let addr_i64: i64 = row.get(1)?;
-            let is_eu_int: i32 = row.get(10)?;
-            let pos_str: String = row.get(15)?;
-            let attr_str: String = row.get(19)?;
+            let is_eu_int: i32 = row.get(13)?;
+            let is_loan_int: i32 = row.get(22)?;
+            let pos_str: String = row.get(23)?;
+            let attr_str: String = row.get(27)?;
 
             let positions = serde_json::from_str(&pos_str).unwrap_or_default();
             let attributes = serde_json::from_str(&attr_str).unwrap_or_default();
@@ -186,24 +304,31 @@ impl InMemoryPlayerDb {
                 id: row.get(0)?,
                 person_address: addr_i64 as u64,
                 full_name: row.get(2)?,
-                club_id: row.get(3)?,
-                club_name: row.get(4)?,
-                age: row.get(5)?,
-                ca: row.get(6)?,
-                pa: row.get(7)?,
-                rpa: row.get(8)?,
-                nationality: row.get(9)?,
+                legal_full_name: row.get(3)?,
+                club_id: row.get(4)?,
+                club_name: row.get(5)?,
+                division: row.get::<_, Option<String>>(6)?.unwrap_or_default(),
+                age: row.get(7)?,
+                ca: row.get(8)?,
+                pa: row.get(9)?,
+                rpa: row.get(10)?,
+                nationality: row.get(11)?,
+                nation_code: row.get::<_, Option<String>>(12)?.unwrap_or_default(),
                 is_eu_national: is_eu_int == 1,
-                condition: row.get(11)?,
-                sharpness: row.get(12)?,
-                wage_per_week: row.get(13)?,
-                contract_expires_year: row.get(14)?,
+                condition: row.get(14)?,
+                sharpness: row.get(15)?,
+                wage_per_week: row.get(16)?,
+                display_value: row.get(17)?,
+                height_cm: row.get(18)?,
+                weight_kg: row.get(19)?,
+                contract_expires_year: row.get(20)?,
+                contract_expiry: row.get(21)?,
+                is_on_loan: is_loan_int == 1,
                 positions,
-                left_foot: row.get(16)?,
-                right_foot: row.get(17)?,
-                personality: row.get(18)?,
+                left_foot: row.get(24)?,
+                right_foot: row.get(25)?,
+                personality: row.get(26)?,
                 attributes,
-                ..Default::default()
             })
         })?;
 
@@ -327,5 +452,76 @@ mod tests {
         let search_res = db.query_players(&search_query).expect("Search failed");
         assert_eq!(search_res.total_filtered, 1);
         assert_eq!(search_res.players[0].full_name, "Endrick");
+    }
+
+    #[test]
+    fn test_sqlite_camelcase_filters_and_sorting() {
+        let db = InMemoryPlayerDb::new().expect("Failed to create in-memory db");
+        db.set_in_game_date("7 Jan 2037");
+
+        let mut attrs1 = HashMap::new();
+        attrs1.insert("pace".to_string(), 18);
+        attrs1.insert("passing".to_string(), 14);
+
+        let mut attrs2 = HashMap::new();
+        attrs2.insert("pace".to_string(), 13);
+        attrs2.insert("passing".to_string(), 17);
+
+        let sample = vec![
+            PlayerRecord {
+                id: 10,
+                full_name: "Fast Wing".to_string(),
+                club_id: 5,
+                club_name: "Paris FC".to_string(),
+                division: "Ligue 1".to_string(),
+                age: 19,
+                ca: 120,
+                pa: 170,
+                rpa: 158.0,
+                nationality: "France".to_string(),
+                is_eu_national: true,
+                wage_per_week: 2000,
+                display_value: 500000,
+                left_foot: 16,
+                right_foot: 16,
+                positions: vec![PositionFamiliarity { position: "AML".to_string(), rating: 20, familiarity: "Natural".to_string() }],
+                attributes: attrs1,
+                ..Default::default()
+            },
+            PlayerRecord {
+                id: 11,
+                full_name: "Deep Mid".to_string(),
+                club_id: 5,
+                club_name: "Paris FC".to_string(),
+                division: "Ligue 1".to_string(),
+                age: 26,
+                ca: 145,
+                pa: 155,
+                rpa: 150.0,
+                nationality: "Spain".to_string(),
+                is_eu_national: true,
+                wage_per_week: 40000,
+                display_value: 15000000,
+                left_foot: 8,
+                right_foot: 20,
+                positions: vec![PositionFamiliarity { position: "MC".to_string(), rating: 20, familiarity: "Natural".to_string() }],
+                attributes: attrs2,
+                ..Default::default()
+            },
+        ];
+        db.insert_batch(&sample).unwrap();
+
+        let json = r#"{"wonderkidsOnly":true,"foot":"both","minHeadroom":40,"minPace":16,"sortBy":"headroom","sortDirection":"desc"}"#;
+        let query: ScoutFilterQuery = serde_json::from_str(json).expect("Failed camelCase deserialize");
+        let res = db.query_players(&query).unwrap();
+        assert_eq!(res.in_game_date, "7 Jan 2037");
+        assert_eq!(res.total_filtered, 1);
+        assert_eq!(res.players[0].full_name, "Fast Wing");
+        assert_eq!(res.players[0].division, "Ligue 1");
+
+        let perm_query: ScoutFilterQuery = serde_json::from_str(r#"{"transferType":"permanent","sortBy":"age","sortDirection":"asc"}"#).unwrap();
+        let perm_res = db.query_players(&perm_query).unwrap();
+        assert_eq!(perm_res.total_filtered, 1);
+        assert_eq!(perm_res.players[0].id, 10);
     }
 }
