@@ -6,12 +6,12 @@ use super::scanner::resolve_global_vector;
 use super::types::{PlayerRecord, PositionFamiliarity};
 
 
-const POSITIONS_NAMES: [&str; 15] = [
+pub const POSITIONS_NAMES: [&str; 15] = [
     "GK", "SW", "DL", "DC", "DR", "DM", "ML", "MC", "MR", "AML", "AMC", "AMR", "STC", "WBL", "WBR",
 ];
 
 // Exact 54-byte layout from TFMPlayingData.LoadFromMemory (0x896338)
-const ATTRIBUTE_SLOTS_54: [&str; 54] = [
+pub const ATTRIBUTE_SLOTS_54: [&str; 54] = [
     "crossing",           // +0x0F (+0x217)
     "dribbling",          // +0x10 (+0x218)
     "finishing",          // +0x11 (+0x219)
@@ -97,6 +97,22 @@ fn score_to_familiarity(score: u8) -> &'static str {
     }
 }
 
+/// Classifies player VTable low16 and returns `(sub_offset, playing_data_offset, is_player_staff)`.
+pub fn classify_player_vtable(vtable_low16: u16) -> Option<(u64, usize, bool)> {
+    let is_pure_player = matches!(vtable_low16, 0xEE78 | 0x41D8 | 0xCE28 | 0x8778);
+    let is_player_staff = matches!(vtable_low16, 0xECB8 | 0xEC98 | 0x45B8 | 0xCC08 | 0x8138);
+    if !is_pure_player && !is_player_staff {
+        return None;
+    }
+    let is_gamepass = matches!(vtable_low16, 0x8778 | 0x8138);
+    let (sub_offset, playing_data_offset) = if is_gamepass {
+        (if is_player_staff { 0x2C0u64 } else { 0x1D0u64 }, 0x160usize)
+    } else {
+        (if is_player_staff { 0x368u64 } else { 0x278u64 }, 0x208usize)
+    };
+    Some((sub_offset, playing_data_offset, is_player_staff))
+}
+
 pub fn extract_single_player(
     driver: &ProcessHandle,
     person_ptr: u64,
@@ -118,23 +134,7 @@ pub fn extract_single_player(
         person_buf[4], person_buf[5], person_buf[6], person_buf[7]
     ]);
     let vtable_low16 = (vtable_person & 0xFFFF) as u16;
-
-    // Type 2 Pure Player: 0xEE78 (Steam 24.4/24.3), 0xCE28 (Steam 24.2), 0x41D8 (Epic), 0x8778 (GamePass)
-    let is_pure_player = matches!(vtable_low16, 0xEE78 | 0x41D8 | 0xCE28 | 0x8778);
-    // Type 3 Player-Staff: 0xECB8 (Steam 24.4), 0xEC98 (Steam 24.3), 0xCC08 (Steam 24.2), 0x45B8 (Epic), 0x8138 (GamePass)
-    let is_player_staff = matches!(vtable_low16, 0xECB8 | 0xEC98 | 0x45B8 | 0xCC08 | 0x8138);
-
-    if !is_pure_player && !is_player_staff {
-        // Enforce Tahap 5: Discard all 152k non-player heap noise entities
-        return None;
-    }
-
-    let is_gamepass = matches!(vtable_low16, 0x8778 | 0x8138);
-    let (sub_offset, playing_data_offset) = if is_gamepass {
-        (if is_player_staff { 0x2C0u64 } else { 0x1D0u64 }, 0x160usize)
-    } else {
-        (if is_player_staff { 0x368u64 } else { 0x278u64 }, 0x208usize)
-    };
+    let (sub_offset, playing_data_offset, _) = classify_player_vtable(vtable_low16)?;
 
     if person_ptr <= sub_offset {
         return None;

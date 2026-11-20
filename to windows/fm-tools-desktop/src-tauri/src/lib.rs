@@ -5,16 +5,19 @@ pub mod fm_core;
 use fm_core::calendar::calculate_season;
 use fm_core::database::InMemoryPlayerDb;
 use fm_core::driver::ProcessHandle;
-use fm_core::modifier::{modify_finances, modify_player_data};
+use fm_core::modifier::{
+    apply_player_editor_patch, modify_finances, modify_player_data, read_live_player_editor_state,
+    resolve_live_player_ptrs, revert_player_editor_patch,
+};
 use fm_core::player_parser::scan_all_players;
-use fm_core::scanner::{find_fm_process, get_process_status, KNOWN_BUILDS};
+use fm_core::scanner::{find_fm_process, get_process_status, verify_invariants, KNOWN_BUILDS};
 use fm_core::stats_lab::calculate_per_90;
 use fm_core::tactic_parser::read_live_tactic;
 use fm_core::types::{
-    ClubSummary, GameDateInfo, LiveTacticResponse, MatchDifferentialReport, MatchSnapshotT1,
-    MentoringBlueprint, ModifierResult, ModifyFinancesPayload, ModifyPlayerPayload,
-    OpponentExploits, PlayerDevelopmentRecord, PlayerRecord, ProcessStatus, ScoutFilterQuery,
-    ScoutQueryResult,
+    ClubSummary, GameDateInfo, LivePlayerEditorState, LiveTacticResponse, MatchDifferentialReport,
+    MatchSnapshotT1, MentoringBlueprint, ModifierResult, ModifyFinancesPayload,
+    ModifyPlayerPayload, OpponentExploits, PlayerDevelopmentRecord, PlayerEditorPatchPayload,
+    PlayerEditorPatchResult, PlayerRecord, ProcessStatus, ScoutFilterQuery, ScoutQueryResult,
 };
 
 #[derive(serde::Serialize, Clone)]
@@ -309,11 +312,90 @@ fn cmd_modify_club_finances(payload: ModifyFinancesPayload) -> Result<ModifierRe
 }
 
 #[tauri::command]
-fn cmd_modify_player(payload: ModifyPlayerPayload) -> Result<ModifierResult, String> {
-    let (pid, _) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
-    let driver = ProcessHandle::open_read_write(pid).ok_or_else(|| "Failed to open FM process for writing".to_string())?;
+async fn cmd_modify_player(payload: ModifyPlayerPayload) -> Result<ModifierResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing".to_string())?;
+        for build in KNOWN_BUILDS {
+            let table_base = base.wrapping_add(build.global_table_rva);
+            if verify_invariants(&driver, table_base) {
+                let ptrs = resolve_live_player_ptrs(&driver, table_base, payload.player_id, None)?;
+                return modify_player_data(&driver, ptrs.player_data_base, &payload);
+            }
+        }
+        Err("Failed to verify FM24 Global Table invariants".to_string())
+    })
+    .await
+    .map_err(|e| format!("Modify player task failed: {}", e))?
+}
 
-    modify_player_data(&driver, 0x140000000, &payload)
+fn find_verified_table_base(driver: &ProcessHandle, base: u64) -> Option<u64> {
+    KNOWN_BUILDS
+        .iter()
+        .map(|b| base.wrapping_add(b.global_table_rva))
+        .find(|&tb| verify_invariants(driver, tb))
+}
+
+#[tauri::command]
+async fn cmd_get_player_editor_state(
+    uid: u32,
+    hint_person_address: Option<u64>,
+) -> Result<LivePlayerEditorState, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read(pid)
+            .ok_or_else(|| "Failed to open FM process for reading".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Failed to verify FM24 Global Table invariants".to_string())?;
+        read_live_player_editor_state(&driver, table_base, uid, hint_person_address)
+    })
+    .await
+    .map_err(|e| format!("Get player editor state failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_apply_player_editor_patch(
+    db: State<'_, InMemoryPlayerDb>,
+    payload: PlayerEditorPatchPayload,
+) -> Result<PlayerEditorPatchResult, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing (run as Administrator if needed)".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Failed to verify FM24 Global Table invariants".to_string())?;
+        let (result, refreshed) = apply_player_editor_patch(&driver, table_base, &payload)?;
+        if let Some(rec) = refreshed {
+            let _ = db.insert_batch(&[rec]);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| format!("Apply player editor patch failed: {}", e))?
+}
+
+#[tauri::command]
+async fn cmd_revert_player_editor_patch(
+    db: State<'_, InMemoryPlayerDb>,
+    uid: u32,
+) -> Result<PlayerEditorPatchResult, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let (pid, base) = find_fm_process().ok_or_else(|| "FM24 process not found".to_string())?;
+        let driver = ProcessHandle::open_read_write(pid)
+            .ok_or_else(|| "Failed to open FM process for writing".to_string())?;
+        let table_base = find_verified_table_base(&driver, base)
+            .ok_or_else(|| "Failed to verify FM24 Global Table invariants".to_string())?;
+        let (result, refreshed) = revert_player_editor_patch(&driver, table_base, uid)?;
+        if let Some(rec) = refreshed {
+            let _ = db.insert_batch(&[rec]);
+        }
+        Ok(result)
+    })
+    .await
+    .map_err(|e| format!("Revert player editor patch failed: {}", e))?
 }
 
 #[tauri::command]
@@ -451,6 +533,9 @@ pub fn run() {
             cmd_query_scout_players,
             cmd_modify_club_finances,
             cmd_modify_player,
+            cmd_get_player_editor_state,
+            cmd_apply_player_editor_patch,
+            cmd_revert_player_editor_patch,
             cmd_heal_all_squad,
             cmd_capture_snapshot_t1,
             cmd_compare_snapshot_t2,
