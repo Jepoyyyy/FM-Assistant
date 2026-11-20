@@ -102,3 +102,83 @@ export interface MentoringBlueprint {
   transferRecommendations: MentorTransferTarget[];
   contaminationWarnings: string[];
 }
+
+export interface EditorNationOption {
+  nationPtr: number;
+  name: string;
+  code: string;
+}
+
+export interface EditorClubOption {
+  clubPtr: number;
+  clubId: number;
+  name: string;
+  shortName: string;
+}
+
+export interface EditorRelationEntry {
+  slotIndex: number;
+  relType: number;
+  targetPtr: number;
+  targetName: string;
+  flags: number;
+}
+
+export interface LivePlayerEditorState {
+  uid: number;
+  personAddress: number;
+  playerDataBase: number;
+  fullName: string;
+  clubName: string;
+  primaryPosition: string;
+  ca: number;
+  pa: number;
+  condition: number;
+  sharpness: number;
+  jadedness: number;
+  attributes: Record<string, number>;
+  personality: Record<string, number>;
+  positions: Record<string, number>;
+  primaryNationPtr: number;
+  primaryNationName: string;
+  secondNationalities: EditorRelationEntry[];
+  hgnNations: EditorRelationEntry[];
+  hgcClubs: EditorRelationEntry[];
+  capRelations: EditorRelationEntry[];
+  intCaps: number;
+  intGoals: number;
+  u21Caps: number;
+  u21Goals: number;
+  vec1Count: number;
+  vec1Capacity: number;
+  hasUndo: boolean;
+}
+
+export interface PlayerEditorPatchPayload {
+  uid: number;
+  hintPersonAddress?: number;
+  ca?: number;
+  pa?: number;
+  condition?: number;
+  sharpness?: number;
+  jadedness?: number;
+  attributesPatch?: Record<string, number>;
+  personalityPatch?: Record<string, number>;
+  positionsPatch?: Record<string, number>;
+  intCaps?: number;
+  intGoals?: number;
+  u21Caps?: number;
+  u21Goals?: number;
+  primaryNationPtr?: number;
+  secondNationPtrs?: number[];
+  hgnNationPtrs?: number[];
+  hgcClubPtrs?: number[];
+  clearForeignCapRelations?: boolean;
+}
+
+export interface PlayerEditorPatchResult {
+  success: boolean;
+  patchedFieldsCount: number;
+  message: string;
+  state?: LivePlayerEditorState | null;
+}

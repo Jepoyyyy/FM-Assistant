@@ -16,6 +16,12 @@ import {
   MatchIntelQueryOptions,
   PlayerDevelopmentRecord,
   MentoringBlueprint,
+  EditorNationOption,
+  EditorClubOption,
+  EditorRelationEntry,
+  LivePlayerEditorState,
+  PlayerEditorPatchPayload,
+  PlayerEditorPatchResult,
 } from '../types';
 import { DEMO_SQUADS } from '../data/demoSquads';
 
@@ -504,8 +510,227 @@ function isTauriEnvironment(): boolean {
   return '__TAURI_INTERNALS__' in window || '__TAURI__' in window;
 }
 
+const MOCK_EDITOR_NATIONS: EditorNationOption[] = [
+  { nationPtr: 0x100001, name: 'France', code: 'FRA' },
+  { nationPtr: 0x100002, name: 'Spain', code: 'ESP' },
+  { nationPtr: 0x100003, name: 'England', code: 'ENG' },
+  { nationPtr: 0x100004, name: 'Brazil', code: 'BRA' },
+  { nationPtr: 0x100005, name: 'Germany', code: 'GER' },
+  { nationPtr: 0x100006, name: 'Italy', code: 'ITA' },
+  { nationPtr: 0x100007, name: 'Argentina', code: 'ARG' },
+  { nationPtr: 0x100008, name: 'Gibraltar', code: 'GIB' },
+];
+
+const MOCK_EDITOR_CLUBS: EditorClubOption[] = [
+  { clubPtr: 0x200001, clubId: 1001, name: 'Paris FC', shortName: 'PFC' },
+  { clubPtr: 0x200002, clubId: 1002, name: 'Real Madrid', shortName: 'RMA' },
+  { clubPtr: 0x200003, clubId: 1003, name: 'FC Barcelona', shortName: 'BAR' },
+  { clubPtr: 0x200004, clubId: 1004, name: 'Arsenal', shortName: 'ARS' },
+  { clubPtr: 0x200005, clubId: 1005, name: 'SL Benfica', shortName: 'SLB' },
+];
+
+const ALL_EDITOR_ATTRIBUTE_KEYS: readonly string[] = [
+  // Goalkeeping
+  'aerialReach', 'commandOfArea', 'communication', 'eccentricity', 'handling',
+  'kicking', 'oneOnOnes', 'tendencyToPunch', 'reflexes', 'rushingOut', 'throwing',
+  // Technical
+  'corners', 'crossing', 'dribbling', 'finishing', 'firstTouch', 'freeKickTaking',
+  'heading', 'longShots', 'longThrows', 'marking', 'passing', 'penaltyTaking',
+  'tackling', 'technique',
+  // Mental
+  'aggression', 'anticipation', 'bravery', 'composure', 'concentration', 'decisions',
+  'determination', 'flair', 'leadership', 'offTheBall', 'positioning', 'teamwork',
+  'vision', 'workRate',
+  // Physical
+  'acceleration', 'agility', 'balance', 'jumpingReach', 'naturalFitness', 'pace',
+  'stamina', 'strength',
+  // Feet & Hidden Playing
+  'leftFoot', 'rightFoot',
+  'consistency', 'importantMatches', 'injuryProneness', 'versatility', 'dirtiness',
+];
+
+const ALL_EDITOR_PERSONALITY_KEYS: readonly string[] = [
+  'adaptability', 'ambition', 'loyalty', 'pressure',
+  'professionalism', 'sportsmanship', 'temperament', 'controversy',
+];
+
+const ALL_EDITOR_POSITION_KEYS: readonly string[] = [
+  'GK', 'SW', 'DL', 'DC', 'DR', 'WBL', 'WBR',
+  'DM', 'ML', 'MC', 'MR', 'AML', 'AMC', 'AMR', 'STC',
+];
+
+function cloneEditorState(state: LivePlayerEditorState): LivePlayerEditorState {
+  return {
+    ...state,
+    attributes: { ...state.attributes },
+    personality: { ...state.personality },
+    positions: { ...state.positions },
+    secondNationalities: state.secondNationalities.map((e) => ({ ...e })),
+    hgnNations: state.hgnNations.map((e) => ({ ...e })),
+    hgcClubs: state.hgcClubs.map((e) => ({ ...e })),
+    capRelations: state.capRelations.map((e) => ({ ...e })),
+  };
+}
+
+function buildMockEditorState(uid: number, hintPersonAddress?: number): LivePlayerEditorState {
+  const allDemoPlayers = DEMO_SQUADS.flatMap((squad) =>
+    squad.players.map((p) => ({ player: p, squadName: squad.name }))
+  );
+  const devMatch = MOCK_DEVELOPMENT_RECORDS.find((r) => r.uid === uid);
+  const directMatch = allDemoPlayers.find((entry) => entry.player.uid === uid);
+  const fallbackEntry =
+    directMatch ??
+    allDemoPlayers[Math.abs(uid) % Math.max(1, allDemoPlayers.length)];
+
+  const basePlayer = fallbackEntry?.player;
+  const fullName = devMatch?.name ?? basePlayer?.name ?? `Mock Player #${uid}`;
+  const clubName =
+    basePlayer?.club ??
+    (devMatch ? 'Arsenal' : fallbackEntry?.squadName ?? 'Arsenal');
+  const primaryPosition =
+    devMatch?.position ??
+    basePlayer?.positions?.[0]?.position ??
+    'MC';
+  const ca = devMatch?.ca ?? basePlayer?.ca ?? 142;
+  const pa = devMatch?.pa ?? basePlayer?.pa ?? 168;
+
+  const attributes: Record<string, number> = {};
+  for (let i = 0; i < ALL_EDITOR_ATTRIBUTE_KEYS.length; i++) {
+    const key = ALL_EDITOR_ATTRIBUTE_KEYS[i];
+    const fromPlayer = basePlayer?.attributes?.[key];
+    const fromHidden =
+      key === 'consistency'
+        ? devMatch?.competitiveHidden.consistency ?? basePlayer?.hiddenPlaying?.consistency
+        : key === 'importantMatches'
+        ? devMatch?.competitiveHidden.importantMatches ?? basePlayer?.hiddenPlaying?.importantMatches
+        : key === 'injuryProneness'
+        ? devMatch?.competitiveHidden.injuryProneness ?? basePlayer?.hiddenPlaying?.injuryProneness
+        : key === 'versatility'
+        ? basePlayer?.hiddenPlaying?.versatility
+        : key === 'dirtiness'
+        ? basePlayer?.hiddenPlaying?.dirtiness
+        : undefined;
+    attributes[key] =
+      fromPlayer ?? fromHidden ?? (10 + ((uid + i) % 5));
+  }
+  if (basePlayer?.leftFoot !== undefined) attributes.leftFoot = basePlayer.leftFoot;
+  if (basePlayer?.rightFoot !== undefined) attributes.rightFoot = basePlayer.rightFoot;
+  if (attributes.rightFoot < 15) attributes.rightFoot = 18;
+
+  const personality: Record<string, number> = {};
+  for (let i = 0; i < ALL_EDITOR_PERSONALITY_KEYS.length; i++) {
+    const key = ALL_EDITOR_PERSONALITY_KEYS[i];
+    const fromDev =
+      key === 'professionalism'
+        ? devMatch?.personality.professionalism
+        : key === 'ambition'
+        ? devMatch?.personality.ambition
+        : key === 'loyalty'
+        ? devMatch?.personality.loyalty
+        : key === 'pressure'
+        ? devMatch?.personality.pressure
+        : undefined;
+    const fromPlayer = basePlayer?.personality?.[key as keyof NonNullable<Player['personality']>];
+    personality[key] = fromDev ?? fromPlayer ?? (11 + ((uid + i) % 4));
+  }
+
+  const positions: Record<string, number> = {};
+  for (const pos of ALL_EDITOR_POSITION_KEYS) {
+    positions[pos] = 1;
+  }
+  for (const p of basePlayer?.positions ?? []) {
+    positions[p.position] =
+      p.rawScore ??
+      (p.familiarity === 'Natural'
+        ? 20
+        : p.familiarity === 'Accomplished'
+        ? 16
+        : p.familiarity === 'Unconvincing'
+        ? 12
+        : 6);
+  }
+  if ((positions[primaryPosition] ?? 1) < 15) {
+    positions[primaryPosition] = 20;
+  }
+
+  const primaryNation = MOCK_EDITOR_NATIONS[2]; // England
+  const foreignCapNation = MOCK_EDITOR_NATIONS[0]; // France
+  const hgcClub = MOCK_EDITOR_CLUBS[3]; // Arsenal
+
+  const hgnNations: EditorRelationEntry[] = [
+    {
+      slotIndex: 0,
+      relType: 2,
+      targetPtr: primaryNation.nationPtr,
+      targetName: primaryNation.name,
+      flags: 0,
+    },
+  ];
+  const hgcClubs: EditorRelationEntry[] = [
+    {
+      slotIndex: 1,
+      relType: 4,
+      targetPtr: hgcClub.clubPtr,
+      targetName: hgcClub.name,
+      flags: 0,
+    },
+  ];
+  const capRelations: EditorRelationEntry[] = [
+    {
+      slotIndex: 2,
+      relType: 6,
+      targetPtr: foreignCapNation.nationPtr,
+      targetName: foreignCapNation.name,
+      flags: 0,
+    },
+  ];
+
+  const personAddress = hintPersonAddress ?? (0x30000000 + (Math.abs(uid) % 0xffff) * 0x460);
+
+  return {
+    uid,
+    personAddress,
+    playerDataBase: personAddress + 0x180,
+    fullName,
+    clubName,
+    primaryPosition,
+    ca,
+    pa,
+    condition: basePlayer?.condition ?? 96,
+    sharpness: basePlayer?.fitness ?? 92,
+    jadedness: basePlayer?.jadedness ?? 0,
+    attributes,
+    personality,
+    positions,
+    primaryNationPtr: primaryNation.nationPtr,
+    primaryNationName: primaryNation.name,
+    secondNationalities: [],
+    hgnNations,
+    hgcClubs,
+    capRelations,
+    intCaps: basePlayer?.intCaps ?? 4,
+    intGoals: basePlayer?.intGoals ?? 1,
+    u21Caps: 7,
+    u21Goals: 2,
+    vec1Count: hgnNations.length + hgcClubs.length + capRelations.length,
+    vec1Capacity: 12,
+    hasUndo: false,
+  };
+}
+
 export function createTauriDesktopApi(): FmDesktopAPI {
   const isTauri = isTauriEnvironment();
+  const mockEditorStates = new Map<number, LivePlayerEditorState>();
+  const mockUndoSnapshots = new Map<number, LivePlayerEditorState>();
+
+  function getOrSeedMockEditorState(uid: number, hintPersonAddress?: number): LivePlayerEditorState {
+    let state = mockEditorStates.get(uid);
+    if (!state) {
+      state = buildMockEditorState(uid, hintPersonAddress);
+      mockEditorStates.set(uid, state);
+    }
+    return state;
+  }
 
   return {
     platform: typeof navigator !== 'undefined' ? navigator.platform : 'win32',
@@ -785,6 +1010,198 @@ export function createTauriDesktopApi(): FmDesktopAPI {
           contaminationWarnings: [],
         };
       }
+    },
+
+    async getPlayerEditorState(uid: number, hintPersonAddress?: number): Promise<LivePlayerEditorState> {
+      if (!isTauri) {
+        return cloneEditorState(getOrSeedMockEditorState(uid, hintPersonAddress));
+      }
+      return invoke<LivePlayerEditorState>('cmd_get_player_editor_state', {
+        uid,
+        hintPersonAddress: hintPersonAddress ?? null,
+      });
+    },
+
+    async applyPlayerEditorPatch(payload: PlayerEditorPatchPayload): Promise<PlayerEditorPatchResult> {
+      if (!isTauri) {
+        const current = getOrSeedMockEditorState(payload.uid, payload.hintPersonAddress);
+        const undoSnapshot = cloneEditorState(current);
+        mockUndoSnapshots.set(payload.uid, undoSnapshot);
+
+        const next = cloneEditorState(current);
+        let patchedFieldsCount = 0;
+
+        if (payload.ca !== undefined) {
+          next.ca = payload.ca;
+          patchedFieldsCount += 1;
+        }
+        if (payload.pa !== undefined) {
+          next.pa = payload.pa;
+          patchedFieldsCount += 1;
+        }
+        if (payload.condition !== undefined) {
+          next.condition = payload.condition;
+          patchedFieldsCount += 1;
+        }
+        if (payload.sharpness !== undefined) {
+          next.sharpness = payload.sharpness;
+          patchedFieldsCount += 1;
+        }
+        if (payload.jadedness !== undefined) {
+          next.jadedness = payload.jadedness;
+          patchedFieldsCount += 1;
+        }
+        if (payload.attributesPatch) {
+          for (const [k, v] of Object.entries(payload.attributesPatch)) {
+            next.attributes[k] = v;
+            patchedFieldsCount += 1;
+          }
+        }
+        if (payload.personalityPatch) {
+          for (const [k, v] of Object.entries(payload.personalityPatch)) {
+            next.personality[k] = v;
+            patchedFieldsCount += 1;
+          }
+        }
+        if (payload.positionsPatch) {
+          for (const [k, v] of Object.entries(payload.positionsPatch)) {
+            next.positions[k] = v;
+            patchedFieldsCount += 1;
+          }
+        }
+        if (payload.intCaps !== undefined) {
+          next.intCaps = payload.intCaps;
+          patchedFieldsCount += 1;
+        }
+        if (payload.intGoals !== undefined) {
+          next.intGoals = payload.intGoals;
+          patchedFieldsCount += 1;
+        }
+        if (payload.u21Caps !== undefined) {
+          next.u21Caps = payload.u21Caps;
+          patchedFieldsCount += 1;
+        }
+        if (payload.u21Goals !== undefined) {
+          next.u21Goals = payload.u21Goals;
+          patchedFieldsCount += 1;
+        }
+        if (payload.primaryNationPtr !== undefined) {
+          const nation = MOCK_EDITOR_NATIONS.find((n) => n.nationPtr === payload.primaryNationPtr);
+          next.primaryNationPtr = payload.primaryNationPtr;
+          next.primaryNationName = nation?.name ?? `Nation 0x${payload.primaryNationPtr.toString(16)}`;
+          patchedFieldsCount += 1;
+        }
+
+        let slotCursor = 0;
+        if (payload.secondNationPtrs !== undefined) {
+          next.secondNationalities = payload.secondNationPtrs.map((ptr) => {
+            const nation = MOCK_EDITOR_NATIONS.find((n) => n.nationPtr === ptr);
+            return {
+              slotIndex: slotCursor++,
+              relType: 1,
+              targetPtr: ptr,
+              targetName: nation?.name ?? `Nation 0x${ptr.toString(16)}`,
+              flags: 0,
+            };
+          });
+          patchedFieldsCount += 1;
+        } else {
+          slotCursor += next.secondNationalities.length;
+        }
+
+        if (payload.hgnNationPtrs !== undefined) {
+          next.hgnNations = payload.hgnNationPtrs.map((ptr) => {
+            const nation = MOCK_EDITOR_NATIONS.find((n) => n.nationPtr === ptr);
+            return {
+              slotIndex: slotCursor++,
+              relType: 2,
+              targetPtr: ptr,
+              targetName: nation?.name ?? `Nation 0x${ptr.toString(16)}`,
+              flags: 0,
+            };
+          });
+          patchedFieldsCount += 1;
+        } else {
+          slotCursor += next.hgnNations.length;
+        }
+
+        if (payload.hgcClubPtrs !== undefined) {
+          next.hgcClubs = payload.hgcClubPtrs.map((ptr) => {
+            const club = MOCK_EDITOR_CLUBS.find((c) => c.clubPtr === ptr);
+            return {
+              slotIndex: slotCursor++,
+              relType: 4,
+              targetPtr: ptr,
+              targetName: club?.name ?? `Club 0x${ptr.toString(16)}`,
+              flags: 0,
+            };
+          });
+          patchedFieldsCount += 1;
+        } else {
+          slotCursor += next.hgcClubs.length;
+        }
+
+        if (payload.clearForeignCapRelations) {
+          next.capRelations = next.capRelations.filter((entry) => entry.targetPtr === next.primaryNationPtr);
+          patchedFieldsCount += 1;
+        }
+
+        next.vec1Count =
+          next.secondNationalities.length +
+          next.hgnNations.length +
+          next.hgcClubs.length +
+          next.capRelations.length;
+        next.hasUndo = true;
+
+        mockEditorStates.set(payload.uid, next);
+        return {
+          success: true,
+          patchedFieldsCount,
+          message: `Mock patched ${patchedFieldsCount} field(s) for ${next.fullName}`,
+          state: cloneEditorState(next),
+        };
+      }
+      return invoke<PlayerEditorPatchResult>('cmd_apply_player_editor_patch', { payload });
+    },
+
+    async revertPlayerEditorPatch(uid: number): Promise<PlayerEditorPatchResult> {
+      if (!isTauri) {
+        const snapshot = mockUndoSnapshots.get(uid);
+        if (!snapshot) {
+          const existing = mockEditorStates.get(uid);
+          return {
+            success: false,
+            patchedFieldsCount: 0,
+            message: 'No undo snapshot available',
+            state: existing ? cloneEditorState(existing) : null,
+          };
+        }
+        const restored = cloneEditorState(snapshot);
+        restored.hasUndo = false;
+        mockUndoSnapshots.delete(uid);
+        mockEditorStates.set(uid, restored);
+        return {
+          success: true,
+          patchedFieldsCount: 1,
+          message: `Reverted mock editor changes for ${restored.fullName}`,
+          state: cloneEditorState(restored),
+        };
+      }
+      return invoke<PlayerEditorPatchResult>('cmd_revert_player_editor_patch', { uid });
+    },
+
+    async listEditorNations(): Promise<EditorNationOption[]> {
+      if (!isTauri) {
+        return MOCK_EDITOR_NATIONS.map((n) => ({ ...n }));
+      }
+      return invoke<EditorNationOption[]>('cmd_list_editor_nations');
+    },
+
+    async listEditorClubs(): Promise<EditorClubOption[]> {
+      if (!isTauri) {
+        return MOCK_EDITOR_CLUBS.map((c) => ({ ...c }));
+      }
+      return invoke<EditorClubOption[]>('cmd_list_editor_clubs');
     },
   };
 }
