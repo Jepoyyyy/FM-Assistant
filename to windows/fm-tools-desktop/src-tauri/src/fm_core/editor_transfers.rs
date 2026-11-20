@@ -65,8 +65,8 @@ fn undo_stack() -> &'static Mutex<HashMap<u32, TransferUndoSnapshot>> {
 pub fn has_transfer_undo(uid: u32) -> bool {
     undo_stack()
         .lock()
-        .map(|m| m.contains_key(&uid))
-        .unwrap_or(false)
+        .unwrap_or_else(|e| e.into_inner())
+        .contains_key(&uid)
 }
 
 // ---------------------------------------------------------------------------
@@ -177,7 +177,8 @@ pub fn compute_squad_vec_add(entries: &[u64], cap: usize, target_pd: u64) -> (Ve
     }
     let mut next = entries.to_vec();
     next.push(target_pd);
-    (next.clone(), next.len() > cap)
+    let needs_realloc = next.len() > cap;
+    (next, needs_realloc)
 }
 
 pub fn compute_finance_settlement(
@@ -295,11 +296,17 @@ pub fn read_club_name(driver: &ProcessHandle, club_ptr: u64) -> String {
     if !is_valid_ptr(club_ptr) {
         return "Free Agent".to_string();
     }
-    let short = driver.read_fm_string(club_ptr + 0xC8);
+    let short = driver
+        .read_u64(club_ptr + 0xC8)
+        .map(|p| driver.read_fm_string(p))
+        .unwrap_or_default();
     if !short.trim().is_empty() {
         return short;
     }
-    let full = driver.read_fm_string(club_ptr + 0xC0);
+    let full = driver
+        .read_u64(club_ptr + 0xC0)
+        .map(|p| driver.read_fm_string(p))
+        .unwrap_or_default();
     if !full.trim().is_empty() {
         return full;
     }
@@ -556,9 +563,52 @@ pub fn read_live_transfer_state(
         .read_bytes(ptrs.player_data_base, 0x458)
         .ok_or_else(|| "Failed to read PlayerDataBase".to_string())?;
 
-    let first = driver.read_fm_string(ptrs.person_ptr + 0x70);
-    let last = driver.read_fm_string(ptrs.person_ptr + 0x78);
-    let full_name = format!("{} {}", first, last).trim().to_string();
+    let direct_ptr = u64::from_le_bytes(person_buf[0x48..0x50].try_into().unwrap());
+    let f_entry = u64::from_le_bytes(person_buf[0x58..0x60].try_into().unwrap());
+    let l_entry = u64::from_le_bytes(person_buf[0x60..0x68].try_into().unwrap());
+    let c_entry = u64::from_le_bytes(person_buf[0x68..0x70].try_into().unwrap());
+    let first = if is_valid_ptr(f_entry) {
+        driver
+            .read_u64(f_entry)
+            .filter(|&p| is_valid_ptr(p))
+            .map(|p| driver.read_fm_string(p))
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    let last = if is_valid_ptr(l_entry) {
+        driver
+            .read_u64(l_entry)
+            .filter(|&p| is_valid_ptr(p))
+            .map(|p| driver.read_fm_string(p))
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    let common = if is_valid_ptr(c_entry) {
+        driver
+            .read_u64(c_entry)
+            .filter(|&p| is_valid_ptr(p))
+            .map(|p| driver.read_fm_string(p))
+            .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    let combined = format!("{} {}", first, last).trim().to_string();
+    let full_name = if !common.trim().is_empty() {
+        common.trim().to_string()
+    } else if !combined.is_empty() {
+        combined
+    } else if is_valid_ptr(direct_ptr) {
+        let d = driver.read_fm_string(direct_ptr);
+        if !d.trim().is_empty() {
+            d.trim().to_string()
+        } else {
+            format!("Player {}", uid)
+        }
+    } else {
+        format!("Player {}", uid)
+    };
 
     let mut best_pos = "N/A".to_string();
     let mut best_rating = 0u8;
@@ -675,8 +725,8 @@ pub fn read_live_transfer_state(
 
 fn verify_uid_before_write(driver: &ProcessHandle, person_ptr: u64, expected_uid: u32) -> Result<(), String> {
     let live_uid = driver
-        .read_u32(person_ptr + 0x3C)
-        .ok_or_else(|| "Failed to verify PersonBase+0x3C UID".to_string())?;
+        .read_u32(person_ptr + 0x0C)
+        .ok_or_else(|| "Failed to verify PersonBase+0x0C UID".to_string())?;
     if live_uid != expected_uid {
         return Err(format!(
             "UID mismatch before write: expected {}, got {}",
@@ -786,7 +836,8 @@ pub fn execute_permanent_transfer(
         }
     }
 
-    if let Ok(mut map) = undo_stack().lock() {
+    {
+        let mut map = undo_stack().lock().unwrap_or_else(|e| e.into_inner());
         map.insert(
             payload.uid,
             TransferUndoSnapshot {
@@ -904,7 +955,8 @@ pub fn execute_loan_transfer(
         write_u64_val(driver, ptrs.player_data_base + 0x140, dest_team)?;
     }
 
-    if let Ok(mut map) = undo_stack().lock() {
+    {
+        let mut map = undo_stack().lock().unwrap_or_else(|e| e.into_inner());
         map.insert(
             payload.uid,
             TransferUndoSnapshot {
@@ -986,7 +1038,8 @@ pub fn execute_terminate_loan(
     }
     write_u64_val(driver, sub_d0, 0)?;
 
-    if let Ok(mut map) = undo_stack().lock() {
+    {
+        let mut map = undo_stack().lock().unwrap_or_else(|e| e.into_inner());
         map.insert(
             uid,
             TransferUndoSnapshot {
@@ -1027,7 +1080,7 @@ pub fn revert_last_transfer_action(
 ) -> Result<(TransferActionResult, Option<PlayerRecord>), String> {
     let snap = undo_stack()
         .lock()
-        .map_err(|_| "Undo stack lock poisoned".to_string())?
+        .unwrap_or_else(|e| e.into_inner())
         .remove(&uid)
         .ok_or_else(|| format!("No transfer undo snapshot available for UID {}", uid))?;
 
