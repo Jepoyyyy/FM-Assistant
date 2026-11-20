@@ -265,22 +265,46 @@ const RAW_TO_ROLE_ID: Record<number, string> = {
   4: 'bpd',
   5: 'cm',
   6: 'bbm',
-  7: 'dlp',
-  8: 'mez',
-  9: 'ap',
-  10: 'w',
-  11: 'if',
+  7: 'dlp_cm',
+  8: 'mezzala',
+  9: 'ap_cm',
+  10: 'winger',
+  11: 'inside_forward',
   12: 'af',
-  13: 'tf',
-  14: 'iw',
-  15: 'pf',
-  16: 'car',
-  17: 'bwm',
+  13: 'target_forward',
+  14: 'inverted_winger',
+  15: 'pressing_forward',
+  16: 'carrilero',
+  17: 'bwm_cm',
   18: 'fb',
   19: 'wb',
   20: 'cwb',
   21: 'iwb',
 };
+
+const SIDE_DEF_ROLES = new Set(['fb', 'wb', 'nfb', 'cwb', 'iwb', 'ifb']);
+const SIDE_WING_ROLES = new Set(['winger', 'inverted_winger', 'inside_forward', 'raumdeuter']);
+
+export function resolveCanonicalRoleId(rawRoleId: number, position: string): string {
+  const base = RAW_TO_ROLE_ID[rawRoleId] ?? 'cm';
+
+  if (position === 'DM') {
+    if (base === 'dlp_cm') return 'dlp_dm';
+    if (base === 'bwm_cm') return 'bwm_dm';
+    if (base === 'cm') return 'dm';
+  }
+  if (position === 'AMC') {
+    if (base === 'ap_cm') return 'ap_amc';
+    if (base === 'cm') return 'am_amc';
+  }
+  if ((position === 'DL' || position === 'WBR' || position === 'WBL') && SIDE_DEF_ROLES.has(base)) {
+    return `${position.toLowerCase()}_${base}`;
+  }
+  if ((position === 'AML' || position === 'MR' || position === 'ML') && SIDE_WING_ROLES.has(base)) {
+    return `${position.toLowerCase()}_${base}`;
+  }
+  return base;
+}
 
 const RAW_TO_DUTY: Record<number, Duty> = {
   0: 'Defend',
@@ -297,7 +321,7 @@ export function mapLiveTacticSlot(s: LiveTacticSlot, index: number): TacticSlot 
     position: s.position_code as Position,
     x: s.pitch_x,
     y: s.pitch_y,
-    roleId: RAW_TO_ROLE_ID[s.role_id] ?? 'cm',
+    roleId: resolveCanonicalRoleId(s.role_id, s.position_code),
     duty: RAW_TO_DUTY[s.duty_id] ?? 'Support',
     assignedPlayerId: s.assigned_player_id ? `fm-uid-${s.assigned_player_id}` : undefined,
     customPIs: [],

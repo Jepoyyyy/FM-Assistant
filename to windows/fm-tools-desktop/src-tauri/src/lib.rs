@@ -84,7 +84,7 @@ async fn cmd_sync_live_tactic() -> Result<LiveTacticResponse, String> {
                 break;
             }
         }
-        Err("Failed to parse live tactics from active table".to_string())
+        Err("Live tactic RAM structure (TACTIC_EDIT_SESSION) not yet mapped; keeping squad auto-assignment".to_string())
     })
     .await
     .map_err(|e| format!("Tactic sync task failed: {}", e))?
