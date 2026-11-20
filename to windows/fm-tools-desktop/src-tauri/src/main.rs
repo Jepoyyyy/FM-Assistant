@@ -55,11 +55,13 @@ mod tests {
             positions: vec![PositionFamiliarity {
                 position: pos.to_string(),
                 rating: 20,
+                familiarity: "Natural".to_string(),
             }],
             left_foot,
             right_foot,
             personality: "Balanced".to_string(),
             attributes,
+            ..Default::default()
         }
     }
 

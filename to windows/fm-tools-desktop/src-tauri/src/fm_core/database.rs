@@ -195,6 +195,7 @@ impl InMemoryPlayerDb {
                 right_foot: row.get(17)?,
                 personality: row.get(18)?,
                 attributes,
+                ..Default::default()
             })
         })?;
 
@@ -260,11 +261,12 @@ mod tests {
                 sharpness: 100,
                 wage_per_week: 400000,
                 contract_expires_year: 2029,
-                positions: vec![PositionFamiliarity { position: "STC".to_string(), rating: 20 }],
+                positions: vec![PositionFamiliarity { position: "STC".to_string(), rating: 20, familiarity: "Natural".to_string() }],
                 left_foot: 15,
                 right_foot: 20,
                 personality: "Ambitious".to_string(),
                 attributes: HashMap::new(),
+                ..Default::default()
             },
             PlayerRecord {
                 id: 2,
@@ -282,11 +284,12 @@ mod tests {
                 sharpness: 90,
                 wage_per_week: 50000,
                 contract_expires_year: 2030,
-                positions: vec![PositionFamiliarity { position: "STC".to_string(), rating: 19 }],
+                positions: vec![PositionFamiliarity { position: "STC".to_string(), rating: 19, familiarity: "Natural".to_string() }],
                 left_foot: 20,
                 right_foot: 12,
                 personality: "Determined".to_string(),
                 attributes: HashMap::new(),
+                ..Default::default()
             },
         ];
 
