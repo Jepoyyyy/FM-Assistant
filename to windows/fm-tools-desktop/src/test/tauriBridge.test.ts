@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { getDesktopApi, mapLiveTacticSlot, LiveTacticSlot } from '../bridge/tauriDesktopApi';
+import {
+  getDesktopApi,
+  mapLiveTacticSlot,
+  mapRustPlayerRecordToPlayer,
+  LiveTacticSlot,
+  RawRustPlayerRecord,
+} from '../bridge/tauriDesktopApi';
 
 describe('Tauri Desktop API Bridge', () => {
   it('exposes expected DesktopAPI methods', () => {
@@ -71,5 +77,76 @@ describe('Tauri Desktop API Bridge', () => {
     expect(mapped3.slotId).toBe('4');
     expect(mapped3.position).toBe('MC');
     expect(mapped3.duty).toBe('Support');
+  });
+
+  it('correctly maps Rust snake_case PlayerRecord to canonical frontend Player', () => {
+    const raw: RawRustPlayerRecord = {
+      id: 19273276,
+      person_address: 0x45678900,
+      full_name: 'Éder Militão',
+      legal_full_name: 'Éder Gabriel Militão',
+      club_id: 1736,
+      club_name: 'Real Madrid',
+      division: 'LaLiga',
+      age: 28,
+      ca: 170,
+      pa: 178,
+      rpa: 175.4,
+      nationality: 'Brazil',
+      nation_code: 'BRA',
+      condition: 99,
+      sharpness: 95,
+      wage_per_week: 240000,
+      display_value: 75000000,
+      height_cm: 186,
+      weight_kg: 79,
+      contract_expires_year: 2028,
+      contract_expiry: '2028-06-30',
+      is_on_loan: false,
+      positions: [
+        { position: 'GK', rating: 1, familiarity: 'Awkward' },
+        { position: 'DR', rating: 16, familiarity: 'Accomplished' },
+        { position: 'DC', rating: 20, familiarity: 'Natural' },
+      ],
+      left_foot: 11,
+      right_foot: 20,
+      personality: 'Model Professional',
+      attributes: {
+        pace: 17,
+        tackling: 17,
+        ambition: 16,
+        professionalism: 18,
+        adaptability: 14,
+        loyalty: 15,
+        pressure: 17,
+        sportsmanship: 15,
+        temperament: 16,
+        controversy: 4,
+        consistency: 16,
+        importantMatches: 17,
+        injuryProneness: 7,
+        versatility: 14,
+        dirtiness: 8,
+      },
+    };
+
+    const player = mapRustPlayerRecordToPlayer(raw);
+    expect(player.id).toBe('fm-uid-19273276');
+    expect(player.uid).toBe(19273276);
+    expect(player.name).toBe('Éder Militão');
+    expect(player.name.toLowerCase()).toBe('éder militão');
+    expect(player.club).toBe('Real Madrid');
+    expect(player.division).toBe('LaLiga');
+    expect(player.nationality).toBe('Brazil');
+    expect(player.fitness).toBe(95);
+    expect(player.wagePerWeek).toBe(240000);
+    expect(player.leftFoot).toBe(11);
+    expect(player.rightFoot).toBe(20);
+    expect(player.positions[0].position).toBe('DC');
+    expect(player.positions[0].familiarity).toBe('Natural');
+    expect(player.positions.some((p) => p.position === 'GK')).toBe(false);
+    expect(player.personality?.professionalism).toBe(18);
+    expect(player.personality?.ambition).toBe(16);
+    expect(player.hiddenPlaying?.importantMatches).toBe(17);
   });
 });

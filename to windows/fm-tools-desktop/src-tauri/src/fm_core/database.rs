@@ -4,6 +4,7 @@ use super::types::{PlayerRecord, ScoutFilterQuery, ScoutQueryResult};
 
 pub struct InMemoryPlayerDb {
     conn: Mutex<Connection>,
+    in_game_date: Mutex<String>,
 }
 
 impl InMemoryPlayerDb {
@@ -39,7 +40,14 @@ impl InMemoryPlayerDb {
 
         Ok(Self {
             conn: Mutex::new(conn),
+            in_game_date: Mutex::new("Not Synced".to_string()),
         })
+    }
+
+    pub fn set_in_game_date(&self, date: &str) {
+        if let Ok(mut guard) = self.in_game_date.lock() {
+            *guard = date.to_string();
+        }
     }
 
     pub fn insert_batch(&self, players: &[PlayerRecord]) -> Result<(), rusqlite::Error> {
@@ -206,13 +214,19 @@ impl InMemoryPlayerDb {
             }
         }
 
+        let in_game_date = self
+            .in_game_date
+            .lock()
+            .map(|g| g.clone())
+            .unwrap_or_else(|_| "Live Calendar".to_string());
+
         Ok(ScoutQueryResult {
             total_database,
             total_filtered,
             offset,
             limit,
             players,
-            in_game_date: "Live Calendar".to_string(),
+            in_game_date,
         })
     }
 
