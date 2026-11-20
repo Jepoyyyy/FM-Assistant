@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Header } from '../components/Header';
+import { TransferLoanPanel } from '../components/TransferLoanPanel';
 import {
   ATTRIBUTE_LABELS,
   HIDDEN_PERSONALITY_KEYS,
@@ -21,7 +22,7 @@ import type {
   Position,
 } from '../types';
 
-type TabId = 'attributes' | 'condition' | 'nationality';
+type TabId = 'attributes' | 'condition' | 'nationality' | 'transfer';
 
 interface Draft {
   ca: number;
@@ -868,12 +869,27 @@ export default function EditorPage() {
                 {tabBtn('attributes', 'Attributes & CA/PA')}
                 {tabBtn('condition', 'Condition & Fitness')}
                 {tabBtn('nationality', 'Nationality & Homegrown')}
+                {tabBtn('transfer', 'Transfer & Loan')}
               </div>
 
               <div className="rounded-lg border border-slate-800 bg-slate-900/30 p-4">
                 {tab === 'attributes' && renderAttributesTab()}
                 {tab === 'condition' && renderConditionTab()}
                 {tab === 'nationality' && renderNationalityTab()}
+                {tab === 'transfer' && (
+                  <TransferLoanPanel
+                    uid={liveState.uid}
+                    hintPersonAddress={liveState.personAddress}
+                    clubs={clubs}
+                    onCompleted={(message) => {
+                      setBanner({ kind: 'success', text: message });
+                      api?.getPlayerEditorState(liveState.uid, liveState.personAddress)
+                        .then((fresh) => { if (fresh) setLiveState(fresh); })
+                        .catch(() => undefined);
+                    }}
+                    onError={(message) => setBanner({ kind: 'error', text: message })}
+                  />
+                )}
               </div>
             </>
           )}

@@ -22,6 +22,12 @@ import {
   LivePlayerEditorState,
   PlayerEditorPatchPayload,
   PlayerEditorPatchResult,
+  LiveTransferState,
+  PermanentTransferPayload,
+  LoanTransferPayload,
+  TransferActionResult,
+  PlayingTimeOption,
+  LoanEndDateOption,
 } from '../types';
 import { DEMO_SQUADS } from '../data/demoSquads';
 
@@ -722,6 +728,101 @@ export function createTauriDesktopApi(): FmDesktopAPI {
   const isTauri = isTauriEnvironment();
   const mockEditorStates = new Map<number, LivePlayerEditorState>();
   const mockUndoSnapshots = new Map<number, LivePlayerEditorState>();
+  const mockTransferStates = new Map<number, LiveTransferState>();
+  const mockTransferUndo = new Map<number, LiveTransferState>();
+
+  const OUTFIELD_PLAYING_TIME_OPTIONS: PlayingTimeOption[] = [
+    { code: 0x01, label: 'Star Player', category: 'outfield' },
+    { code: 0x02, label: 'Important Player', category: 'outfield' },
+    { code: 0x03, label: 'Regular Starter', category: 'outfield' },
+    { code: 0x04, label: 'Squad Player', category: 'outfield' },
+    { code: 0x07, label: 'Impact Sub', category: 'outfield' },
+    { code: 0x0a, label: 'Fringe Player', category: 'outfield' },
+    { code: 0x0b, label: 'Breakthrough Prospect', category: 'outfield' },
+    { code: 0x0d, label: 'Future Prospect', category: 'outfield' },
+    { code: 0x16, label: 'Emergency Backup', category: 'outfield' },
+  ];
+
+  const GK_PLAYING_TIME_OPTIONS: PlayingTimeOption[] = [
+    { code: 0x01, label: 'Star Player', category: 'goalkeeper' },
+    { code: 0x02, label: 'Important Player', category: 'goalkeeper' },
+    { code: 0x0f, label: 'First-Choice Goalkeeper', category: 'goalkeeper' },
+    { code: 0x14, label: 'Cup Goalkeeper', category: 'goalkeeper' },
+    { code: 0x15, label: 'Backup Goalkeeper', category: 'goalkeeper' },
+    { code: 0x10, label: 'Emergency Backup Goalkeeper', category: 'goalkeeper' },
+    { code: 0x0a, label: 'Fringe Player', category: 'goalkeeper' },
+    { code: 0x0b, label: 'Breakthrough Prospect', category: 'goalkeeper' },
+    { code: 0x0d, label: 'Future Prospect', category: 'goalkeeper' },
+  ];
+
+  const DEFAULT_LOAN_END_OPTIONS: LoanEndDateOption[] = [
+    {
+      id: 'winter_window',
+      label: 'Next Transfer Window (30 Jan 2031)',
+      dayOfYear: 30,
+      year: 2031,
+      isoDate: '2031-01-30',
+      displayDate: '30 Jan 2031',
+    },
+    {
+      id: 'end_of_season',
+      label: 'End of Season (30 Jun 2031)',
+      dayOfYear: 181,
+      year: 2031,
+      isoDate: '2031-06-30',
+      displayDate: '30 Jun 2031',
+    },
+  ];
+
+  function cloneTransferState(s: LiveTransferState): LiveTransferState {
+    return {
+      ...s,
+      loanEndOptions: s.loanEndOptions.map((o) => ({ ...o })),
+      playingTimeOptions: s.playingTimeOptions.map((o) => ({ ...o })),
+    };
+  }
+
+  function getOrSeedMockTransferState(uid: number, hintPersonAddress?: number): LiveTransferState {
+    const existing = mockTransferStates.get(uid);
+    if (existing) {
+      return existing;
+    }
+    const editor = getOrSeedMockEditorState(uid, hintPersonAddress);
+    const matchedClub =
+      MOCK_EDITOR_CLUBS.find((c) => c.name.toLowerCase() === editor.clubName.toLowerCase()) ??
+      MOCK_EDITOR_CLUBS[3];
+    const isGoalkeeper = editor.primaryPosition === 'GK';
+    const seeded: LiveTransferState = {
+      uid: editor.uid,
+      personAddress: editor.personAddress,
+      playerDataBase: editor.playerDataBase,
+      fullName: editor.fullName,
+      primaryPosition: editor.primaryPosition,
+      isGoalkeeper,
+      currentClubPtr: matchedClub.clubPtr,
+      currentClubId: matchedClub.clubPtr & 0xffff,
+      currentClubName: matchedClub.name,
+      currentTeamPtr: matchedClub.clubPtr + 0x100000,
+      currentWagePerWeek: 150000,
+      contractExpiry: '2032-06-30',
+      isOnLoan: false,
+      loanClubPtr: null,
+      loanClubName: null,
+      loanEndDate: null,
+      loanPlayingMonthlyFee: null,
+      loanUnusedMonthlyFee: null,
+      loanAgreedPlayingTime: null,
+      inGameDate: '24 Aug 2030',
+      inGameIsoDate: '2030-08-24',
+      loanEndOptions: DEFAULT_LOAN_END_OPTIONS.map((o) => ({ ...o })),
+      playingTimeOptions: (isGoalkeeper ? GK_PLAYING_TIME_OPTIONS : OUTFIELD_PLAYING_TIME_OPTIONS).map((o) => ({
+        ...o,
+      })),
+      hasTransferUndo: false,
+    };
+    mockTransferStates.set(uid, seeded);
+    return seeded;
+  }
 
   function getOrSeedMockEditorState(uid: number, hintPersonAddress?: number): LivePlayerEditorState {
     let state = mockEditorStates.get(uid);
@@ -1202,6 +1303,231 @@ export function createTauriDesktopApi(): FmDesktopAPI {
         return MOCK_EDITOR_CLUBS.map((c) => ({ ...c }));
       }
       return invoke<EditorClubOption[]>('cmd_list_editor_clubs');
+    },
+
+    async getPlayerTransferState(uid: number, hintPersonAddress?: number): Promise<LiveTransferState> {
+      if (!isTauri) {
+        return cloneTransferState(getOrSeedMockTransferState(uid, hintPersonAddress));
+      }
+      return invoke<LiveTransferState>('cmd_get_player_transfer_state', {
+        uid,
+        hintPersonAddress: hintPersonAddress ?? null,
+      });
+    },
+
+    async executePermanentTransfer(payload: PermanentTransferPayload): Promise<TransferActionResult> {
+      if (!isTauri) {
+        const current = getOrSeedMockTransferState(payload.uid, payload.hintPersonAddress);
+        if (current.isOnLoan) {
+          return {
+            success: false,
+            action: 'permanent_transfer',
+            message: 'Player is currently on loan. End the active loan before executing a permanent transfer.',
+            state: cloneTransferState(current),
+          };
+        }
+        if (payload.transferFee < 0 || !Number.isFinite(payload.transferFee)) {
+          return {
+            success: false,
+            action: 'permanent_transfer',
+            message: 'Transfer fee must be a non-negative integer.',
+            state: cloneTransferState(current),
+          };
+        }
+        if (payload.destinationClubPtr === current.currentClubPtr) {
+          return {
+            success: false,
+            action: 'permanent_transfer',
+            message: 'Destination club must be different from current club.',
+            state: cloneTransferState(current),
+          };
+        }
+        const destClub = MOCK_EDITOR_CLUBS.find((c) => c.clubPtr === payload.destinationClubPtr);
+        if (!destClub) {
+          return {
+            success: false,
+            action: 'permanent_transfer',
+            message: 'Destination club not found.',
+            state: cloneTransferState(current),
+          };
+        }
+
+        mockTransferUndo.set(payload.uid, cloneTransferState(current));
+        const next: LiveTransferState = {
+          ...cloneTransferState(current),
+          currentClubPtr: destClub.clubPtr,
+          currentClubId: destClub.clubPtr & 0xffff,
+          currentClubName: destClub.name,
+          hasTransferUndo: true,
+        };
+        mockTransferStates.set(payload.uid, next);
+        const editorState = mockEditorStates.get(payload.uid);
+        if (editorState) {
+          editorState.clubName = destClub.name;
+        }
+        return {
+          success: true,
+          action: 'permanent_transfer',
+          message: `Transferred ${next.fullName} to ${destClub.name} for ${Math.round(payload.transferFee).toLocaleString()}.`,
+          state: cloneTransferState(next),
+        };
+      }
+      return invoke<TransferActionResult>('cmd_execute_permanent_transfer', { payload });
+    },
+
+    async executeLoanTransfer(payload: LoanTransferPayload): Promise<TransferActionResult> {
+      if (!isTauri) {
+        const current = getOrSeedMockTransferState(payload.uid, payload.hintPersonAddress);
+        if (current.isOnLoan) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Player is already on loan. End the active loan first.',
+            state: cloneTransferState(current),
+          };
+        }
+        if (current.inGameDate === 'dataUndefine' || current.loanEndOptions.length === 0) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Live in-game calendar date is unavailable (dataUndefine). Loan execution is blocked.',
+            state: cloneTransferState(current),
+          };
+        }
+        if (payload.destinationClubPtr === current.currentClubPtr) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Loan destination club must be different from current club.',
+            state: cloneTransferState(current),
+          };
+        }
+        if (payload.playingMonthlyFee < 0 || payload.unusedMonthlyFee < 0) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Monthly fees must be non-negative.',
+            state: cloneTransferState(current),
+          };
+        }
+        const validPlayingTime = current.playingTimeOptions.some((o) => o.code === payload.agreedPlayingTime);
+        if (!validPlayingTime) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Invalid agreed playing time option.',
+            state: cloneTransferState(current),
+          };
+        }
+        const endOpt = current.loanEndOptions.find((o) => o.id === payload.loanEndOption);
+        if (!endOpt) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Invalid loan end date option.',
+            state: cloneTransferState(current),
+          };
+        }
+        const destClub = MOCK_EDITOR_CLUBS.find((c) => c.clubPtr === payload.destinationClubPtr);
+        if (!destClub) {
+          return {
+            success: false,
+            action: 'loan_transfer',
+            message: 'Loan destination club not found.',
+            state: cloneTransferState(current),
+          };
+        }
+
+        mockTransferUndo.set(payload.uid, cloneTransferState(current));
+        const next: LiveTransferState = {
+          ...cloneTransferState(current),
+          isOnLoan: true,
+          loanClubPtr: destClub.clubPtr,
+          loanClubName: destClub.name,
+          loanEndDate: endOpt.displayDate,
+          loanPlayingMonthlyFee: Math.round(payload.playingMonthlyFee),
+          loanUnusedMonthlyFee: Math.round(payload.unusedMonthlyFee),
+          loanAgreedPlayingTime: payload.agreedPlayingTime,
+          hasTransferUndo: true,
+        };
+        mockTransferStates.set(payload.uid, next);
+        return {
+          success: true,
+          action: 'loan_transfer',
+          message: `Loaned ${next.fullName} to ${destClub.name} until ${endOpt.displayDate}.`,
+          state: cloneTransferState(next),
+        };
+      }
+      return invoke<TransferActionResult>('cmd_execute_loan_transfer', { payload });
+    },
+
+    async terminatePlayerLoan(uid: number, hintPersonAddress?: number): Promise<TransferActionResult> {
+      if (!isTauri) {
+        const current = getOrSeedMockTransferState(uid, hintPersonAddress);
+        if (!current.isOnLoan) {
+          return {
+            success: false,
+            action: 'terminate_loan',
+            message: 'Player is not currently on loan.',
+            state: cloneTransferState(current),
+          };
+        }
+        mockTransferUndo.set(uid, cloneTransferState(current));
+        const next: LiveTransferState = {
+          ...cloneTransferState(current),
+          isOnLoan: false,
+          loanClubPtr: null,
+          loanClubName: null,
+          loanEndDate: null,
+          loanPlayingMonthlyFee: null,
+          loanUnusedMonthlyFee: null,
+          loanAgreedPlayingTime: null,
+          hasTransferUndo: true,
+        };
+        mockTransferStates.set(uid, next);
+        return {
+          success: true,
+          action: 'terminate_loan',
+          message: `Ended active loan for ${next.fullName}.`,
+          state: cloneTransferState(next),
+        };
+      }
+      return invoke<TransferActionResult>('cmd_terminate_player_loan', {
+        uid,
+        hintPersonAddress: hintPersonAddress ?? null,
+      });
+    },
+
+    async revertPlayerTransfer(uid: number): Promise<TransferActionResult> {
+      if (!isTauri) {
+        const prev = mockTransferUndo.get(uid);
+        if (!prev) {
+          const current = getOrSeedMockTransferState(uid);
+          return {
+            success: false,
+            action: 'revert_transfer',
+            message: 'No transfer or loan action to undo.',
+            state: cloneTransferState(current),
+          };
+        }
+        mockTransferUndo.delete(uid);
+        const restored: LiveTransferState = {
+          ...cloneTransferState(prev),
+          hasTransferUndo: false,
+        };
+        mockTransferStates.set(uid, restored);
+        const editorState = mockEditorStates.get(uid);
+        if (editorState) {
+          editorState.clubName = restored.currentClubName;
+        }
+        return {
+          success: true,
+          action: 'revert_transfer',
+          message: `Reverted last transfer/loan for ${restored.fullName}.`,
+          state: cloneTransferState(restored),
+        };
+      }
+      return invoke<TransferActionResult>('cmd_revert_player_transfer', { uid });
     },
   };
 }

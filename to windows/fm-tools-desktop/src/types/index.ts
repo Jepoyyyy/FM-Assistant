@@ -436,6 +436,12 @@ import {
   PlayerEditorPatchPayload,
   PlayerEditorPatchResult,
 } from './assistant';
+import type {
+  LiveTransferState,
+  PermanentTransferPayload,
+  LoanTransferPayload,
+  TransferActionResult,
+} from './assistant';
 
 export interface FmDesktopAPI {
   platform: string;
@@ -457,6 +463,11 @@ export interface FmDesktopAPI {
   revertPlayerEditorPatch: (uid: number) => Promise<PlayerEditorPatchResult>;
   listEditorNations: () => Promise<EditorNationOption[]>;
   listEditorClubs: () => Promise<EditorClubOption[]>;
+  getPlayerTransferState: (uid: number, hintPersonAddress?: number) => Promise<LiveTransferState>;
+  executePermanentTransfer: (payload: PermanentTransferPayload) => Promise<TransferActionResult>;
+  executeLoanTransfer: (payload: LoanTransferPayload) => Promise<TransferActionResult>;
+  terminatePlayerLoan: (uid: number, hintPersonAddress?: number) => Promise<TransferActionResult>;
+  revertPlayerTransfer: (uid: number) => Promise<TransferActionResult>;
 }
 
 declare global {
