@@ -761,7 +761,7 @@ mod tests {
                 None
             };
             let tb_pct = if is_full {
-                driver.read_i32(fin_ptr + 0x7D4)
+                driver.read_i32(fin_ptr + 0x7D8)
             } else {
                 None
             };
