@@ -905,6 +905,17 @@ mod tests {
         let src_club = chosen_src_club.expect("No eligible source club/player found");
         let player = chosen_player.expect("No eligible player found");
         let init_state = chosen_state.expect("No eligible player state found");
+        assert!(
+            !init_state.full_name.trim().is_empty() && !init_state.full_name.starts_with("Player "),
+            "Unexpected resolved player name: {}",
+            init_state.full_name
+        );
+        assert!(
+            !init_state.current_club_name.trim().is_empty()
+                && !init_state.current_club_name.starts_with("Club 0x"),
+            "Unexpected resolved current_club_name: {}",
+            init_state.current_club_name
+        );
 
         let dest_club = clubs
             .iter()
@@ -1108,6 +1119,12 @@ mod tests {
                 .expect("read_live_transfer_state after loan");
         assert!(loan_state.is_on_loan, "player must be on loan");
         assert_eq!(loan_state.loan_club_ptr, Some(dest_club.club_ptr));
+        let lcn = loan_state.loan_club_name.as_deref().unwrap_or("");
+        assert!(
+            !lcn.trim().is_empty() && !lcn.starts_with("Club 0x"),
+            "Unexpected resolved loan_club_name: {}",
+            lcn
+        );
 
         let sub_d0_now = driver.read_u64(loan_pre.person_ptr + 0xD0).expect("Person+0xD0");
         let lc_ptr = driver.read_u64(sub_d0_now).expect("*sub_d0");
