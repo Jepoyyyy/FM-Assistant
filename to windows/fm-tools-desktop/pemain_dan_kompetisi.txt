@@ -1,0 +1,103 @@
+# HASIL PEMETAAN LENGKAP: PEMAIN -> KOMPETISI RESMI FOOTBALL MANAGER 2024
+# Total Pemain: 96 | Terpetakan: 85
+# Waktu Pemetaan: 2026-10-24T07:15:18.382Z
+
+===================================================================================================================================================================
+UID PEMAIN | NAMA PEMAIN                  | POSISI  | KLUB | DIVISI / KOMPETISI               | TIPE    | COMP UID | MEMORY STRUCT        | MINS  | GLS | AST | RATING
+===================================================================================================================================================================
+2000014080 | Rome-Jayden Owusu-Oduro      | GK      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 4,890 |   0 |   0 |   7.20
+55070291   | Aurélio Buta                 | D/WB (R | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,112 |   1 |  12 |   7.13
+43424882   | Giorgio Cittadini            | D (C)   | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 1,706 |   5 |   1 |   7.10
+48037362   | Moussa Niakhaté              | D (C)   | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,531 |  12 |   0 |   7.19
+49048372   | Quentin Merlin               | D/WB/M/ | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 1,910 |   1 |   2 |   6.92
+43424702   | Edoardo Bove                 | DM, M ( | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,562 |   4 |   6 |   7.06
+2000030130 | João Neves                   | DM, M/A | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,684 |  10 |  11 |   7.10
+49040114   | Enzo Le Fée                  | M (C),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,360 |  10 |  21 |   7.24
+2000156783 | Ernest Nuamah                | M (R),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,817 |  21 |  15 |   7.21
+2000155483 | Julien Duranville            | M (RL), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,316 |  14 |  16 |   7.18
+2002163928 | Nicolás Gauna                | AM (R), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 2,776 |  18 |   3 |   7.02
+63029157   | Dominik Greif                | GK      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |   450 |   0 |   0 |   7.24
+24039427   | Duje Ćaleta-Car              | D (C)   | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,963 |   9 |   0 |   7.09
+83297596   | Rafael Luís                  | DM, M ( | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 3,035 |   9 |   7 |   7.14
+13136621   | Kelechi Iheanacho            | AM (C), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 2,946 |  27 |   6 |   7.19
+2002161323 | Damián Martín                | D/WB (L | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 1,090 |   1 |   7 |   7.25
+2002056041 | Axel Brönner                 | DM, M/A | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 1,806 |   5 |   5 |   6.94
+2002170561 | Krzysztof Rutkowski          | ST (C)  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |    35 |   0 |   0 |   6.70
+2000289721 | Hugo Julien                  | D/WB (R | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 1,670 |   0 |   3 |   6.87
+2002046089 | Rémi Himbert                 | AM (L), | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,994 |  16 |  10 |   7.72
+2000090211 | Antonio Nusa                 | M/AM (R | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 2,631 |  15 |  11 |   7.17
+2002170560 | Antoine Albert               | AM (R), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     8 |   0 |   0 |      -
+2002125297 | Patrick Laporte              | D (C)   | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,124 |   3 |   1 |   6.90
+12094919   | Mohamed Ouédraogo            | D (L)   | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,324 |   1 |   7 |   7.46
+28095584   | Ainsley Maitland-Niles       | D/WB (R | BRG  | Portuguese Premier League        | -       | -        | -                    | 2,996 |   1 |   4 |   6.88
+36152916   | Christos Tzolis              | M/AM (L | Geno | Serie A                          | League  | 80000566 | 0x81eb5918           | 1,221 |   5 |   3 |   6.93
+37076459   | Ruben Kluivert               | D (RC)  | OL   | Championnat National             | League  | 17       | 0x8112e870           | 2,349 |   3 |   3 |   7.17
+49045906   | Enzo Loiodice                | M/AM (C | Real | Spanish First Division           | -       | -        | -                    | 2,119 |   2 |   3 |   6.82
+2000015818 | Tanner Tessmann              | DM, M ( | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,416 |   6 |  10 |   7.62
+2000104852 | Justin Bengui Joao           | GK      | Alba | Spanish Second Division          | -       | -        | -                    | 1,702 |   0 |   0 |   6.88
+2000107079 | Malick Fofana                | M/AM (R | More | Portuguese Premier League        | -       | -        | -                    | 1,899 |   1 |   1 |   6.78
+2000107107 | Mathys De Carvalho           | DM, M ( | OL   | Championnat National             | League  | 17       | 0x8112e870           |   868 |   0 |   1 |   6.86
+2000129108 | Noah Nartey                  | DM, M ( | OL   | Championnat National             | League  | 17       | 0x8112e870           |   327 |   1 |   2 |   7.50
+2000144034 | Filipe Andrade               | DM, M ( | OL   | Championnat National             | League  | 17       | 0x8112e870           |   900 |   0 |   2 |   7.23
+2000185929 | Daryll Benlahlou             | M/AM (R | AS C | Ligue 3                          | -       | -        | -                    | 2,204 |   6 |   7 |   7.17
+2000185937 | Ali Hassan                   | D/WB/M/ | OL   | Championnat National             | League  | 17       | 0x8112e870           |   528 |   1 |   3 |   7.46
+2000217386 | Imdad Charifou               | D (C),  | Le P | Ligue 2 BKT                      | League  | 15       | 0xb48c9f00           | 2,467 |   0 |   1 |   6.58
+2000288785 | Welle Konaté                 | M (R),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000288836 | Heráclito Soligo             | M (RC), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000288928 | Marc Montcho                 | AM (RL) | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000288930 | Kelyan Yahia                 | D (C),  | OL   | Championnat National             | League  | 17       | 0x8112e870           |   742 |   0 |   0 |   6.75
+2000288934 | Steeve Kango                 | D (RC)  | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,634 |   1 |  10 |   7.20
+2000288937 | Erwan Loricourt              | D (RC), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000288939 | Haktan Sener                 | DM, M ( | OL   | Championnat National             | League  | 17       | 0x8112e870           |   921 |   1 |   1 |   7.01
+2000289121 | Corentin Julien              | D (L)   | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000289130 | Hugo Monier                  | D (C),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     8 |   0 |   0 |      -
+2000289135 | Frédéric Pelletier           | D/WB/AM | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000289445 | Edgar Gaudin                 | D (L)   | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,106 |   0 |   3 |   6.96
+2000289496 | Abubacar Biai                | AM (RL) | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000289603 | Logan Boyer                  | M (L),  | Char | Sky Bet Championship             | -       | -        | -                    |   204 |   0 |   0 |   6.57
+2000289641 | Geoffray Durbant             | D (C),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000289730 | Marvin Hérelle               | M/AM (C | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000289735 | Samuele Ruffini              | M/AM (L | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |    90 |   0 |   1 |   6.90
+2000289740 | Junior Aboubakar             | GK      | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,260 |   0 |   0 |   6.97
+2000290560 | Kaïl Boudache                | M/AM (R | OL   | Championnat National             | League  | 17       | 0x8112e870           | 2,286 |  12 |  14 |   7.57
+2002044424 | Fallou Fall                  | M (C)   | OL   | Championnat National             | League  | 17       | 0x8112e870           |   183 |   0 |   0 |   6.80
+2002044425 | Pierre Dorival               | DM, M ( | USBC | Ligue 3                          | -       | -        | -                    | 1,146 |   1 |   0 |   6.74
+2002044934 | Néhémie Lurika               | AM (L), | US T | Ligue 3                          | -       | -        | -                    | 2,750 |   9 |   1 |   6.63
+2002045281 | Adam Ayari                   | M/AM (C | FC A | Ligue 2 BKT                      | League  | 15       | 0xb48c9f00           | 2,836 |   6 |   0 |   6.88
+2002046088 | Mathieu Hoareau              | AM (L), | GOAL | Ligue 3                          | -       | -        | -                    | 2,908 |  12 |   2 |   6.83
+2002047011 | Noham Kamara                 | D (C)   | OL   | Championnat National             | League  | 17       | 0x8112e870           |   123 |   1 |   0 |   6.70
+2002087958 | Axel Barreau                 | GK      | OL   | Championnat National             | League  | 17       | 0x8112e870           |     - |   - |   - |      -
+2002089133 | Will Wright                  | ST (C)  | RWDM | Jupiler Pro League               | -       | -        | -                    | 1,112 |   9 |   0 |   6.87
+2002090137 | Adil Hamdani                 | AM (L)  | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,067 |   5 |   2 |   7.09
+2002090138 | Edwin Titalom-Penka Zocko-Hy | WB (R), | FC V | Championnat National             | League  | 17       | 0x8112e870           | 1,732 |   4 |   3 |   7.10
+2002092659 | Thaylon                      | AM (C), | OL   | Championnat National             | League  | 17       | 0x8112e870           | 2,442 |  27 |   6 |   7.74
+2002093341 | Rayhan Hajjari               | DM, M ( | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002125296 | Aurélien Schultz             | D (RC)  | VTSC | Portuguese Premier League        | -       | -        | -                    |   978 |   1 |   1 |   6.85
+2002125298 | José García                  | D (C)   | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002125299 | Noureddine Nadrani           | M/AM (R | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002125300 | Christopher Gaudin           | M/AM (R | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002125301 | Simon Valette                | M (C),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002125303 | Pape Cissé                   | AM (C), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002125304 | Yves-François Odjouma        | D (RLC) | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002159423 | José Ángel León              | D (C),  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           | 1,200 |   2 |   1 |   6.87
+2002170556 | Alan Mallet                  | GK      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170557 | Rayan Pourcelot              | D/WB (L | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170559 | Khalidou Benga               | AM (RL) | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170564 | Celso Ratolojanahary         | DM      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170565 | Laurent Raynal               | DM, M ( | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170567 | Víctor Molina                | D/WB (R | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170568 | Rémi Cuenot                  | M/AM (L | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170570 | Riki Hidayat                 | AM (L)  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170571 | Rayan Dumont                 | AM (C)  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002170749 | Ugo Walter                   | AM (RL) | OL   | Championnat National             | League  | 17       | 0x8112e870           | 2,453 |  17 |   6 |   7.22
+2002173178 | Abdelaziz Bouzidi            | D (C)   | OL   | Championnat National             | League  | 17       | 0x8112e870           | 1,437 |   1 |   0 |   7.06
+2000043871 | Muhammad Juanda              | AM (RLC | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000076959 | Jean-Thierry Rapiera         | AM (RL) | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000096322 | Maxime Vigier                | DM      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000101009 | Mohamed Mansouri             | AM (LC) | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000101012 | Francesco Beccia             | WB (R), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000105811 | Zafer Kalkan                 | AM (R), | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000116183 | Noam Pelletier               | DM      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000116339 | Mustapha Boiteux             | D (RC)  | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2000116948 | Bigger Ilunga                | GK      | OL   | Ligue 1 Uber Eats                | League  | 14       | 0xb48c9b28           |     - |   - |   - |      -
+2002183756 | Dan Cullen                   | DM, M ( | OL   | Championnat National             | League  | 17       | 0x8112e870           |     - |   - |   - |      -

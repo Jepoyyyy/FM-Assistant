@@ -1,0 +1,5725 @@
+{
+  "timestamp": "2026-10-23T13:49:02.537Z",
+  "process": {
+    "running": true,
+    "pid": 24064,
+    "buildId": 1956370,
+    "version": "24.2.0"
+  },
+  "formation": {
+    "shape": "0-6-5 Kustom",
+    "code": "0-6-5",
+    "structure": "0 Bek • 6 DM • 5 MC • 0 Striker",
+    "mentality": "positive",
+    "slots": [
+      {
+        "slotId": "live-slot-1",
+        "position": "AMC",
+        "x": 50,
+        "y": 62,
+        "roleId": "cm",
+        "duty": "Support",
+        "assignedPlayerId": "p-100",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-2",
+        "position": "AMC",
+        "x": 50,
+        "y": 62,
+        "roleId": "mez",
+        "duty": "Support",
+        "assignedPlayerId": "p-101",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-3",
+        "position": "DM",
+        "x": 58,
+        "y": 36,
+        "roleId": "if",
+        "duty": "Support",
+        "assignedPlayerId": "p-102",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-4",
+        "position": "MC",
+        "x": 35,
+        "y": 49,
+        "roleId": "bbm",
+        "duty": "Support",
+        "assignedPlayerId": "p-103",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-5",
+        "position": "AMC",
+        "x": 35,
+        "y": 62,
+        "roleId": "ap",
+        "duty": "Support",
+        "assignedPlayerId": "p-104",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-6",
+        "position": "MC",
+        "x": 69,
+        "y": 49,
+        "roleId": "dlp",
+        "duty": "Support",
+        "assignedPlayerId": "p-105",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-7",
+        "position": "MC",
+        "x": 35,
+        "y": 49,
+        "roleId": "w",
+        "duty": "Support",
+        "assignedPlayerId": "p-106",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-8",
+        "position": "DM",
+        "x": 50,
+        "y": 36,
+        "roleId": "af",
+        "duty": "Support",
+        "assignedPlayerId": "p-107",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-9",
+        "position": "MC",
+        "x": 35,
+        "y": 49,
+        "roleId": "cm",
+        "duty": "Support",
+        "assignedPlayerId": "p-108",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-10",
+        "position": "MC",
+        "x": 50,
+        "y": 49,
+        "roleId": "mez",
+        "duty": "Support",
+        "assignedPlayerId": "p-109",
+        "customPIs": []
+      },
+      {
+        "slotId": "live-slot-11",
+        "position": "DM",
+        "x": 58,
+        "y": 36,
+        "roleId": "if",
+        "duty": "Support",
+        "assignedPlayerId": "p-110",
+        "customPIs": []
+      }
+    ]
+  },
+  "squad": {
+    "count": 11,
+    "players": [
+      {
+        "id": "p-100",
+        "name": "Player #p-100 (AMC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "AMC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-101",
+        "name": "Player #p-101 (AMC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "AMC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-102",
+        "name": "Player #p-102 (DM)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "DM",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-103",
+        "name": "Player #p-103 (MC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "MC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-104",
+        "name": "Player #p-104 (AMC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "AMC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-105",
+        "name": "Player #p-105 (MC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "MC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-106",
+        "name": "Player #p-106 (MC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "MC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-107",
+        "name": "Player #p-107 (DM)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "DM",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-108",
+        "name": "Player #p-108 (MC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "MC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-109",
+        "name": "Player #p-109 (MC)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "MC",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      },
+      {
+        "id": "p-110",
+        "name": "Player #p-110 (DM)",
+        "age": 24,
+        "club": "Tim Utama",
+        "positions": [
+          {
+            "position": "DM",
+            "familiarity": "Natural"
+          }
+        ],
+        "attributes": {
+          "Crossing": 15,
+          "Passing": 16,
+          "Dribbling": 15,
+          "Finishing": 14,
+          "Tackling": 14,
+          "Pace": 16,
+          "Acceleration": 16,
+          "Stamina": 16,
+          "Work Rate": 16,
+          "Decisions": 15,
+          "Vision": 15,
+          "Anticipation": 15,
+          "Composure": 14
+        },
+        "ca": 155,
+        "pa": 170,
+        "fitness": 96,
+        "condition": 98
+      }
+    ]
+  },
+  "playerLabMatrix": {
+    "natural": [
+      {
+        "playerId": "p-103",
+        "playerName": "Player #p-103 (MC)",
+        "candidateType": "natural",
+        "formationFit": 57.51,
+        "bestSlot": {
+          "slotId": "live-slot-4",
+          "roleLabel": "MC · bbm (Support)",
+          "fit": 57.51,
+          "attributeCapacity": 74.85,
+          "attributeCoverage": 0.5294117647058824,
+          "attributeEvidence": [
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.64,
+              "missing": false
+            },
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "pace",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 6.14,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.73,
+              "missing": false
+            },
+            {
+              "id": "finishing",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.32,
+              "missing": false
+            },
+            {
+              "id": "longShots",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Progressive carries / 90",
+              "Dribbles / 90",
+              "Possession won / 90",
+              "Tackles won %",
+              "Interceptions / 90"
+            ],
+            "contributions": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "observed": null,
+                "baseline": 2,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "observed": null,
+                "baseline": 1.5,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "observed": null,
+                "baseline": 1,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.25,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 52.397660818713454,
+              "kind": "base",
+              "evidence": "53% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.88,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 88.8/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.764705882352941,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-4",
+            "roleDutyKey": "bbm:Support",
+            "attributes": [
+              "workRate",
+              "stamina",
+              "tackling",
+              "passing",
+              "offTheBall",
+              "positioning",
+              "pace",
+              "decisions",
+              "finishing",
+              "longShots",
+              "technique"
+            ],
+            "metrics": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "baseline": 2,
+                "strong": 5,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "baseline": 1.5,
+                "strong": 4,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "baseline": 1,
+                "strong": 2.2,
+                "weight": 0.25,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 88,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 69,
+              "widthDelivery": 66,
+              "physicalCoverage": 78.5
+            },
+            "evidenceConfidence": "medium",
+            "explanation": [
+              "Mesin tak kenal lelah yang menyambungkan kedua kotak penalti, membantu bertahan dan menyusup mencetak gol.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 88,
+              "compatibility": 83.05,
+              "contribution": 1.38,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 69,
+              "compatibility": 96.63,
+              "contribution": 1.61,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 66,
+              "compatibility": 89.68,
+              "contribution": 1.49,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 78.5,
+              "compatibility": 99.55,
+              "contribution": 1.66,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify longShots before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Support defensiveSecurity with a complementary teammate or reduce the related active instruction demand."
+          ]
+        },
+        "alternatives": [
+          {
+            "slotId": "live-slot-9",
+            "roleLabel": "MC · cm (Support)",
+            "fit": 56.4,
+            "attributeCapacity": 74.16,
+            "attributeCoverage": 0.5238095238095238,
+            "attributeEvidence": [
+              {
+                "id": "passing",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "decisions",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 9.38,
+                "missing": false
+              },
+              {
+                "id": "teamwork",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "workRate",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "stamina",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "firstTouch",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "technique",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "tackling",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 8.71,
+                "missing": false
+              },
+              {
+                "id": "anticipation",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "composure",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.35,
+                "missing": false
+              },
+              {
+                "id": "vision",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "positioning",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "offTheBall",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              }
+            ],
+            "performance": {
+              "raw": null,
+              "adjusted": null,
+              "baseline": null,
+              "reliability": 0,
+              "metricCoverage": 0,
+              "minutes": null,
+              "minutesKind": "missing",
+              "missingMetrics": [
+                "Pass completion %",
+                "Progressive passes / 90",
+                "Possession lost / 90",
+                "Tackles won %",
+                "Possession won / 90"
+              ],
+              "contributions": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "observed": null,
+                  "baseline": 82,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "observed": null,
+                  "baseline": 4,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "observed": null,
+                  "baseline": 12,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "observed": null,
+                  "baseline": 68,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.35,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "observed": null,
+                  "baseline": 7,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                }
+              ]
+            },
+            "familiarity": "Natural",
+            "candidateType": "natural",
+            "familiarityRisk": 0,
+            "ledger": [
+              {
+                "id": "attributes",
+                "label": "Missing-aware attribute capacity",
+                "value": 51.91387559808612,
+                "kind": "base",
+                "evidence": "52% weighted coverage"
+              },
+              {
+                "id": "tactic-demand",
+                "label": "Active mentality, team-instruction & PI demand match",
+                "value": 8.299999999999999,
+                "kind": "adjustment",
+                "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+              },
+              {
+                "id": "missing",
+                "label": "Unknown attribute evidence",
+                "value": -3.8095238095238093,
+                "kind": "risk",
+                "evidence": "missing remains unknown"
+              }
+            ],
+            "radar": {
+              "defensiveSecurity": 71.05,
+              "ballProgression": 73.68,
+              "chanceCreation": 75.44,
+              "penetrationScoring": 72.37,
+              "widthDelivery": 76.32,
+              "physicalCoverage": 78.95
+            },
+            "axisConfidence": {
+              "defensiveSecurity": 0.4,
+              "ballProgression": 0.6,
+              "chanceCreation": 0.6,
+              "penetrationScoring": 0.8,
+              "widthDelivery": 0.8,
+              "physicalCoverage": 0.6
+            },
+            "demand": {
+              "slotId": "live-slot-9",
+              "roleDutyKey": "cm:Support",
+              "attributes": [
+                "passing",
+                "decisions",
+                "teamwork",
+                "workRate",
+                "stamina",
+                "firstTouch",
+                "technique",
+                "tackling",
+                "anticipation",
+                "composure",
+                "vision",
+                "positioning",
+                "offTheBall"
+              ],
+              "metrics": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "baseline": 82,
+                  "strong": 91,
+                  "weight": 0.3,
+                  "direction": "higher"
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "baseline": 4,
+                  "strong": 8,
+                  "weight": 0.4,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "baseline": 12,
+                  "strong": 7,
+                  "weight": 0.3,
+                  "direction": "lower"
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "baseline": 68,
+                  "strong": 82,
+                  "weight": 0.35,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "baseline": 7,
+                  "strong": 11,
+                  "weight": 0.4,
+                  "direction": "higher"
+                }
+              ],
+              "behaviorDemand": {
+                "defensiveSecurity": 70,
+                "ballProgression": 65,
+                "chanceCreation": 48.5,
+                "penetrationScoring": 57,
+                "widthDelivery": 42,
+                "physicalCoverage": 63.5
+              },
+              "evidenceConfidence": "low",
+              "explanation": [
+                "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+                "mentality:positive",
+                "pressing:more_often",
+                "line:higher"
+              ]
+            },
+            "demandEvidence": [
+              {
+                "axis": "defensiveSecurity",
+                "player": 71.05,
+                "demand": 70,
+                "compatibility": 98.95,
+                "contribution": 1.65,
+                "missing": false
+              },
+              {
+                "axis": "ballProgression",
+                "player": 73.68,
+                "demand": 65,
+                "compatibility": 91.32,
+                "contribution": 1.52,
+                "missing": false
+              },
+              {
+                "axis": "chanceCreation",
+                "player": 75.44,
+                "demand": 48.5,
+                "compatibility": 73.06,
+                "contribution": 1.22,
+                "missing": false
+              },
+              {
+                "axis": "penetrationScoring",
+                "player": 72.37,
+                "demand": 57,
+                "compatibility": 84.63,
+                "contribution": 1.41,
+                "missing": false
+              },
+              {
+                "axis": "widthDelivery",
+                "player": 76.32,
+                "demand": 42,
+                "compatibility": 65.68,
+                "contribution": 1.09,
+                "missing": false
+              },
+              {
+                "axis": "physicalCoverage",
+                "player": 78.95,
+                "demand": 63.5,
+                "compatibility": 84.55,
+                "contribution": 1.41,
+                "missing": false
+              }
+            ],
+            "compensationNotes": [
+              "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+            ]
+          }
+        ],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 88,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 69,
+            "widthDelivery": 66,
+            "physicalCoverage": 78.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-105",
+        "playerName": "Player #p-105 (MC)",
+        "candidateType": "natural",
+        "formationFit": 57.51,
+        "bestSlot": {
+          "slotId": "live-slot-4",
+          "roleLabel": "MC · bbm (Support)",
+          "fit": 57.51,
+          "attributeCapacity": 74.85,
+          "attributeCoverage": 0.5294117647058824,
+          "attributeEvidence": [
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.64,
+              "missing": false
+            },
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "pace",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 6.14,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.73,
+              "missing": false
+            },
+            {
+              "id": "finishing",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.32,
+              "missing": false
+            },
+            {
+              "id": "longShots",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Progressive carries / 90",
+              "Dribbles / 90",
+              "Possession won / 90",
+              "Tackles won %",
+              "Interceptions / 90"
+            ],
+            "contributions": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "observed": null,
+                "baseline": 2,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "observed": null,
+                "baseline": 1.5,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "observed": null,
+                "baseline": 1,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.25,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 52.397660818713454,
+              "kind": "base",
+              "evidence": "53% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.88,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 88.8/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.764705882352941,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-4",
+            "roleDutyKey": "bbm:Support",
+            "attributes": [
+              "workRate",
+              "stamina",
+              "tackling",
+              "passing",
+              "offTheBall",
+              "positioning",
+              "pace",
+              "decisions",
+              "finishing",
+              "longShots",
+              "technique"
+            ],
+            "metrics": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "baseline": 2,
+                "strong": 5,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "baseline": 1.5,
+                "strong": 4,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "baseline": 1,
+                "strong": 2.2,
+                "weight": 0.25,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 88,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 69,
+              "widthDelivery": 66,
+              "physicalCoverage": 78.5
+            },
+            "evidenceConfidence": "medium",
+            "explanation": [
+              "Mesin tak kenal lelah yang menyambungkan kedua kotak penalti, membantu bertahan dan menyusup mencetak gol.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 88,
+              "compatibility": 83.05,
+              "contribution": 1.38,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 69,
+              "compatibility": 96.63,
+              "contribution": 1.61,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 66,
+              "compatibility": 89.68,
+              "contribution": 1.49,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 78.5,
+              "compatibility": 99.55,
+              "contribution": 1.66,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify longShots before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Support defensiveSecurity with a complementary teammate or reduce the related active instruction demand."
+          ]
+        },
+        "alternatives": [
+          {
+            "slotId": "live-slot-9",
+            "roleLabel": "MC · cm (Support)",
+            "fit": 56.4,
+            "attributeCapacity": 74.16,
+            "attributeCoverage": 0.5238095238095238,
+            "attributeEvidence": [
+              {
+                "id": "passing",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "decisions",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 9.38,
+                "missing": false
+              },
+              {
+                "id": "teamwork",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "workRate",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "stamina",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "firstTouch",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "technique",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "tackling",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 8.71,
+                "missing": false
+              },
+              {
+                "id": "anticipation",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "composure",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.35,
+                "missing": false
+              },
+              {
+                "id": "vision",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "positioning",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "offTheBall",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              }
+            ],
+            "performance": {
+              "raw": null,
+              "adjusted": null,
+              "baseline": null,
+              "reliability": 0,
+              "metricCoverage": 0,
+              "minutes": null,
+              "minutesKind": "missing",
+              "missingMetrics": [
+                "Pass completion %",
+                "Progressive passes / 90",
+                "Possession lost / 90",
+                "Tackles won %",
+                "Possession won / 90"
+              ],
+              "contributions": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "observed": null,
+                  "baseline": 82,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "observed": null,
+                  "baseline": 4,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "observed": null,
+                  "baseline": 12,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "observed": null,
+                  "baseline": 68,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.35,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "observed": null,
+                  "baseline": 7,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                }
+              ]
+            },
+            "familiarity": "Natural",
+            "candidateType": "natural",
+            "familiarityRisk": 0,
+            "ledger": [
+              {
+                "id": "attributes",
+                "label": "Missing-aware attribute capacity",
+                "value": 51.91387559808612,
+                "kind": "base",
+                "evidence": "52% weighted coverage"
+              },
+              {
+                "id": "tactic-demand",
+                "label": "Active mentality, team-instruction & PI demand match",
+                "value": 8.299999999999999,
+                "kind": "adjustment",
+                "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+              },
+              {
+                "id": "missing",
+                "label": "Unknown attribute evidence",
+                "value": -3.8095238095238093,
+                "kind": "risk",
+                "evidence": "missing remains unknown"
+              }
+            ],
+            "radar": {
+              "defensiveSecurity": 71.05,
+              "ballProgression": 73.68,
+              "chanceCreation": 75.44,
+              "penetrationScoring": 72.37,
+              "widthDelivery": 76.32,
+              "physicalCoverage": 78.95
+            },
+            "axisConfidence": {
+              "defensiveSecurity": 0.4,
+              "ballProgression": 0.6,
+              "chanceCreation": 0.6,
+              "penetrationScoring": 0.8,
+              "widthDelivery": 0.8,
+              "physicalCoverage": 0.6
+            },
+            "demand": {
+              "slotId": "live-slot-9",
+              "roleDutyKey": "cm:Support",
+              "attributes": [
+                "passing",
+                "decisions",
+                "teamwork",
+                "workRate",
+                "stamina",
+                "firstTouch",
+                "technique",
+                "tackling",
+                "anticipation",
+                "composure",
+                "vision",
+                "positioning",
+                "offTheBall"
+              ],
+              "metrics": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "baseline": 82,
+                  "strong": 91,
+                  "weight": 0.3,
+                  "direction": "higher"
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "baseline": 4,
+                  "strong": 8,
+                  "weight": 0.4,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "baseline": 12,
+                  "strong": 7,
+                  "weight": 0.3,
+                  "direction": "lower"
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "baseline": 68,
+                  "strong": 82,
+                  "weight": 0.35,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "baseline": 7,
+                  "strong": 11,
+                  "weight": 0.4,
+                  "direction": "higher"
+                }
+              ],
+              "behaviorDemand": {
+                "defensiveSecurity": 70,
+                "ballProgression": 65,
+                "chanceCreation": 48.5,
+                "penetrationScoring": 57,
+                "widthDelivery": 42,
+                "physicalCoverage": 63.5
+              },
+              "evidenceConfidence": "low",
+              "explanation": [
+                "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+                "mentality:positive",
+                "pressing:more_often",
+                "line:higher"
+              ]
+            },
+            "demandEvidence": [
+              {
+                "axis": "defensiveSecurity",
+                "player": 71.05,
+                "demand": 70,
+                "compatibility": 98.95,
+                "contribution": 1.65,
+                "missing": false
+              },
+              {
+                "axis": "ballProgression",
+                "player": 73.68,
+                "demand": 65,
+                "compatibility": 91.32,
+                "contribution": 1.52,
+                "missing": false
+              },
+              {
+                "axis": "chanceCreation",
+                "player": 75.44,
+                "demand": 48.5,
+                "compatibility": 73.06,
+                "contribution": 1.22,
+                "missing": false
+              },
+              {
+                "axis": "penetrationScoring",
+                "player": 72.37,
+                "demand": 57,
+                "compatibility": 84.63,
+                "contribution": 1.41,
+                "missing": false
+              },
+              {
+                "axis": "widthDelivery",
+                "player": 76.32,
+                "demand": 42,
+                "compatibility": 65.68,
+                "contribution": 1.09,
+                "missing": false
+              },
+              {
+                "axis": "physicalCoverage",
+                "player": 78.95,
+                "demand": 63.5,
+                "compatibility": 84.55,
+                "contribution": 1.41,
+                "missing": false
+              }
+            ],
+            "compensationNotes": [
+              "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+            ]
+          }
+        ],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 88,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 69,
+            "widthDelivery": 66,
+            "physicalCoverage": 78.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-106",
+        "playerName": "Player #p-106 (MC)",
+        "candidateType": "natural",
+        "formationFit": 57.51,
+        "bestSlot": {
+          "slotId": "live-slot-4",
+          "roleLabel": "MC · bbm (Support)",
+          "fit": 57.51,
+          "attributeCapacity": 74.85,
+          "attributeCoverage": 0.5294117647058824,
+          "attributeEvidence": [
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.64,
+              "missing": false
+            },
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "pace",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 6.14,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.73,
+              "missing": false
+            },
+            {
+              "id": "finishing",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.32,
+              "missing": false
+            },
+            {
+              "id": "longShots",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Progressive carries / 90",
+              "Dribbles / 90",
+              "Possession won / 90",
+              "Tackles won %",
+              "Interceptions / 90"
+            ],
+            "contributions": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "observed": null,
+                "baseline": 2,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "observed": null,
+                "baseline": 1.5,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "observed": null,
+                "baseline": 1,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.25,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 52.397660818713454,
+              "kind": "base",
+              "evidence": "53% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.88,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 88.8/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.764705882352941,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-4",
+            "roleDutyKey": "bbm:Support",
+            "attributes": [
+              "workRate",
+              "stamina",
+              "tackling",
+              "passing",
+              "offTheBall",
+              "positioning",
+              "pace",
+              "decisions",
+              "finishing",
+              "longShots",
+              "technique"
+            ],
+            "metrics": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "baseline": 2,
+                "strong": 5,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "baseline": 1.5,
+                "strong": 4,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "baseline": 1,
+                "strong": 2.2,
+                "weight": 0.25,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 88,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 69,
+              "widthDelivery": 66,
+              "physicalCoverage": 78.5
+            },
+            "evidenceConfidence": "medium",
+            "explanation": [
+              "Mesin tak kenal lelah yang menyambungkan kedua kotak penalti, membantu bertahan dan menyusup mencetak gol.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 88,
+              "compatibility": 83.05,
+              "contribution": 1.38,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 69,
+              "compatibility": 96.63,
+              "contribution": 1.61,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 66,
+              "compatibility": 89.68,
+              "contribution": 1.49,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 78.5,
+              "compatibility": 99.55,
+              "contribution": 1.66,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify longShots before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Support defensiveSecurity with a complementary teammate or reduce the related active instruction demand."
+          ]
+        },
+        "alternatives": [
+          {
+            "slotId": "live-slot-9",
+            "roleLabel": "MC · cm (Support)",
+            "fit": 56.4,
+            "attributeCapacity": 74.16,
+            "attributeCoverage": 0.5238095238095238,
+            "attributeEvidence": [
+              {
+                "id": "passing",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "decisions",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 9.38,
+                "missing": false
+              },
+              {
+                "id": "teamwork",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "workRate",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "stamina",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "firstTouch",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "technique",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "tackling",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 8.71,
+                "missing": false
+              },
+              {
+                "id": "anticipation",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "composure",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.35,
+                "missing": false
+              },
+              {
+                "id": "vision",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "positioning",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "offTheBall",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              }
+            ],
+            "performance": {
+              "raw": null,
+              "adjusted": null,
+              "baseline": null,
+              "reliability": 0,
+              "metricCoverage": 0,
+              "minutes": null,
+              "minutesKind": "missing",
+              "missingMetrics": [
+                "Pass completion %",
+                "Progressive passes / 90",
+                "Possession lost / 90",
+                "Tackles won %",
+                "Possession won / 90"
+              ],
+              "contributions": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "observed": null,
+                  "baseline": 82,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "observed": null,
+                  "baseline": 4,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "observed": null,
+                  "baseline": 12,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "observed": null,
+                  "baseline": 68,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.35,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "observed": null,
+                  "baseline": 7,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                }
+              ]
+            },
+            "familiarity": "Natural",
+            "candidateType": "natural",
+            "familiarityRisk": 0,
+            "ledger": [
+              {
+                "id": "attributes",
+                "label": "Missing-aware attribute capacity",
+                "value": 51.91387559808612,
+                "kind": "base",
+                "evidence": "52% weighted coverage"
+              },
+              {
+                "id": "tactic-demand",
+                "label": "Active mentality, team-instruction & PI demand match",
+                "value": 8.299999999999999,
+                "kind": "adjustment",
+                "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+              },
+              {
+                "id": "missing",
+                "label": "Unknown attribute evidence",
+                "value": -3.8095238095238093,
+                "kind": "risk",
+                "evidence": "missing remains unknown"
+              }
+            ],
+            "radar": {
+              "defensiveSecurity": 71.05,
+              "ballProgression": 73.68,
+              "chanceCreation": 75.44,
+              "penetrationScoring": 72.37,
+              "widthDelivery": 76.32,
+              "physicalCoverage": 78.95
+            },
+            "axisConfidence": {
+              "defensiveSecurity": 0.4,
+              "ballProgression": 0.6,
+              "chanceCreation": 0.6,
+              "penetrationScoring": 0.8,
+              "widthDelivery": 0.8,
+              "physicalCoverage": 0.6
+            },
+            "demand": {
+              "slotId": "live-slot-9",
+              "roleDutyKey": "cm:Support",
+              "attributes": [
+                "passing",
+                "decisions",
+                "teamwork",
+                "workRate",
+                "stamina",
+                "firstTouch",
+                "technique",
+                "tackling",
+                "anticipation",
+                "composure",
+                "vision",
+                "positioning",
+                "offTheBall"
+              ],
+              "metrics": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "baseline": 82,
+                  "strong": 91,
+                  "weight": 0.3,
+                  "direction": "higher"
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "baseline": 4,
+                  "strong": 8,
+                  "weight": 0.4,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "baseline": 12,
+                  "strong": 7,
+                  "weight": 0.3,
+                  "direction": "lower"
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "baseline": 68,
+                  "strong": 82,
+                  "weight": 0.35,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "baseline": 7,
+                  "strong": 11,
+                  "weight": 0.4,
+                  "direction": "higher"
+                }
+              ],
+              "behaviorDemand": {
+                "defensiveSecurity": 70,
+                "ballProgression": 65,
+                "chanceCreation": 48.5,
+                "penetrationScoring": 57,
+                "widthDelivery": 42,
+                "physicalCoverage": 63.5
+              },
+              "evidenceConfidence": "low",
+              "explanation": [
+                "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+                "mentality:positive",
+                "pressing:more_often",
+                "line:higher"
+              ]
+            },
+            "demandEvidence": [
+              {
+                "axis": "defensiveSecurity",
+                "player": 71.05,
+                "demand": 70,
+                "compatibility": 98.95,
+                "contribution": 1.65,
+                "missing": false
+              },
+              {
+                "axis": "ballProgression",
+                "player": 73.68,
+                "demand": 65,
+                "compatibility": 91.32,
+                "contribution": 1.52,
+                "missing": false
+              },
+              {
+                "axis": "chanceCreation",
+                "player": 75.44,
+                "demand": 48.5,
+                "compatibility": 73.06,
+                "contribution": 1.22,
+                "missing": false
+              },
+              {
+                "axis": "penetrationScoring",
+                "player": 72.37,
+                "demand": 57,
+                "compatibility": 84.63,
+                "contribution": 1.41,
+                "missing": false
+              },
+              {
+                "axis": "widthDelivery",
+                "player": 76.32,
+                "demand": 42,
+                "compatibility": 65.68,
+                "contribution": 1.09,
+                "missing": false
+              },
+              {
+                "axis": "physicalCoverage",
+                "player": 78.95,
+                "demand": 63.5,
+                "compatibility": 84.55,
+                "contribution": 1.41,
+                "missing": false
+              }
+            ],
+            "compensationNotes": [
+              "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+            ]
+          }
+        ],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 88,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 69,
+            "widthDelivery": 66,
+            "physicalCoverage": 78.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-108",
+        "playerName": "Player #p-108 (MC)",
+        "candidateType": "natural",
+        "formationFit": 57.51,
+        "bestSlot": {
+          "slotId": "live-slot-4",
+          "roleLabel": "MC · bbm (Support)",
+          "fit": 57.51,
+          "attributeCapacity": 74.85,
+          "attributeCoverage": 0.5294117647058824,
+          "attributeEvidence": [
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.64,
+              "missing": false
+            },
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "pace",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 6.14,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.73,
+              "missing": false
+            },
+            {
+              "id": "finishing",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.32,
+              "missing": false
+            },
+            {
+              "id": "longShots",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Progressive carries / 90",
+              "Dribbles / 90",
+              "Possession won / 90",
+              "Tackles won %",
+              "Interceptions / 90"
+            ],
+            "contributions": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "observed": null,
+                "baseline": 2,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "observed": null,
+                "baseline": 1.5,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "observed": null,
+                "baseline": 1,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.25,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 52.397660818713454,
+              "kind": "base",
+              "evidence": "53% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.88,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 88.8/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.764705882352941,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-4",
+            "roleDutyKey": "bbm:Support",
+            "attributes": [
+              "workRate",
+              "stamina",
+              "tackling",
+              "passing",
+              "offTheBall",
+              "positioning",
+              "pace",
+              "decisions",
+              "finishing",
+              "longShots",
+              "technique"
+            ],
+            "metrics": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "baseline": 2,
+                "strong": 5,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "baseline": 1.5,
+                "strong": 4,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "baseline": 1,
+                "strong": 2.2,
+                "weight": 0.25,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 88,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 69,
+              "widthDelivery": 66,
+              "physicalCoverage": 78.5
+            },
+            "evidenceConfidence": "medium",
+            "explanation": [
+              "Mesin tak kenal lelah yang menyambungkan kedua kotak penalti, membantu bertahan dan menyusup mencetak gol.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 88,
+              "compatibility": 83.05,
+              "contribution": 1.38,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 69,
+              "compatibility": 96.63,
+              "contribution": 1.61,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 66,
+              "compatibility": 89.68,
+              "contribution": 1.49,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 78.5,
+              "compatibility": 99.55,
+              "contribution": 1.66,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify longShots before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Support defensiveSecurity with a complementary teammate or reduce the related active instruction demand."
+          ]
+        },
+        "alternatives": [
+          {
+            "slotId": "live-slot-9",
+            "roleLabel": "MC · cm (Support)",
+            "fit": 56.4,
+            "attributeCapacity": 74.16,
+            "attributeCoverage": 0.5238095238095238,
+            "attributeEvidence": [
+              {
+                "id": "passing",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "decisions",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 9.38,
+                "missing": false
+              },
+              {
+                "id": "teamwork",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "workRate",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "stamina",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "firstTouch",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "technique",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "tackling",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 8.71,
+                "missing": false
+              },
+              {
+                "id": "anticipation",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "composure",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.35,
+                "missing": false
+              },
+              {
+                "id": "vision",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "positioning",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "offTheBall",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              }
+            ],
+            "performance": {
+              "raw": null,
+              "adjusted": null,
+              "baseline": null,
+              "reliability": 0,
+              "metricCoverage": 0,
+              "minutes": null,
+              "minutesKind": "missing",
+              "missingMetrics": [
+                "Pass completion %",
+                "Progressive passes / 90",
+                "Possession lost / 90",
+                "Tackles won %",
+                "Possession won / 90"
+              ],
+              "contributions": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "observed": null,
+                  "baseline": 82,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "observed": null,
+                  "baseline": 4,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "observed": null,
+                  "baseline": 12,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "observed": null,
+                  "baseline": 68,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.35,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "observed": null,
+                  "baseline": 7,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                }
+              ]
+            },
+            "familiarity": "Natural",
+            "candidateType": "natural",
+            "familiarityRisk": 0,
+            "ledger": [
+              {
+                "id": "attributes",
+                "label": "Missing-aware attribute capacity",
+                "value": 51.91387559808612,
+                "kind": "base",
+                "evidence": "52% weighted coverage"
+              },
+              {
+                "id": "tactic-demand",
+                "label": "Active mentality, team-instruction & PI demand match",
+                "value": 8.299999999999999,
+                "kind": "adjustment",
+                "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+              },
+              {
+                "id": "missing",
+                "label": "Unknown attribute evidence",
+                "value": -3.8095238095238093,
+                "kind": "risk",
+                "evidence": "missing remains unknown"
+              }
+            ],
+            "radar": {
+              "defensiveSecurity": 71.05,
+              "ballProgression": 73.68,
+              "chanceCreation": 75.44,
+              "penetrationScoring": 72.37,
+              "widthDelivery": 76.32,
+              "physicalCoverage": 78.95
+            },
+            "axisConfidence": {
+              "defensiveSecurity": 0.4,
+              "ballProgression": 0.6,
+              "chanceCreation": 0.6,
+              "penetrationScoring": 0.8,
+              "widthDelivery": 0.8,
+              "physicalCoverage": 0.6
+            },
+            "demand": {
+              "slotId": "live-slot-9",
+              "roleDutyKey": "cm:Support",
+              "attributes": [
+                "passing",
+                "decisions",
+                "teamwork",
+                "workRate",
+                "stamina",
+                "firstTouch",
+                "technique",
+                "tackling",
+                "anticipation",
+                "composure",
+                "vision",
+                "positioning",
+                "offTheBall"
+              ],
+              "metrics": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "baseline": 82,
+                  "strong": 91,
+                  "weight": 0.3,
+                  "direction": "higher"
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "baseline": 4,
+                  "strong": 8,
+                  "weight": 0.4,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "baseline": 12,
+                  "strong": 7,
+                  "weight": 0.3,
+                  "direction": "lower"
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "baseline": 68,
+                  "strong": 82,
+                  "weight": 0.35,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "baseline": 7,
+                  "strong": 11,
+                  "weight": 0.4,
+                  "direction": "higher"
+                }
+              ],
+              "behaviorDemand": {
+                "defensiveSecurity": 70,
+                "ballProgression": 65,
+                "chanceCreation": 48.5,
+                "penetrationScoring": 57,
+                "widthDelivery": 42,
+                "physicalCoverage": 63.5
+              },
+              "evidenceConfidence": "low",
+              "explanation": [
+                "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+                "mentality:positive",
+                "pressing:more_often",
+                "line:higher"
+              ]
+            },
+            "demandEvidence": [
+              {
+                "axis": "defensiveSecurity",
+                "player": 71.05,
+                "demand": 70,
+                "compatibility": 98.95,
+                "contribution": 1.65,
+                "missing": false
+              },
+              {
+                "axis": "ballProgression",
+                "player": 73.68,
+                "demand": 65,
+                "compatibility": 91.32,
+                "contribution": 1.52,
+                "missing": false
+              },
+              {
+                "axis": "chanceCreation",
+                "player": 75.44,
+                "demand": 48.5,
+                "compatibility": 73.06,
+                "contribution": 1.22,
+                "missing": false
+              },
+              {
+                "axis": "penetrationScoring",
+                "player": 72.37,
+                "demand": 57,
+                "compatibility": 84.63,
+                "contribution": 1.41,
+                "missing": false
+              },
+              {
+                "axis": "widthDelivery",
+                "player": 76.32,
+                "demand": 42,
+                "compatibility": 65.68,
+                "contribution": 1.09,
+                "missing": false
+              },
+              {
+                "axis": "physicalCoverage",
+                "player": 78.95,
+                "demand": 63.5,
+                "compatibility": 84.55,
+                "contribution": 1.41,
+                "missing": false
+              }
+            ],
+            "compensationNotes": [
+              "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+            ]
+          }
+        ],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 88,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 69,
+            "widthDelivery": 66,
+            "physicalCoverage": 78.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-109",
+        "playerName": "Player #p-109 (MC)",
+        "candidateType": "natural",
+        "formationFit": 57.51,
+        "bestSlot": {
+          "slotId": "live-slot-4",
+          "roleLabel": "MC · bbm (Support)",
+          "fit": 57.51,
+          "attributeCapacity": 74.85,
+          "attributeCoverage": 0.5294117647058824,
+          "attributeEvidence": [
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.64,
+              "missing": false
+            },
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 12.28,
+              "missing": false
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "pace",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 6.14,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.73,
+              "missing": false
+            },
+            {
+              "id": "finishing",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 5.32,
+              "missing": false
+            },
+            {
+              "id": "longShots",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Progressive carries / 90",
+              "Dribbles / 90",
+              "Possession won / 90",
+              "Tackles won %",
+              "Interceptions / 90"
+            ],
+            "contributions": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "observed": null,
+                "baseline": 2,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "observed": null,
+                "baseline": 1.5,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "observed": null,
+                "baseline": 1,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.25,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 52.397660818713454,
+              "kind": "base",
+              "evidence": "53% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.88,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 88.8/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.764705882352941,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-4",
+            "roleDutyKey": "bbm:Support",
+            "attributes": [
+              "workRate",
+              "stamina",
+              "tackling",
+              "passing",
+              "offTheBall",
+              "positioning",
+              "pace",
+              "decisions",
+              "finishing",
+              "longShots",
+              "technique"
+            ],
+            "metrics": [
+              {
+                "id": "progressiveCarriesP90",
+                "label": "Progressive carries / 90",
+                "baseline": 2,
+                "strong": 5,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "dribblesP90",
+                "label": "Dribbles / 90",
+                "baseline": 1.5,
+                "strong": 4,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "interceptionsP90",
+                "label": "Interceptions / 90",
+                "baseline": 1,
+                "strong": 2.2,
+                "weight": 0.25,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 88,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 69,
+              "widthDelivery": 66,
+              "physicalCoverage": 78.5
+            },
+            "evidenceConfidence": "medium",
+            "explanation": [
+              "Mesin tak kenal lelah yang menyambungkan kedua kotak penalti, membantu bertahan dan menyusup mencetak gol.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 88,
+              "compatibility": 83.05,
+              "contribution": 1.38,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 69,
+              "compatibility": 96.63,
+              "contribution": 1.61,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 66,
+              "compatibility": 89.68,
+              "contribution": 1.49,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 78.5,
+              "compatibility": 99.55,
+              "contribution": 1.66,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify longShots before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Support defensiveSecurity with a complementary teammate or reduce the related active instruction demand."
+          ]
+        },
+        "alternatives": [
+          {
+            "slotId": "live-slot-9",
+            "roleLabel": "MC · cm (Support)",
+            "fit": 56.4,
+            "attributeCapacity": 74.16,
+            "attributeCoverage": 0.5238095238095238,
+            "attributeEvidence": [
+              {
+                "id": "passing",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "decisions",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 9.38,
+                "missing": false
+              },
+              {
+                "id": "teamwork",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "workRate",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "stamina",
+                "observed": 16,
+                "normalized": 78.95,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 10.05,
+                "missing": false
+              },
+              {
+                "id": "firstTouch",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "technique",
+                "observed": null,
+                "normalized": null,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "tackling",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "key",
+                "demandWeight": 2,
+                "contribution": 8.71,
+                "missing": false
+              },
+              {
+                "id": "anticipation",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "composure",
+                "observed": 14,
+                "normalized": 68.42,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.35,
+                "missing": false
+              },
+              {
+                "id": "vision",
+                "observed": 15,
+                "normalized": 73.68,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 4.69,
+                "missing": false
+              },
+              {
+                "id": "positioning",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              },
+              {
+                "id": "offTheBall",
+                "observed": null,
+                "normalized": null,
+                "importance": "desirable",
+                "demandWeight": 1,
+                "contribution": 0,
+                "missing": true,
+                "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+              }
+            ],
+            "performance": {
+              "raw": null,
+              "adjusted": null,
+              "baseline": null,
+              "reliability": 0,
+              "metricCoverage": 0,
+              "minutes": null,
+              "minutesKind": "missing",
+              "missingMetrics": [
+                "Pass completion %",
+                "Progressive passes / 90",
+                "Possession lost / 90",
+                "Tackles won %",
+                "Possession won / 90"
+              ],
+              "contributions": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "observed": null,
+                  "baseline": 82,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "observed": null,
+                  "baseline": 4,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "observed": null,
+                  "baseline": 12,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.3,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "observed": null,
+                  "baseline": 68,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.35,
+                  "contribution": 0,
+                  "missing": true
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "observed": null,
+                  "baseline": 7,
+                  "normalized": null,
+                  "adjusted": null,
+                  "reliability": 0,
+                  "importance": 0.4,
+                  "contribution": 0,
+                  "missing": true
+                }
+              ]
+            },
+            "familiarity": "Natural",
+            "candidateType": "natural",
+            "familiarityRisk": 0,
+            "ledger": [
+              {
+                "id": "attributes",
+                "label": "Missing-aware attribute capacity",
+                "value": 51.91387559808612,
+                "kind": "base",
+                "evidence": "52% weighted coverage"
+              },
+              {
+                "id": "tactic-demand",
+                "label": "Active mentality, team-instruction & PI demand match",
+                "value": 8.299999999999999,
+                "kind": "adjustment",
+                "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+              },
+              {
+                "id": "missing",
+                "label": "Unknown attribute evidence",
+                "value": -3.8095238095238093,
+                "kind": "risk",
+                "evidence": "missing remains unknown"
+              }
+            ],
+            "radar": {
+              "defensiveSecurity": 71.05,
+              "ballProgression": 73.68,
+              "chanceCreation": 75.44,
+              "penetrationScoring": 72.37,
+              "widthDelivery": 76.32,
+              "physicalCoverage": 78.95
+            },
+            "axisConfidence": {
+              "defensiveSecurity": 0.4,
+              "ballProgression": 0.6,
+              "chanceCreation": 0.6,
+              "penetrationScoring": 0.8,
+              "widthDelivery": 0.8,
+              "physicalCoverage": 0.6
+            },
+            "demand": {
+              "slotId": "live-slot-9",
+              "roleDutyKey": "cm:Support",
+              "attributes": [
+                "passing",
+                "decisions",
+                "teamwork",
+                "workRate",
+                "stamina",
+                "firstTouch",
+                "technique",
+                "tackling",
+                "anticipation",
+                "composure",
+                "vision",
+                "positioning",
+                "offTheBall"
+              ],
+              "metrics": [
+                {
+                  "id": "passCompletionPct",
+                  "label": "Pass completion %",
+                  "baseline": 82,
+                  "strong": 91,
+                  "weight": 0.3,
+                  "direction": "higher"
+                },
+                {
+                  "id": "progressivePassesP90",
+                  "label": "Progressive passes / 90",
+                  "baseline": 4,
+                  "strong": 8,
+                  "weight": 0.4,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionLostP90",
+                  "label": "Possession lost / 90",
+                  "baseline": 12,
+                  "strong": 7,
+                  "weight": 0.3,
+                  "direction": "lower"
+                },
+                {
+                  "id": "tackleWinPct",
+                  "label": "Tackles won %",
+                  "baseline": 68,
+                  "strong": 82,
+                  "weight": 0.35,
+                  "direction": "higher"
+                },
+                {
+                  "id": "possessionWonP90",
+                  "label": "Possession won / 90",
+                  "baseline": 7,
+                  "strong": 11,
+                  "weight": 0.4,
+                  "direction": "higher"
+                }
+              ],
+              "behaviorDemand": {
+                "defensiveSecurity": 70,
+                "ballProgression": 65,
+                "chanceCreation": 48.5,
+                "penetrationScoring": 57,
+                "widthDelivery": 42,
+                "physicalCoverage": 63.5
+              },
+              "evidenceConfidence": "low",
+              "explanation": [
+                "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+                "mentality:positive",
+                "pressing:more_often",
+                "line:higher"
+              ]
+            },
+            "demandEvidence": [
+              {
+                "axis": "defensiveSecurity",
+                "player": 71.05,
+                "demand": 70,
+                "compatibility": 98.95,
+                "contribution": 1.65,
+                "missing": false
+              },
+              {
+                "axis": "ballProgression",
+                "player": 73.68,
+                "demand": 65,
+                "compatibility": 91.32,
+                "contribution": 1.52,
+                "missing": false
+              },
+              {
+                "axis": "chanceCreation",
+                "player": 75.44,
+                "demand": 48.5,
+                "compatibility": 73.06,
+                "contribution": 1.22,
+                "missing": false
+              },
+              {
+                "axis": "penetrationScoring",
+                "player": 72.37,
+                "demand": 57,
+                "compatibility": 84.63,
+                "contribution": 1.41,
+                "missing": false
+              },
+              {
+                "axis": "widthDelivery",
+                "player": 76.32,
+                "demand": 42,
+                "compatibility": 65.68,
+                "contribution": 1.09,
+                "missing": false
+              },
+              {
+                "axis": "physicalCoverage",
+                "player": 78.95,
+                "demand": 63.5,
+                "compatibility": 84.55,
+                "contribution": 1.41,
+                "missing": false
+              }
+            ],
+            "compensationNotes": [
+              "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+              "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+            ]
+          }
+        ],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 88,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 69,
+            "widthDelivery": 66,
+            "physicalCoverage": 78.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-100",
+        "playerName": "Player #p-100 (AMC)",
+        "candidateType": "natural",
+        "formationFit": 56.4,
+        "bestSlot": {
+          "slotId": "live-slot-1",
+          "roleLabel": "AMC · cm (Support)",
+          "fit": 56.4,
+          "attributeCapacity": 74.16,
+          "attributeCoverage": 0.5238095238095238,
+          "attributeEvidence": [
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.05,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 9.38,
+              "missing": false
+            },
+            {
+              "id": "teamwork",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.05,
+              "missing": false
+            },
+            {
+              "id": "firstTouch",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 8.71,
+              "missing": false
+            },
+            {
+              "id": "anticipation",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.69,
+              "missing": false
+            },
+            {
+              "id": "composure",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.35,
+              "missing": false
+            },
+            {
+              "id": "vision",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.69,
+              "missing": false
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Pass completion %",
+              "Progressive passes / 90",
+              "Possession lost / 90",
+              "Tackles won %",
+              "Possession won / 90"
+            ],
+            "contributions": [
+              {
+                "id": "passCompletionPct",
+                "label": "Pass completion %",
+                "observed": null,
+                "baseline": 82,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "progressivePassesP90",
+                "label": "Progressive passes / 90",
+                "observed": null,
+                "baseline": 4,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionLostP90",
+                "label": "Possession lost / 90",
+                "observed": null,
+                "baseline": 12,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 51.91387559808612,
+              "kind": "base",
+              "evidence": "52% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.299999999999999,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.8095238095238093,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-1",
+            "roleDutyKey": "cm:Support",
+            "attributes": [
+              "passing",
+              "decisions",
+              "teamwork",
+              "workRate",
+              "stamina",
+              "firstTouch",
+              "technique",
+              "tackling",
+              "anticipation",
+              "composure",
+              "vision",
+              "positioning",
+              "offTheBall"
+            ],
+            "metrics": [
+              {
+                "id": "passCompletionPct",
+                "label": "Pass completion %",
+                "baseline": 82,
+                "strong": 91,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "progressivePassesP90",
+                "label": "Progressive passes / 90",
+                "baseline": 4,
+                "strong": 8,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionLostP90",
+                "label": "Possession lost / 90",
+                "baseline": 12,
+                "strong": 7,
+                "weight": 0.3,
+                "direction": "lower"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 70,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 57,
+              "widthDelivery": 42,
+              "physicalCoverage": 63.5
+            },
+            "evidenceConfidence": "low",
+            "explanation": [
+              "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 70,
+              "compatibility": 98.95,
+              "contribution": 1.65,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 57,
+              "compatibility": 84.63,
+              "contribution": 1.41,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 42,
+              "compatibility": 65.68,
+              "contribution": 1.09,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 63.5,
+              "compatibility": 84.55,
+              "contribution": 1.41,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+          ]
+        },
+        "alternatives": [],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 70,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 57,
+            "widthDelivery": 42,
+            "physicalCoverage": 63.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-101",
+        "playerName": "Player #p-101 (AMC)",
+        "candidateType": "natural",
+        "formationFit": 56.4,
+        "bestSlot": {
+          "slotId": "live-slot-1",
+          "roleLabel": "AMC · cm (Support)",
+          "fit": 56.4,
+          "attributeCapacity": 74.16,
+          "attributeCoverage": 0.5238095238095238,
+          "attributeEvidence": [
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.05,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 9.38,
+              "missing": false
+            },
+            {
+              "id": "teamwork",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.05,
+              "missing": false
+            },
+            {
+              "id": "firstTouch",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 8.71,
+              "missing": false
+            },
+            {
+              "id": "anticipation",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.69,
+              "missing": false
+            },
+            {
+              "id": "composure",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.35,
+              "missing": false
+            },
+            {
+              "id": "vision",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.69,
+              "missing": false
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Pass completion %",
+              "Progressive passes / 90",
+              "Possession lost / 90",
+              "Tackles won %",
+              "Possession won / 90"
+            ],
+            "contributions": [
+              {
+                "id": "passCompletionPct",
+                "label": "Pass completion %",
+                "observed": null,
+                "baseline": 82,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "progressivePassesP90",
+                "label": "Progressive passes / 90",
+                "observed": null,
+                "baseline": 4,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionLostP90",
+                "label": "Possession lost / 90",
+                "observed": null,
+                "baseline": 12,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 51.91387559808612,
+              "kind": "base",
+              "evidence": "52% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.299999999999999,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.8095238095238093,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-1",
+            "roleDutyKey": "cm:Support",
+            "attributes": [
+              "passing",
+              "decisions",
+              "teamwork",
+              "workRate",
+              "stamina",
+              "firstTouch",
+              "technique",
+              "tackling",
+              "anticipation",
+              "composure",
+              "vision",
+              "positioning",
+              "offTheBall"
+            ],
+            "metrics": [
+              {
+                "id": "passCompletionPct",
+                "label": "Pass completion %",
+                "baseline": 82,
+                "strong": 91,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "progressivePassesP90",
+                "label": "Progressive passes / 90",
+                "baseline": 4,
+                "strong": 8,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionLostP90",
+                "label": "Possession lost / 90",
+                "baseline": 12,
+                "strong": 7,
+                "weight": 0.3,
+                "direction": "lower"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 70,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 57,
+              "widthDelivery": 42,
+              "physicalCoverage": 63.5
+            },
+            "evidenceConfidence": "low",
+            "explanation": [
+              "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 70,
+              "compatibility": 98.95,
+              "contribution": 1.65,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 57,
+              "compatibility": 84.63,
+              "contribution": 1.41,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 42,
+              "compatibility": 65.68,
+              "contribution": 1.09,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 63.5,
+              "compatibility": 84.55,
+              "contribution": 1.41,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+          ]
+        },
+        "alternatives": [],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 70,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 57,
+            "widthDelivery": 42,
+            "physicalCoverage": 63.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      },
+      {
+        "playerId": "p-104",
+        "playerName": "Player #p-104 (AMC)",
+        "candidateType": "natural",
+        "formationFit": 56.4,
+        "bestSlot": {
+          "slotId": "live-slot-1",
+          "roleLabel": "AMC · cm (Support)",
+          "fit": 56.4,
+          "attributeCapacity": 74.16,
+          "attributeCoverage": 0.5238095238095238,
+          "attributeEvidence": [
+            {
+              "id": "passing",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.05,
+              "missing": false
+            },
+            {
+              "id": "decisions",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 9.38,
+              "missing": false
+            },
+            {
+              "id": "teamwork",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "workRate",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "stamina",
+              "observed": 16,
+              "normalized": 78.95,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 10.05,
+              "missing": false
+            },
+            {
+              "id": "firstTouch",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "technique",
+              "observed": null,
+              "normalized": null,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "tackling",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "key",
+              "demandWeight": 2,
+              "contribution": 8.71,
+              "missing": false
+            },
+            {
+              "id": "anticipation",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.69,
+              "missing": false
+            },
+            {
+              "id": "composure",
+              "observed": 14,
+              "normalized": 68.42,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.35,
+              "missing": false
+            },
+            {
+              "id": "vision",
+              "observed": 15,
+              "normalized": 73.68,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 4.69,
+              "missing": false
+            },
+            {
+              "id": "positioning",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            },
+            {
+              "id": "offTheBall",
+              "observed": null,
+              "normalized": null,
+              "importance": "desirable",
+              "demandWeight": 1,
+              "contribution": 0,
+              "missing": true,
+              "note": "Unknown is excluded from capacity and separately penalised; it is not treated as zero."
+            }
+          ],
+          "performance": {
+            "raw": null,
+            "adjusted": null,
+            "baseline": null,
+            "reliability": 0,
+            "metricCoverage": 0,
+            "minutes": null,
+            "minutesKind": "missing",
+            "missingMetrics": [
+              "Pass completion %",
+              "Progressive passes / 90",
+              "Possession lost / 90",
+              "Tackles won %",
+              "Possession won / 90"
+            ],
+            "contributions": [
+              {
+                "id": "passCompletionPct",
+                "label": "Pass completion %",
+                "observed": null,
+                "baseline": 82,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "progressivePassesP90",
+                "label": "Progressive passes / 90",
+                "observed": null,
+                "baseline": 4,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionLostP90",
+                "label": "Possession lost / 90",
+                "observed": null,
+                "baseline": 12,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.3,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "observed": null,
+                "baseline": 68,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.35,
+                "contribution": 0,
+                "missing": true
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "observed": null,
+                "baseline": 7,
+                "normalized": null,
+                "adjusted": null,
+                "reliability": 0,
+                "importance": 0.4,
+                "contribution": 0,
+                "missing": true
+              }
+            ]
+          },
+          "familiarity": "Natural",
+          "candidateType": "natural",
+          "familiarityRisk": 0,
+          "ledger": [
+            {
+              "id": "attributes",
+              "label": "Missing-aware attribute capacity",
+              "value": 51.91387559808612,
+              "kind": "base",
+              "evidence": "52% weighted coverage"
+            },
+            {
+              "id": "tactic-demand",
+              "label": "Active mentality, team-instruction & PI demand match",
+              "value": 8.299999999999999,
+              "kind": "adjustment",
+              "evidence": "Six-axis compatibility 83/100; demand reflects active mentality, TIs and custom PIs."
+            },
+            {
+              "id": "missing",
+              "label": "Unknown attribute evidence",
+              "value": -3.8095238095238093,
+              "kind": "risk",
+              "evidence": "missing remains unknown"
+            }
+          ],
+          "radar": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "axisConfidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          },
+          "demand": {
+            "slotId": "live-slot-1",
+            "roleDutyKey": "cm:Support",
+            "attributes": [
+              "passing",
+              "decisions",
+              "teamwork",
+              "workRate",
+              "stamina",
+              "firstTouch",
+              "technique",
+              "tackling",
+              "anticipation",
+              "composure",
+              "vision",
+              "positioning",
+              "offTheBall"
+            ],
+            "metrics": [
+              {
+                "id": "passCompletionPct",
+                "label": "Pass completion %",
+                "baseline": 82,
+                "strong": 91,
+                "weight": 0.3,
+                "direction": "higher"
+              },
+              {
+                "id": "progressivePassesP90",
+                "label": "Progressive passes / 90",
+                "baseline": 4,
+                "strong": 8,
+                "weight": 0.4,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionLostP90",
+                "label": "Possession lost / 90",
+                "baseline": 12,
+                "strong": 7,
+                "weight": 0.3,
+                "direction": "lower"
+              },
+              {
+                "id": "tackleWinPct",
+                "label": "Tackles won %",
+                "baseline": 68,
+                "strong": 82,
+                "weight": 0.35,
+                "direction": "higher"
+              },
+              {
+                "id": "possessionWonP90",
+                "label": "Possession won / 90",
+                "baseline": 7,
+                "strong": 11,
+                "weight": 0.4,
+                "direction": "higher"
+              }
+            ],
+            "behaviorDemand": {
+              "defensiveSecurity": 70,
+              "ballProgression": 65,
+              "chanceCreation": 48.5,
+              "penetrationScoring": 57,
+              "widthDelivery": 42,
+              "physicalCoverage": 63.5
+            },
+            "evidenceConfidence": "low",
+            "explanation": [
+              "Gelandang sentral murni yang fleksibel menjalankan fungsi bertahan, menghubungkan lini, atau masuk kotak penalti.",
+              "mentality:positive",
+              "pressing:more_often",
+              "line:higher"
+            ]
+          },
+          "demandEvidence": [
+            {
+              "axis": "defensiveSecurity",
+              "player": 71.05,
+              "demand": 70,
+              "compatibility": 98.95,
+              "contribution": 1.65,
+              "missing": false
+            },
+            {
+              "axis": "ballProgression",
+              "player": 73.68,
+              "demand": 65,
+              "compatibility": 91.32,
+              "contribution": 1.52,
+              "missing": false
+            },
+            {
+              "axis": "chanceCreation",
+              "player": 75.44,
+              "demand": 48.5,
+              "compatibility": 73.06,
+              "contribution": 1.22,
+              "missing": false
+            },
+            {
+              "axis": "penetrationScoring",
+              "player": 72.37,
+              "demand": 57,
+              "compatibility": 84.63,
+              "contribution": 1.41,
+              "missing": false
+            },
+            {
+              "axis": "widthDelivery",
+              "player": 76.32,
+              "demand": 42,
+              "compatibility": 65.68,
+              "contribution": 1.09,
+              "missing": false
+            },
+            {
+              "axis": "physicalCoverage",
+              "player": 78.95,
+              "demand": 63.5,
+              "compatibility": 84.55,
+              "contribution": 1.41,
+              "missing": false
+            }
+          ],
+          "compensationNotes": [
+            "Verify teamwork before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify workRate before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify firstTouch before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify technique before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify positioning before committing this role; a supporting teammate cannot replace unknown evidence.",
+            "Verify offTheBall before committing this role; a supporting teammate cannot replace unknown evidence."
+          ]
+        },
+        "alternatives": [],
+        "radar": {
+          "player": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "cohortMedian": {
+            "defensiveSecurity": 71.05,
+            "ballProgression": 73.68,
+            "chanceCreation": 75.44,
+            "penetrationScoring": 72.37,
+            "widthDelivery": 76.32,
+            "physicalCoverage": 78.95
+          },
+          "demand": {
+            "defensiveSecurity": 70,
+            "ballProgression": 65,
+            "chanceCreation": 48.5,
+            "penetrationScoring": 57,
+            "widthDelivery": 42,
+            "physicalCoverage": 63.5
+          },
+          "confidence": {
+            "defensiveSecurity": 0.4,
+            "ballProgression": 0.6,
+            "chanceCreation": 0.6,
+            "penetrationScoring": 0.8,
+            "widthDelivery": 0.8,
+            "physicalCoverage": 0.6
+          }
+        }
+      }
+    ],
+    "experimental": []
+  },
+  "scoutRecommendations": []
+}

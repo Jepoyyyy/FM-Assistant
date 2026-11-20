@@ -1,0 +1,45 @@
+# Dependencies & build outputs
+**/node_modules/
+**/target/
+to windows/fm-tools-desktop/dist/
+to windows/fm-tools-desktop/.next/
+to windows/fm-tools-desktop/out/
+to windows/fm-tools-desktop/coverage/
+
+# Installed agent skills & local metadata
+.agents/
+.metadata/
+.playwright-cli/
+.codex/
+skills-lock.json
+
+# Large RAM dumps, raw captures, binaries, archives & mockups
+raw_snapshot_chunks/
+borjahtmlevidence/
+mockups/
+to windows/evidence/
+to windows/genie_scout_tools/
+to windows/project_zip/
+parsed_chunks_*.json
+borja_*.json
+eder_militao_*.json
+genie_verification_report.json
+hasil_analisis_*.json
+nicolas_gauna_*.json
+player_segments.json
+
+# Binaries, archives, OS files & secrets
+*.exe
+*.dll
+*.pdb
+*.zip
+*.rar
+*.7z
+*.lnk
+*.tmp.json
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db

@@ -1,0 +1,3 @@
+@echo off
+echo Membuka FigCraft dengan file mockup desain Potential Attributes...
+start "" "C:\Users\ASUS\AppData\Local\Programs\FigCraft\figcraft.exe" "D:\FM\mockups\potential_attributes_modal_mockup.figcraft"

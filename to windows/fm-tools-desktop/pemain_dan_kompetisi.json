@@ -1,0 +1,1941 @@
+[
+  {
+    "playerUid": 2000014080,
+    "playerName": "Rome-Jayden Owusu-Oduro",
+    "position": "GK",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "4,890",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "7.20"
+    }
+  },
+  {
+    "playerUid": 55070291,
+    "playerName": "Aurélio Buta",
+    "position": "D/WB (R)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,112",
+      "goals": "1",
+      "assists": "12",
+      "averageRating": "7.13"
+    }
+  },
+  {
+    "playerUid": 43424882,
+    "playerName": "Giorgio Cittadini",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "1,706",
+      "goals": "5",
+      "assists": "1",
+      "averageRating": "7.10"
+    }
+  },
+  {
+    "playerUid": 48037362,
+    "playerName": "Moussa Niakhaté",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,531",
+      "goals": "12",
+      "assists": "0",
+      "averageRating": "7.19"
+    }
+  },
+  {
+    "playerUid": 49048372,
+    "playerName": "Quentin Merlin",
+    "position": "D/WB/M/AM (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "1,910",
+      "goals": "1",
+      "assists": "2",
+      "averageRating": "6.92"
+    }
+  },
+  {
+    "playerUid": 43424702,
+    "playerName": "Edoardo Bove",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,562",
+      "goals": "4",
+      "assists": "6",
+      "averageRating": "7.06"
+    }
+  },
+  {
+    "playerUid": 2000030130,
+    "playerName": "João Neves",
+    "position": "DM, M/AM (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,684",
+      "goals": "10",
+      "assists": "11",
+      "averageRating": "7.10"
+    }
+  },
+  {
+    "playerUid": 49040114,
+    "playerName": "Enzo Le Fée",
+    "position": "M (C), AM (RC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,360",
+      "goals": "10",
+      "assists": "21",
+      "averageRating": "7.24"
+    }
+  },
+  {
+    "playerUid": 2000156783,
+    "playerName": "Ernest Nuamah",
+    "position": "M (R), AM (RL), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,817",
+      "goals": "21",
+      "assists": "15",
+      "averageRating": "7.21"
+    }
+  },
+  {
+    "playerUid": 2000155483,
+    "playerName": "Julien Duranville",
+    "position": "M (RL), AM (RLC), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,316",
+      "goals": "14",
+      "assists": "16",
+      "averageRating": "7.18"
+    }
+  },
+  {
+    "playerUid": 2002163928,
+    "playerName": "Nicolás Gauna",
+    "position": "AM (R), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "2,776",
+      "goals": "18",
+      "assists": "3",
+      "averageRating": "7.02"
+    }
+  },
+  {
+    "playerUid": 63029157,
+    "playerName": "Dominik Greif",
+    "position": "GK",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "450",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "7.24"
+    }
+  },
+  {
+    "playerUid": 24039427,
+    "playerName": "Duje Ćaleta-Car",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,963",
+      "goals": "9",
+      "assists": "0",
+      "averageRating": "7.09"
+    }
+  },
+  {
+    "playerUid": 83297596,
+    "playerName": "Rafael Luís",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "3,035",
+      "goals": "9",
+      "assists": "7",
+      "averageRating": "7.14"
+    }
+  },
+  {
+    "playerUid": 13136621,
+    "playerName": "Kelechi Iheanacho",
+    "position": "AM (C), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "2,946",
+      "goals": "27",
+      "assists": "6",
+      "averageRating": "7.19"
+    }
+  },
+  {
+    "playerUid": 2002161323,
+    "playerName": "Damián Martín",
+    "position": "D/WB (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "1,090",
+      "goals": "1",
+      "assists": "7",
+      "averageRating": "7.25"
+    }
+  },
+  {
+    "playerUid": 2002056041,
+    "playerName": "Axel Brönner",
+    "position": "DM, M/AM (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "1,806",
+      "goals": "5",
+      "assists": "5",
+      "averageRating": "6.94"
+    }
+  },
+  {
+    "playerUid": 2002170561,
+    "playerName": "Krzysztof Rutkowski",
+    "position": "ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "35",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "6.70"
+    }
+  },
+  {
+    "playerUid": 2000289721,
+    "playerName": "Hugo Julien",
+    "position": "D/WB (R)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "1,670",
+      "goals": "0",
+      "assists": "3",
+      "averageRating": "6.87"
+    }
+  },
+  {
+    "playerUid": 2002046089,
+    "playerName": "Rémi Himbert",
+    "position": "AM (L), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,994",
+      "goals": "16",
+      "assists": "10",
+      "averageRating": "7.72"
+    }
+  },
+  {
+    "playerUid": 2000090211,
+    "playerName": "Antonio Nusa",
+    "position": "M/AM (RL)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "2,631",
+      "goals": "15",
+      "assists": "11",
+      "averageRating": "7.17"
+    }
+  },
+  {
+    "playerUid": 2002170560,
+    "playerName": "Antoine Albert",
+    "position": "AM (R), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "8",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125297,
+    "playerName": "Patrick Laporte",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,124",
+      "goals": "3",
+      "assists": "1",
+      "averageRating": "6.90"
+    }
+  },
+  {
+    "playerUid": 12094919,
+    "playerName": "Mohamed Ouédraogo",
+    "position": "D (L)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,324",
+      "goals": "1",
+      "assists": "7",
+      "averageRating": "7.46"
+    }
+  },
+  {
+    "playerUid": 28095584,
+    "playerName": "Ainsley Maitland-Niles",
+    "position": "D/WB (RL), DM, M (RC), AM (R)",
+    "club": "BRG",
+    "declaredDivision": "Portuguese Premier League",
+    "competition": null,
+    "matchStats": {
+      "minutes": "2,996",
+      "goals": "1",
+      "assists": "4",
+      "averageRating": "6.88"
+    }
+  },
+  {
+    "playerUid": 36152916,
+    "playerName": "Christos Tzolis",
+    "position": "M/AM (L), ST (C)",
+    "club": "Genoa",
+    "declaredDivision": "Serie A Enilive",
+    "competition": {
+      "uid": 80000566,
+      "name": "Serie A",
+      "shortName": "A",
+      "code": "-",
+      "type": "League",
+      "memoryAddress": "0x81eb5918"
+    },
+    "matchStats": {
+      "minutes": "1,221",
+      "goals": "5",
+      "assists": "3",
+      "averageRating": "6.93"
+    }
+  },
+  {
+    "playerUid": 37076459,
+    "playerName": "Ruben Kluivert",
+    "position": "D (RC)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "2,349",
+      "goals": "3",
+      "assists": "3",
+      "averageRating": "7.17"
+    }
+  },
+  {
+    "playerUid": 49045906,
+    "playerName": "Enzo Loiodice",
+    "position": "M/AM (C)",
+    "club": "Real Hispalis",
+    "declaredDivision": "Spanish First Division",
+    "competition": null,
+    "matchStats": {
+      "minutes": "2,119",
+      "goals": "2",
+      "assists": "3",
+      "averageRating": "6.82"
+    }
+  },
+  {
+    "playerUid": 2000015818,
+    "playerName": "Tanner Tessmann",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,416",
+      "goals": "6",
+      "assists": "10",
+      "averageRating": "7.62"
+    }
+  },
+  {
+    "playerUid": 2000104852,
+    "playerName": "Justin Bengui Joao",
+    "position": "GK",
+    "club": "Albacete",
+    "declaredDivision": "Spanish Second Division",
+    "competition": null,
+    "matchStats": {
+      "minutes": "1,702",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "6.88"
+    }
+  },
+  {
+    "playerUid": 2000107079,
+    "playerName": "Malick Fofana",
+    "position": "M/AM (RL), ST (C)",
+    "club": "Moreirense",
+    "declaredDivision": "Portuguese Premier League",
+    "competition": null,
+    "matchStats": {
+      "minutes": "1,899",
+      "goals": "1",
+      "assists": "1",
+      "averageRating": "6.78"
+    }
+  },
+  {
+    "playerUid": 2000107107,
+    "playerName": "Mathys De Carvalho",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "868",
+      "goals": "0",
+      "assists": "1",
+      "averageRating": "6.86"
+    }
+  },
+  {
+    "playerUid": 2000129108,
+    "playerName": "Noah Nartey",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "327",
+      "goals": "1",
+      "assists": "2",
+      "averageRating": "7.50"
+    }
+  },
+  {
+    "playerUid": 2000144034,
+    "playerName": "Filipe Andrade",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "900",
+      "goals": "0",
+      "assists": "2",
+      "averageRating": "7.23"
+    }
+  },
+  {
+    "playerUid": 2000185929,
+    "playerName": "Daryll Benlahlou",
+    "position": "M/AM (RL)",
+    "club": "AS Cannes",
+    "declaredDivision": "Ligue 3",
+    "competition": null,
+    "matchStats": {
+      "minutes": "2,204",
+      "goals": "6",
+      "assists": "7",
+      "averageRating": "7.17"
+    }
+  },
+  {
+    "playerUid": 2000185937,
+    "playerName": "Ali Hassan",
+    "position": "D/WB/M/AM (R)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "528",
+      "goals": "1",
+      "assists": "3",
+      "averageRating": "7.46"
+    }
+  },
+  {
+    "playerUid": 2000217386,
+    "playerName": "Imdad Charifou",
+    "position": "D (C), DM",
+    "club": "Le Puy Foot 43",
+    "declaredDivision": "Ligue 2 BKT",
+    "competition": {
+      "uid": 15,
+      "name": "Ligue 2 BKT",
+      "shortName": "Ligue 2",
+      "code": "L2",
+      "type": "League",
+      "memoryAddress": "0xb48c9f00"
+    },
+    "matchStats": {
+      "minutes": "2,467",
+      "goals": "0",
+      "assists": "1",
+      "averageRating": "6.58"
+    }
+  },
+  {
+    "playerUid": 2000288785,
+    "playerName": "Welle Konaté",
+    "position": "M (R), AM (LC), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000288836,
+    "playerName": "Heráclito Soligo",
+    "position": "M (RC), AM (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000288928,
+    "playerName": "Marc Montcho",
+    "position": "AM (RL), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000288930,
+    "playerName": "Kelyan Yahia",
+    "position": "D (C), DM",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "742",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "6.75"
+    }
+  },
+  {
+    "playerUid": 2000288934,
+    "playerName": "Steeve Kango",
+    "position": "D (RC)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,634",
+      "goals": "1",
+      "assists": "10",
+      "averageRating": "7.20"
+    }
+  },
+  {
+    "playerUid": 2000288937,
+    "playerName": "Erwan Loricourt",
+    "position": "D (RC), DM",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000288939,
+    "playerName": "Haktan Sener",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "921",
+      "goals": "1",
+      "assists": "1",
+      "averageRating": "7.01"
+    }
+  },
+  {
+    "playerUid": 2000289121,
+    "playerName": "Corentin Julien",
+    "position": "D (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000289130,
+    "playerName": "Hugo Monier",
+    "position": "D (C), DM, M/AM (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "8",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000289135,
+    "playerName": "Frédéric Pelletier",
+    "position": "D/WB/AM (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000289445,
+    "playerName": "Edgar Gaudin",
+    "position": "D (L)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,106",
+      "goals": "0",
+      "assists": "3",
+      "averageRating": "6.96"
+    }
+  },
+  {
+    "playerUid": 2000289496,
+    "playerName": "Abubacar Biai",
+    "position": "AM (RL), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000289603,
+    "playerName": "Logan Boyer",
+    "position": "M (L), AM (RLC)",
+    "club": "Charlton",
+    "declaredDivision": "Sky Bet Championship",
+    "competition": null,
+    "matchStats": {
+      "minutes": "204",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "6.57"
+    }
+  },
+  {
+    "playerUid": 2000289641,
+    "playerName": "Geoffray Durbant",
+    "position": "D (C), DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000289730,
+    "playerName": "Marvin Hérelle",
+    "position": "M/AM (C), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000289735,
+    "playerName": "Samuele Ruffini",
+    "position": "M/AM (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "90",
+      "goals": "0",
+      "assists": "1",
+      "averageRating": "6.90"
+    }
+  },
+  {
+    "playerUid": 2000289740,
+    "playerName": "Junior Aboubakar",
+    "position": "GK",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,260",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "6.97"
+    }
+  },
+  {
+    "playerUid": 2000290560,
+    "playerName": "Kaïl Boudache",
+    "position": "M/AM (R)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "2,286",
+      "goals": "12",
+      "assists": "14",
+      "averageRating": "7.57"
+    }
+  },
+  {
+    "playerUid": 2002044424,
+    "playerName": "Fallou Fall",
+    "position": "M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "183",
+      "goals": "0",
+      "assists": "0",
+      "averageRating": "6.80"
+    }
+  },
+  {
+    "playerUid": 2002044425,
+    "playerName": "Pierre Dorival",
+    "position": "DM, M (C)",
+    "club": "USBCO",
+    "declaredDivision": "Ligue 3",
+    "competition": null,
+    "matchStats": {
+      "minutes": "1,146",
+      "goals": "1",
+      "assists": "0",
+      "averageRating": "6.74"
+    }
+  },
+  {
+    "playerUid": 2002044934,
+    "playerName": "Néhémie Lurika",
+    "position": "AM (L), ST (C)",
+    "club": "US Thionville Lusitanos",
+    "declaredDivision": "Ligue 3",
+    "competition": null,
+    "matchStats": {
+      "minutes": "2,750",
+      "goals": "9",
+      "assists": "1",
+      "averageRating": "6.63"
+    }
+  },
+  {
+    "playerUid": 2002045281,
+    "playerName": "Adam Ayari",
+    "position": "M/AM (C)",
+    "club": "FC Annecy",
+    "declaredDivision": "Ligue 2 BKT",
+    "competition": {
+      "uid": 15,
+      "name": "Ligue 2 BKT",
+      "shortName": "Ligue 2",
+      "code": "L2",
+      "type": "League",
+      "memoryAddress": "0xb48c9f00"
+    },
+    "matchStats": {
+      "minutes": "2,836",
+      "goals": "6",
+      "assists": "0",
+      "averageRating": "6.88"
+    }
+  },
+  {
+    "playerUid": 2002046088,
+    "playerName": "Mathieu Hoareau",
+    "position": "AM (L), ST (C)",
+    "club": "GOAL FC",
+    "declaredDivision": "Ligue 3",
+    "competition": null,
+    "matchStats": {
+      "minutes": "2,908",
+      "goals": "12",
+      "assists": "2",
+      "averageRating": "6.83"
+    }
+  },
+  {
+    "playerUid": 2002047011,
+    "playerName": "Noham Kamara",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "123",
+      "goals": "1",
+      "assists": "0",
+      "averageRating": "6.70"
+    }
+  },
+  {
+    "playerUid": 2002087958,
+    "playerName": "Axel Barreau",
+    "position": "GK",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002089133,
+    "playerName": "Will Wright",
+    "position": "ST (C)",
+    "club": "RWDM Brussels",
+    "declaredDivision": "Jupiler Pro League",
+    "competition": null,
+    "matchStats": {
+      "minutes": "1,112",
+      "goals": "9",
+      "assists": "0",
+      "averageRating": "6.87"
+    }
+  },
+  {
+    "playerUid": 2002090137,
+    "playerName": "Adil Hamdani",
+    "position": "AM (L)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,067",
+      "goals": "5",
+      "assists": "2",
+      "averageRating": "7.09"
+    }
+  },
+  {
+    "playerUid": 2002090138,
+    "playerName": "Edwin Titalom-Penka Zocko-Hyabanga",
+    "position": "WB (R), M (RL), AM (L)",
+    "club": "FC Villefranche",
+    "declaredDivision": "Championnat National 1 Groupe B",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,732",
+      "goals": "4",
+      "assists": "3",
+      "averageRating": "7.10"
+    }
+  },
+  {
+    "playerUid": 2002092659,
+    "playerName": "Thaylon",
+    "position": "AM (C), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "2,442",
+      "goals": "27",
+      "assists": "6",
+      "averageRating": "7.74"
+    }
+  },
+  {
+    "playerUid": 2002093341,
+    "playerName": "Rayhan Hajjari",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125296,
+    "playerName": "Aurélien Schultz",
+    "position": "D (RC)",
+    "club": "VTSC",
+    "declaredDivision": "Portuguese Premier League",
+    "competition": null,
+    "matchStats": {
+      "minutes": "978",
+      "goals": "1",
+      "assists": "1",
+      "averageRating": "6.85"
+    }
+  },
+  {
+    "playerUid": 2002125298,
+    "playerName": "José García",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125299,
+    "playerName": "Noureddine Nadrani",
+    "position": "M/AM (R)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125300,
+    "playerName": "Christopher Gaudin",
+    "position": "M/AM (R)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125301,
+    "playerName": "Simon Valette",
+    "position": "M (C), AM (RC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125303,
+    "playerName": "Pape Cissé",
+    "position": "AM (C), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002125304,
+    "playerName": "Yves-François Odjouma",
+    "position": "D (RLC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002159423,
+    "playerName": "José Ángel León",
+    "position": "D (C), DM, M (C), AM (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "1,200",
+      "goals": "2",
+      "assists": "1",
+      "averageRating": "6.87"
+    }
+  },
+  {
+    "playerUid": 2002170556,
+    "playerName": "Alan Mallet",
+    "position": "GK",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170557,
+    "playerName": "Rayan Pourcelot",
+    "position": "D/WB (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170559,
+    "playerName": "Khalidou Benga",
+    "position": "AM (RL), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170564,
+    "playerName": "Celso Ratolojanahary",
+    "position": "DM",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170565,
+    "playerName": "Laurent Raynal",
+    "position": "DM, M (LC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170567,
+    "playerName": "Víctor Molina",
+    "position": "D/WB (R)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170568,
+    "playerName": "Rémi Cuenot",
+    "position": "M/AM (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170570,
+    "playerName": "Riki Hidayat",
+    "position": "AM (L)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170571,
+    "playerName": "Rayan Dumont",
+    "position": "AM (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002170749,
+    "playerName": "Ugo Walter",
+    "position": "AM (RL), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "2,453",
+      "goals": "17",
+      "assists": "6",
+      "averageRating": "7.22"
+    }
+  },
+  {
+    "playerUid": 2002173178,
+    "playerName": "Abdelaziz Bouzidi",
+    "position": "D (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "1,437",
+      "goals": "1",
+      "assists": "0",
+      "averageRating": "7.06"
+    }
+  },
+  {
+    "playerUid": 2000043871,
+    "playerName": "Muhammad Juanda",
+    "position": "AM (RLC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000076959,
+    "playerName": "Jean-Thierry Rapiera",
+    "position": "AM (RL), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000096322,
+    "playerName": "Maxime Vigier",
+    "position": "DM",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000101009,
+    "playerName": "Mohamed Mansouri",
+    "position": "AM (LC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000101012,
+    "playerName": "Francesco Beccia",
+    "position": "WB (R), AM (RC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000105811,
+    "playerName": "Zafer Kalkan",
+    "position": "AM (R), ST (C)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000116183,
+    "playerName": "Noam Pelletier",
+    "position": "DM",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000116339,
+    "playerName": "Mustapha Boiteux",
+    "position": "D (RC)",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2000116948,
+    "playerName": "Bigger Ilunga",
+    "position": "GK",
+    "club": "OL",
+    "declaredDivision": "Ligue 1 Uber Eats",
+    "competition": {
+      "uid": 14,
+      "name": "Ligue 1 Uber Eats",
+      "shortName": "Ligue 1",
+      "code": "L1",
+      "type": "League",
+      "memoryAddress": "0xb48c9b28"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  },
+  {
+    "playerUid": 2002183756,
+    "playerName": "Dan Cullen",
+    "position": "DM, M (C)",
+    "club": "OL",
+    "declaredDivision": "Championnat National 1 Groupe C",
+    "competition": {
+      "uid": 17,
+      "name": "Championnat National",
+      "shortName": "National",
+      "code": "NAT",
+      "type": "League",
+      "memoryAddress": "0x8112e870"
+    },
+    "matchStats": {
+      "minutes": "-",
+      "goals": "-",
+      "assists": "-",
+      "averageRating": "-"
+    }
+  }
+]

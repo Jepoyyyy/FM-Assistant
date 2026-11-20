@@ -1,0 +1,986 @@
+[
+  {
+    "metadata": {
+      "source": "Live Memory fm.exe (Win32 PROCESS_VM_READ)",
+      "pid": 4048,
+      "playerBaseAddress": "0xae9a1348",
+      "structSizeBytes": 1112,
+      "timestamp": "2026-10-26T14:55:59.751Z"
+    },
+    "biography": {
+      "fullName": "Rome-Jayden Owusu-Oduro",
+      "uid": 2000014080,
+      "dateOfBirth": "2 Juli 2001",
+      "birthYear": 2001,
+      "age": 25,
+      "nationality": "Netherlands (NED)",
+      "birthCity": "Purmerend",
+      "parentClub": "AZ Alkmaar",
+      "clubJoinDate": "6 Oktober 2023"
+    },
+    "abilityAndCondition": {
+      "currentAbility_CA": 134,
+      "potentialAbility_PA": 168,
+      "physicalConditionPct": 63,
+      "matchFitnessPct": 100
+    },
+    "positionFamiliarity": {
+      "GK": {
+        "rawRAMScore": 20,
+        "inGameFamiliarity": "Natural (20)",
+        "status": "Terkunci (Terverifikasi Owusu-Oduro = 20)"
+      },
+      "SW": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DL": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DC": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DR": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DM": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "ML": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "MC": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Terkunci (Terverifikasi Gauna = 12)"
+      },
+      "MR": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AML": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AMC": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AMR": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Terkunci (Terverifikasi Gauna = 16)"
+      },
+      "STC": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Terkunci (Terverifikasi Gauna = 20)"
+      },
+      "WBL": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "WBR": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Pending (Belum Di-lock)"
+      }
+    },
+    "attributes": {
+      "technical": {
+        "Dribbling": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "Finishing": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "Heading": {
+          "rawScoreRAM": 16,
+          "inGameScale1_20": 3
+        },
+        "Long Shots": {
+          "rawScoreRAM": 10,
+          "inGameScale1_20": 2
+        },
+        "Passing": {
+          "rawScoreRAM": 52,
+          "inGameScale1_20": 10
+        },
+        "Penalty Taking": {
+          "rawScoreRAM": 15,
+          "inGameScale1_20": 3
+        },
+        "Tackling": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "First Touch": {
+          "rawScoreRAM": 49,
+          "inGameScale1_20": 10
+        },
+        "Technique": {
+          "rawScoreRAM": 36,
+          "inGameScale1_20": 7
+        },
+        "Corners": {
+          "rawScoreRAM": 10,
+          "inGameScale1_20": 2
+        },
+        "Long Throws": {
+          "rawScoreRAM": 15,
+          "inGameScale1_20": 3
+        },
+        "Free Kick Taking": {
+          "rawScoreRAM": 20,
+          "inGameScale1_20": 4
+        }
+      },
+      "mental": {
+        "Marking": {
+          "rawScoreRAM": 15,
+          "inGameScale1_20": 3
+        },
+        "Off The Ball": {
+          "rawScoreRAM": 15,
+          "inGameScale1_20": 3
+        },
+        "Vision": {
+          "rawScoreRAM": 70,
+          "inGameScale1_20": 14
+        },
+        "Anticipation": {
+          "rawScoreRAM": 63,
+          "inGameScale1_20": 13
+        },
+        "Decisions": {
+          "rawScoreRAM": 49,
+          "inGameScale1_20": 10
+        },
+        "Positioning": {
+          "rawScoreRAM": 68,
+          "inGameScale1_20": 14
+        },
+        "Flair": {
+          "rawScoreRAM": 10,
+          "inGameScale1_20": 2
+        },
+        "Teamwork": {
+          "rawScoreRAM": 61,
+          "inGameScale1_20": 12
+        },
+        "Work Rate": {
+          "rawScoreRAM": 58,
+          "inGameScale1_20": 12
+        },
+        "Leadership": {
+          "rawScoreRAM": 76,
+          "inGameScale1_20": 15
+        },
+        "Bravery": {
+          "rawScoreRAM": 61,
+          "inGameScale1_20": 12
+        },
+        "Aggression": {
+          "rawScoreRAM": 35,
+          "inGameScale1_20": 7
+        }
+      },
+      "physical": {
+        "Natural Fitness": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        },
+        "Strength": {
+          "rawScoreRAM": 46,
+          "inGameScale1_20": 9
+        },
+        "Stamina": {
+          "rawScoreRAM": 47,
+          "inGameScale1_20": 9
+        },
+        "Pace": {
+          "rawScoreRAM": 67,
+          "inGameScale1_20": 13
+        },
+        "Jumping Reach": {
+          "rawScoreRAM": 75,
+          "inGameScale1_20": 15
+        },
+        "Agility": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        },
+        "Balance": {
+          "rawScoreRAM": 69,
+          "inGameScale1_20": 14
+        }
+      },
+      "goalkeeping": {
+        "Handling (GK)": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        },
+        "Aerial Reach (GK)": {
+          "rawScoreRAM": 84,
+          "inGameScale1_20": 17
+        },
+        "Command Of Area (GK)": {
+          "rawScoreRAM": 67,
+          "inGameScale1_20": 13
+        },
+        "Communication (GK)": {
+          "rawScoreRAM": 76,
+          "inGameScale1_20": 15
+        },
+        "Kicking (GK)": {
+          "rawScoreRAM": 69,
+          "inGameScale1_20": 14
+        },
+        "Throwing (GK)": {
+          "rawScoreRAM": 63,
+          "inGameScale1_20": 13
+        },
+        "One On Ones (GK)": {
+          "rawScoreRAM": 76,
+          "inGameScale1_20": 15
+        },
+        "Reflexes (GK)": {
+          "rawScoreRAM": 68,
+          "inGameScale1_20": 14
+        },
+        "Eccentricity (GK)": {
+          "rawScoreRAM": 25,
+          "inGameScale1_20": 5
+        },
+        "Rushing Out (GK)": {
+          "rawScoreRAM": 60,
+          "inGameScale1_20": 12
+        },
+        "Tendency To Punch (GK)": {
+          "rawScoreRAM": 30,
+          "inGameScale1_20": 6
+        }
+      },
+      "footRatings": {
+        "Left Foot Rating": {
+          "rawScoreRAM": 25,
+          "inGameScale1_20": 5
+        },
+        "Right Foot Rating": {
+          "rawScoreRAM": 100,
+          "inGameScale1_20": 20
+        }
+      },
+      "hidden": {
+        "Dirtiness / Hidden": {
+          "rawScoreRAM": 70,
+          "inGameScale1_20": 14
+        }
+      }
+    },
+    "recentFormLast5Games": {
+      "sourcePointer": "0xa2b97390",
+      "strideBytes": 24,
+      "matches": [
+        {
+          "matchOrder": 1,
+          "matchId": 35592,
+          "averageRating": 0.1
+        },
+        {
+          "matchOrder": 2,
+          "matchId": 35593,
+          "averageRating": 0.1
+        },
+        {
+          "matchOrder": 3,
+          "matchId": 35594,
+          "averageRating": 0.1
+        },
+        {
+          "matchOrder": 4,
+          "matchId": 35595,
+          "averageRating": 0.1
+        },
+        {
+          "matchOrder": 5,
+          "matchId": 35596,
+          "averageRating": 0.1
+        }
+      ]
+    }
+  },
+  {
+    "metadata": {
+      "source": "Live Memory fm.exe (Win32 PROCESS_VM_READ)",
+      "pid": 4048,
+      "playerBaseAddress": "0xad66c710",
+      "structSizeBytes": 1112,
+      "timestamp": "2026-10-26T14:55:59.751Z"
+    },
+    "biography": {
+      "fullName": "Moussa Niakhaté",
+      "uid": 48037362,
+      "dateOfBirth": "8 Maret 1993",
+      "birthYear": 1993,
+      "age": 33,
+      "nationality": "Senegal (SEN)",
+      "birthCity": "Roubaix",
+      "parentClub": "Nottingham Forest",
+      "clubJoinDate": "6 Oktober 2023"
+    },
+    "abilityAndCondition": {
+      "currentAbility_CA": 135,
+      "potentialAbility_PA": 146,
+      "physicalConditionPct": 100,
+      "matchFitnessPct": 100
+    },
+    "positionFamiliarity": {
+      "GK": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Terkunci (Terverifikasi Owusu-Oduro = 20)"
+      },
+      "SW": {
+        "rawRAMScore": 6,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DL": {
+        "rawRAMScore": 13,
+        "inGameFamiliarity": "Competent (9-13)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DC": {
+        "rawRAMScore": 8,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DR": {
+        "rawRAMScore": 9,
+        "inGameFamiliarity": "Competent (9-13)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DM": {
+        "rawRAMScore": 16,
+        "inGameFamiliarity": "Accomplished (14-17)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "ML": {
+        "rawRAMScore": 5,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "MC": {
+        "rawRAMScore": 14,
+        "inGameFamiliarity": "Accomplished (14-17)",
+        "status": "Terkunci (Terverifikasi Gauna = 12)"
+      },
+      "MR": {
+        "rawRAMScore": 8,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AML": {
+        "rawRAMScore": 10,
+        "inGameFamiliarity": "Competent (9-13)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AMC": {
+        "rawRAMScore": 4,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AMR": {
+        "rawRAMScore": 4,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Terkunci (Terverifikasi Gauna = 16)"
+      },
+      "STC": {
+        "rawRAMScore": 14,
+        "inGameFamiliarity": "Accomplished (14-17)",
+        "status": "Terkunci (Terverifikasi Gauna = 20)"
+      },
+      "WBL": {
+        "rawRAMScore": 80,
+        "inGameFamiliarity": "Natural (20)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "WBR": {
+        "rawRAMScore": 15,
+        "inGameFamiliarity": "Accomplished (14-17)",
+        "status": "Pending (Belum Di-lock)"
+      }
+    },
+    "attributes": {
+      "technical": {
+        "Dribbling": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        },
+        "Finishing": {
+          "rawScoreRAM": 60,
+          "inGameScale1_20": 12
+        },
+        "Heading": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "Long Shots": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        },
+        "Passing": {
+          "rawScoreRAM": 62,
+          "inGameScale1_20": 12
+        },
+        "Penalty Taking": {
+          "rawScoreRAM": 100,
+          "inGameScale1_20": 20
+        },
+        "Tackling": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "First Touch": {
+          "rawScoreRAM": 67,
+          "inGameScale1_20": 13
+        },
+        "Technique": {
+          "rawScoreRAM": 78,
+          "inGameScale1_20": 16
+        },
+        "Corners": {
+          "rawScoreRAM": 80,
+          "inGameScale1_20": 16
+        },
+        "Long Throws": {
+          "rawScoreRAM": 51,
+          "inGameScale1_20": 10
+        },
+        "Free Kick Taking": {
+          "rawScoreRAM": 80,
+          "inGameScale1_20": 16
+        }
+      },
+      "mental": {
+        "Marking": {
+          "rawScoreRAM": 10,
+          "inGameScale1_20": 2
+        },
+        "Off The Ball": {
+          "rawScoreRAM": 59,
+          "inGameScale1_20": 12
+        },
+        "Vision": {
+          "rawScoreRAM": 60,
+          "inGameScale1_20": 12
+        },
+        "Anticipation": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "Decisions": {
+          "rawScoreRAM": 59,
+          "inGameScale1_20": 12
+        },
+        "Positioning": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        },
+        "Flair": {
+          "rawScoreRAM": 64,
+          "inGameScale1_20": 13
+        },
+        "Teamwork": {
+          "rawScoreRAM": 76,
+          "inGameScale1_20": 15
+        },
+        "Work Rate": {
+          "rawScoreRAM": 80,
+          "inGameScale1_20": 16
+        },
+        "Leadership": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Bravery": {
+          "rawScoreRAM": 255,
+          "inGameScale1_20": 20
+        },
+        "Aggression": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        }
+      },
+      "physical": {
+        "Natural Fitness": {
+          "rawScoreRAM": 81,
+          "inGameScale1_20": 16
+        },
+        "Strength": {
+          "rawScoreRAM": 59,
+          "inGameScale1_20": 12
+        },
+        "Stamina": {
+          "rawScoreRAM": 67,
+          "inGameScale1_20": 13
+        },
+        "Pace": {
+          "rawScoreRAM": 12,
+          "inGameScale1_20": 2
+        },
+        "Jumping Reach": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Agility": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Balance": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        }
+      },
+      "goalkeeping": {
+        "Handling (GK)": {
+          "rawScoreRAM": 19,
+          "inGameScale1_20": 4
+        },
+        "Aerial Reach (GK)": {
+          "rawScoreRAM": 64,
+          "inGameScale1_20": 13
+        },
+        "Command Of Area (GK)": {
+          "rawScoreRAM": 62,
+          "inGameScale1_20": 12
+        },
+        "Communication (GK)": {
+          "rawScoreRAM": 88,
+          "inGameScale1_20": 18
+        },
+        "Kicking (GK)": {
+          "rawScoreRAM": 15,
+          "inGameScale1_20": 3
+        },
+        "Throwing (GK)": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "One On Ones (GK)": {
+          "rawScoreRAM": 18,
+          "inGameScale1_20": 4
+        },
+        "Reflexes (GK)": {
+          "rawScoreRAM": 60,
+          "inGameScale1_20": 12
+        },
+        "Eccentricity (GK)": {
+          "rawScoreRAM": 75,
+          "inGameScale1_20": 15
+        },
+        "Rushing Out (GK)": {
+          "rawScoreRAM": 20,
+          "inGameScale1_20": 4
+        },
+        "Tendency To Punch (GK)": {
+          "rawScoreRAM": 84,
+          "inGameScale1_20": 17
+        }
+      },
+      "footRatings": {
+        "Left Foot Rating": {
+          "rawScoreRAM": 80,
+          "inGameScale1_20": 16
+        },
+        "Right Foot Rating": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        }
+      },
+      "hidden": {
+        "Dirtiness / Hidden": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        }
+      }
+    },
+    "recentFormLast5Games": {
+      "sourcePointer": "0xa2e47cf8",
+      "strideBytes": 24,
+      "matches": [
+        {
+          "matchOrder": 1,
+          "matchId": 153103,
+          "averageRating": 7.1
+        },
+        {
+          "matchOrder": 2,
+          "matchId": 153104,
+          "averageRating": 6.8
+        },
+        {
+          "matchOrder": 3,
+          "matchId": 153105,
+          "averageRating": 6.7
+        },
+        {
+          "matchOrder": 4,
+          "matchId": 153106,
+          "averageRating": 6.5
+        },
+        {
+          "matchOrder": 5,
+          "matchId": 153107,
+          "averageRating": 6.3
+        }
+      ]
+    }
+  },
+  {
+    "metadata": {
+      "source": "Live Memory fm.exe (Win32 PROCESS_VM_READ)",
+      "pid": 4048,
+      "playerBaseAddress": "0xadc13588",
+      "structSizeBytes": 1112,
+      "timestamp": "2026-10-26T14:55:59.751Z"
+    },
+    "biography": {
+      "fullName": "Aurélio Gabriel Ulineia Buta",
+      "uid": 55070291,
+      "dateOfBirth": "10 Februari 1994",
+      "birthYear": 1994,
+      "age": 32,
+      "nationality": "Angola (ANG)",
+      "birthCity": "Luanda",
+      "parentClub": "SPO",
+      "clubJoinDate": "6 Oktober 2023"
+    },
+    "abilityAndCondition": {
+      "currentAbility_CA": 118,
+      "potentialAbility_PA": 135,
+      "physicalConditionPct": 100,
+      "matchFitnessPct": 100
+    },
+    "positionFamiliarity": {
+      "GK": {
+        "rawRAMScore": 5,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Terkunci (Terverifikasi Owusu-Oduro = 20)"
+      },
+      "SW": {
+        "rawRAMScore": 3,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DL": {
+        "rawRAMScore": 10,
+        "inGameFamiliarity": "Competent (9-13)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DC": {
+        "rawRAMScore": 2,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DR": {
+        "rawRAMScore": 13,
+        "inGameFamiliarity": "Competent (9-13)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "DM": {
+        "rawRAMScore": 8,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "ML": {
+        "rawRAMScore": 11,
+        "inGameFamiliarity": "Competent (9-13)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "MC": {
+        "rawRAMScore": 7,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Terkunci (Terverifikasi Gauna = 12)"
+      },
+      "MR": {
+        "rawRAMScore": 7,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AML": {
+        "rawRAMScore": 6,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AMC": {
+        "rawRAMScore": 8,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "AMR": {
+        "rawRAMScore": 1,
+        "inGameFamiliarity": "None (0)",
+        "status": "Terkunci (Terverifikasi Gauna = 16)"
+      },
+      "STC": {
+        "rawRAMScore": 7,
+        "inGameFamiliarity": "Awkward (2-8)",
+        "status": "Terkunci (Terverifikasi Gauna = 20)"
+      },
+      "WBL": {
+        "rawRAMScore": 65,
+        "inGameFamiliarity": "Natural (20)",
+        "status": "Pending (Belum Di-lock)"
+      },
+      "WBR": {
+        "rawRAMScore": 15,
+        "inGameFamiliarity": "Accomplished (14-17)",
+        "status": "Pending (Belum Di-lock)"
+      }
+    },
+    "attributes": {
+      "technical": {
+        "Dribbling": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        },
+        "Finishing": {
+          "rawScoreRAM": 62,
+          "inGameScale1_20": 12
+        },
+        "Heading": {
+          "rawScoreRAM": 10,
+          "inGameScale1_20": 2
+        },
+        "Long Shots": {
+          "rawScoreRAM": 61,
+          "inGameScale1_20": 12
+        },
+        "Passing": {
+          "rawScoreRAM": 68,
+          "inGameScale1_20": 14
+        },
+        "Penalty Taking": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Tackling": {
+          "rawScoreRAM": 100,
+          "inGameScale1_20": 20
+        },
+        "First Touch": {
+          "rawScoreRAM": 63,
+          "inGameScale1_20": 13
+        },
+        "Technique": {
+          "rawScoreRAM": 40,
+          "inGameScale1_20": 8
+        },
+        "Corners": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        },
+        "Long Throws": {
+          "rawScoreRAM": 62,
+          "inGameScale1_20": 12
+        },
+        "Free Kick Taking": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        }
+      },
+      "mental": {
+        "Marking": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "Off The Ball": {
+          "rawScoreRAM": 64,
+          "inGameScale1_20": 13
+        },
+        "Vision": {
+          "rawScoreRAM": 70,
+          "inGameScale1_20": 14
+        },
+        "Anticipation": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "Decisions": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        },
+        "Positioning": {
+          "rawScoreRAM": 40,
+          "inGameScale1_20": 8
+        },
+        "Flair": {
+          "rawScoreRAM": 51,
+          "inGameScale1_20": 10
+        },
+        "Teamwork": {
+          "rawScoreRAM": 73,
+          "inGameScale1_20": 15
+        },
+        "Work Rate": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        },
+        "Leadership": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Bravery": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Aggression": {
+          "rawScoreRAM": 255,
+          "inGameScale1_20": 20
+        }
+      },
+      "physical": {
+        "Natural Fitness": {
+          "rawScoreRAM": 61,
+          "inGameScale1_20": 12
+        },
+        "Strength": {
+          "rawScoreRAM": 56,
+          "inGameScale1_20": 11
+        },
+        "Stamina": {
+          "rawScoreRAM": 58,
+          "inGameScale1_20": 12
+        },
+        "Pace": {
+          "rawScoreRAM": 12,
+          "inGameScale1_20": 2
+        },
+        "Jumping Reach": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Agility": {
+          "rawScoreRAM": 50,
+          "inGameScale1_20": 10
+        },
+        "Balance": {
+          "rawScoreRAM": 255,
+          "inGameScale1_20": 20
+        }
+      },
+      "goalkeeping": {
+        "Handling (GK)": {
+          "rawScoreRAM": 40,
+          "inGameScale1_20": 8
+        },
+        "Aerial Reach (GK)": {
+          "rawScoreRAM": 63,
+          "inGameScale1_20": 13
+        },
+        "Command Of Area (GK)": {
+          "rawScoreRAM": 72,
+          "inGameScale1_20": 14
+        },
+        "Communication (GK)": {
+          "rawScoreRAM": 65,
+          "inGameScale1_20": 13
+        },
+        "Kicking (GK)": {
+          "rawScoreRAM": 15,
+          "inGameScale1_20": 3
+        },
+        "Throwing (GK)": {
+          "rawScoreRAM": 5,
+          "inGameScale1_20": 1
+        },
+        "One On Ones (GK)": {
+          "rawScoreRAM": 35,
+          "inGameScale1_20": 7
+        },
+        "Reflexes (GK)": {
+          "rawScoreRAM": 59,
+          "inGameScale1_20": 12
+        },
+        "Eccentricity (GK)": {
+          "rawScoreRAM": 60,
+          "inGameScale1_20": 12
+        },
+        "Rushing Out (GK)": {
+          "rawScoreRAM": 60,
+          "inGameScale1_20": 12
+        },
+        "Tendency To Punch (GK)": {
+          "rawScoreRAM": 66,
+          "inGameScale1_20": 13
+        }
+      },
+      "footRatings": {
+        "Left Foot Rating": {
+          "rawScoreRAM": 35,
+          "inGameScale1_20": 7
+        },
+        "Right Foot Rating": {
+          "rawScoreRAM": 35,
+          "inGameScale1_20": 7
+        }
+      },
+      "hidden": {
+        "Dirtiness / Hidden": {
+          "rawScoreRAM": 255,
+          "inGameScale1_20": 20
+        }
+      }
+    },
+    "recentFormLast5Games": {
+      "sourcePointer": "0xa3053688",
+      "strideBytes": 24,
+      "matches": [
+        {
+          "matchOrder": 1,
+          "matchId": 226995,
+          "averageRating": 0.6
+        },
+        {
+          "matchOrder": 2,
+          "matchId": 226996,
+          "averageRating": 0.6
+        },
+        {
+          "matchOrder": 3,
+          "matchId": 226997,
+          "averageRating": 0.6
+        },
+        {
+          "matchOrder": 4,
+          "matchId": 226998,
+          "averageRating": 0.6
+        },
+        {
+          "matchOrder": 5,
+          "matchId": 226999,
+          "averageRating": 0.6
+        }
+      ]
+    }
+  }
+]

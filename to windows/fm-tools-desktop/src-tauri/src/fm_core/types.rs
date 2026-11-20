@@ -1,0 +1,259 @@
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProcessStatus {
+    pub is_connected: bool,
+    pub pid: Option<u32>,
+    pub module_base: Option<u64>,
+    pub build_version: Option<String>,
+    pub invariants_valid: bool,
+    pub active_manager_name: Option<String>,
+    pub active_club_id: Option<u32>,
+    pub active_club_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GameDateInfo {
+    pub day_of_year: u16,
+    pub year: u16,
+    pub display_date: String,
+    pub iso_date: String,
+    pub active_season: String,
+    pub is_pre_season: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PositionFamiliarity {
+    pub position: String,
+    pub rating: u8,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlayerRecord {
+    pub id: u32,
+    pub person_address: u64,
+    pub full_name: String,
+    pub club_id: u32,
+    pub club_name: String,
+    pub age: u8,
+    pub ca: u8,
+    pub pa: u8,
+    pub rpa: f32,
+    pub nationality: String,
+    pub is_eu_national: bool,
+    pub condition: u8,
+    pub sharpness: u8,
+    pub wage_per_week: u32,
+    pub contract_expires_year: u16,
+    pub positions: Vec<PositionFamiliarity>,
+    pub left_foot: u8,
+    pub right_foot: u8,
+    pub personality: String,
+    pub attributes: HashMap<String, u8>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LiveTacticSlot {
+    pub slot_index: u8,
+    pub position_code: String,
+    pub pitch_x: f32,
+    pub pitch_y: f32,
+    pub assigned_player_id: Option<u32>,
+    pub role_id: u16,
+    pub duty_id: u8,
+    pub mentality: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LiveTacticResponse {
+    pub club_id: u32,
+    pub club_name: String,
+    pub formation_name: String,
+    pub mentality: String,
+    pub slots: Vec<LiveTacticSlot>,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ScoutFilterQuery {
+    pub search: Option<String>,
+    pub position: Option<String>,
+    pub min_ca: Option<u8>,
+    pub min_pa: Option<u8>,
+    pub min_rpa: Option<f32>,
+    pub max_age: Option<u8>,
+    pub club_id: Option<u32>,
+    pub limit: Option<usize>,
+    pub offset: Option<usize>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScoutQueryResult {
+    pub total_database: usize,
+    pub total_filtered: usize,
+    pub offset: usize,
+    pub limit: usize,
+    pub players: Vec<PlayerRecord>,
+    pub in_game_date: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ModifyFinancesPayload {
+    pub club_id: u32,
+    pub new_transfer_budget: Option<i64>,
+    pub new_wage_budget_weekly: Option<i64>,
+    pub new_bank_balance: Option<i64>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ModifyPlayerPayload {
+    pub player_id: u32,
+    pub set_condition_100: bool,
+    pub set_sharpness_100: bool,
+    pub heal_injuries: bool,
+    pub ca_override: Option<u8>,
+    pub pa_override: Option<u8>,
+    pub attributes_patch: Option<HashMap<String, u8>>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ModifierResult {
+    pub success: bool,
+    pub patched_offsets_count: u32,
+    pub message: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MatchSnapshotT1 {
+    pub snapshot_id: String,
+    pub timestamp_ms: u64,
+    pub target_player_id: u32,
+    pub person_base_address: u64,
+    pub raw_counters_t1: HashMap<String, i32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct MatchDifferentialReport {
+    pub player_id: u32,
+    pub player_name: String,
+    pub minutes_played_delta: u16,
+    pub delta_counters: HashMap<String, i32>,
+    pub metrics_per_90: HashMap<String, f32>,
+}
+
+// =========================================================================
+// PHASE 1 PILOT: ASSISTANT HELPER DTOS (MATCH INTEL & DEVELOPMENT)
+// =========================================================================
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpponentExploits {
+    pub club_id: u32,
+    pub club_name: String,
+    pub formation_name: String,
+    pub danger_rating: u8, // 1 - 100
+    pub top_3_weaknesses: Vec<OpponentWeakness>,
+    pub opposition_instructions: Vec<OppositionInstructionRecord>,
+    pub tactical_tweak: TacticalTweakDecision,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OpponentWeakness {
+    pub title: String,
+    pub description: String,
+    pub category: String, // "slow_defense" | "nervous_outlet" | "aerial_weakness" | "one_footed_flank" | "flank_vacuum"
+    pub target_player_name: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct OppositionInstructionRecord {
+    pub player_uid: u32,
+    pub player_name: String,
+    pub position: String,
+    pub tight_marking: String, // "Always" | "Never" | "Default"
+    pub trigger_press: String, // "Always" | "Never" | "Default"
+    pub tackling: String,      // "Harder" | "Ease Off" | "Default"
+    pub show_onto_foot: String,// "Left Foot" | "Right Foot" | "Weaker Foot" | "None"
+    pub reasoning: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TacticalTweakDecision {
+    pub is_overhaul_recommended: bool,
+    pub current_tactic_win_prob: f32,
+    pub tweak_tactic_win_prob: f32,
+    pub overhaul_formation_name: Option<String>,
+    pub overhaul_win_prob: Option<f32>,
+    pub recommended_team_instructions: Vec<String>,
+    pub overhaul_reasoning: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PlayerDevelopmentRecord {
+    pub uid: u32,
+    pub name: String,
+    pub age: u8,
+    pub position: String,
+    pub ca: u16,
+    pub pa: u16,
+    pub rpa: u16,
+    pub headroom: i16,
+    pub health_category: String, // "fast_track" | "needs_guidance" | "danger_slacker"
+    pub personality: RawPersonalityMetrics,
+    pub competitive_hidden: RawCompetitiveMetrics,
+    pub recommended_training_focus: String,
+    pub loan_alert: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RawPersonalityMetrics {
+    pub professionalism: u8,
+    pub ambition: u8,
+    pub determination: u8,
+    pub loyalty: u8,
+    pub pressure: u8,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RawCompetitiveMetrics {
+    pub consistency: u8,
+    pub important_matches: u8,
+    pub injury_proneness: u8,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MentoringBlueprint {
+    pub squad_state: String, // "mentors_available" | "mentor_deficit"
+    pub groups: Vec<MentoringGroup>,
+    pub transfer_recommendations: Vec<MentorTransferTarget>,
+    pub contamination_warnings: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MentoringGroup {
+    pub group_name: String,
+    pub mentor_name: String,
+    pub mentor_uid: u32,
+    pub mentor_professionalism: u8,
+    pub mentee_names: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MentorTransferTarget {
+    pub uid: u32,
+    pub name: String,
+    pub age: u8,
+    pub club: String,
+    pub professionalism: u8,
+    pub estimated_value: String,
+}
+

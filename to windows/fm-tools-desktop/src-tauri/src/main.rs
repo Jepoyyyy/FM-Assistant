@@ -1,0 +1,175 @@
+// Prevents additional console window on Windows in release, DO NOT REMOVE!!
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+fn main() {
+  app_lib::run();
+}
+
+#[cfg(test)]
+mod tests {
+    use app_lib::fm_core::database::InMemoryPlayerDb;
+    use app_lib::fm_core::development::*;
+    use app_lib::fm_core::match_intel::*;
+    use app_lib::fm_core::types::{PlayerRecord, PositionFamiliarity};
+    use std::collections::HashMap;
+
+    fn make_test_player(
+        id: u32,
+        name: &str,
+        age: u8,
+        ca: u8,
+        pa: u8,
+        pos: &str,
+        prof: u8,
+        amb: u8,
+        left_foot: u8,
+        right_foot: u8,
+    ) -> PlayerRecord {
+        let mut attributes = HashMap::new();
+        attributes.insert("professionalism".to_string(), prof);
+        attributes.insert("ambition".to_string(), amb);
+        attributes.insert("determination".to_string(), 15);
+        attributes.insert("pace".to_string(), 14);
+        attributes.insert("acceleration".to_string(), 14);
+        attributes.insert("composure".to_string(), 12);
+        attributes.insert("firstTouch".to_string(), 12);
+        attributes.insert("vision".to_string(), 12);
+        attributes.insert("passing".to_string(), 12);
+
+        PlayerRecord {
+            id,
+            person_address: 0x1000 + id as u64,
+            full_name: name.to_string(),
+            club_id: 1,
+            club_name: "Test Club".to_string(),
+            age,
+            ca,
+            pa,
+            rpa: pa as f32,
+            nationality: "England".to_string(),
+            is_eu_national: true,
+            condition: 100,
+            sharpness: 95,
+            wage_per_week: 25000,
+            contract_expires_year: 2028,
+            positions: vec![PositionFamiliarity {
+                position: pos.to_string(),
+                rating: 20,
+            }],
+            left_foot,
+            right_foot,
+            personality: "Balanced".to_string(),
+            attributes,
+        }
+    }
+
+    #[test]
+    fn test_rpa_verified_and_edge_cases() {
+        // Verified case: ca: 124, pa: 172, amb: 16, prof: 17, age: 19 -> 158
+        assert_eq!(compute_rpa(124, 172, 16, 17, 19), 158);
+
+        // Edge case E9: PA <= CA
+        assert_eq!(compute_rpa(160, 150, 15, 15, 20), 160);
+        assert_eq!(compute_rpa(180, 180, 18, 18, 22), 180);
+
+        // Edge case E10: Extreme slacker clamp 0.10
+        assert_eq!(compute_rpa(100, 200, 1, 1, 18), 110);
+
+        // Edge case E11: Perfect wonderkid
+        assert_eq!(compute_rpa(100, 200, 20, 20, 17), 185);
+    }
+
+    #[test]
+    fn test_health_and_training_focus() {
+        assert_eq!(classify_development_health(16, 14), "fast_track");
+        assert_eq!(classify_development_health(12, 14), "needs_guidance");
+        assert_eq!(classify_development_health(8, 16), "danger_slacker");
+
+        assert_eq!(get_recommended_training_focus("AML"), "Quickness (Pace & Acceleration)");
+        assert_eq!(get_recommended_training_focus("MC"), "Passing & Final Third");
+        assert_eq!(get_recommended_training_focus("DC"), "Defensive Positioning & Aerial");
+    }
+
+    #[test]
+    fn test_loan_alert_boundaries() {
+        assert!(check_loan_alert(18, 4).is_some());
+        assert!(check_loan_alert(18, 5).is_none());
+        assert!(check_loan_alert(17, 0).is_none());
+        assert!(check_loan_alert(22, 1).is_none());
+    }
+
+    #[test]
+    fn test_match_intel_vulnerability_and_ois() {
+        // Slow CB
+        let mut slow_cb = make_test_player(1, "Slow Defender", 31, 130, 140, "DC", 14, 12, 10, 18);
+        slow_cb.attributes.insert("pace".to_string(), 9);
+
+        let striker = make_test_player(2, "Fast Striker", 22, 155, 175, "STC", 16, 16, 12, 18);
+
+        let weaknesses = evaluate_vulnerabilities(&[slow_cb], "4-3-3", &[striker]);
+        assert_eq!(weaknesses.len(), 1);
+        assert_eq!(weaknesses[0].category, "slow_defense");
+
+        // Both-footed winger (Edge case E7)
+        let both_footed = make_test_player(3, "Ambidextrous", 24, 145, 160, "AMR", 15, 15, 17, 18);
+        let ois = generate_opposition_instructions(&[both_footed]);
+        assert_eq!(ois[0].show_onto_foot, "None");
+
+        // One-footed right winger
+        let right_only = make_test_player(4, "Right Wing", 23, 140, 155, "AMR", 14, 14, 6, 18);
+        let ois_right = generate_opposition_instructions(&[right_only]);
+        assert_eq!(ois_right[0].show_onto_foot, "Left Foot");
+    }
+
+    #[test]
+    fn test_hybrid_decision_thresholds() {
+        // Delta = 14.99% -> No overhaul
+        let dec_sub = evaluate_tactical_tweak(&[], 0.50, 0.55, 0.6999, Some("3-4-2-1 Box"), Some("Reason"));
+        assert!(!dec_sub.is_overhaul_recommended);
+
+        // Delta = 15.00% -> Overhaul triggered
+        let dec_overhaul = evaluate_tactical_tweak(&[], 0.50, 0.55, 0.70, Some("3-4-2-1 Box"), Some("Reason"));
+        assert!(dec_overhaul.is_overhaul_recommended);
+        assert_eq!(dec_overhaul.overhaul_formation_name.as_deref(), Some("3-4-2-1 Box"));
+    }
+
+    #[test]
+    fn test_mentoring_blueprint_and_contamination_guard() {
+        let db = InMemoryPlayerDb::new().unwrap();
+        let blueprint = generate_mentoring_blueprint(&db, None).unwrap();
+        assert_eq!(blueprint.squad_state, "mentors_available");
+        assert!(!blueprint.groups.is_empty());
+        assert!(!blueprint.contamination_warnings.is_empty());
+    }
+
+    #[test]
+    fn test_opponent_exploits_camel_case_serialization() {
+        let exploits = app_lib::fm_core::types::OpponentExploits {
+            club_id: 42,
+            club_name: "Test Club".to_string(),
+            formation_name: "4-3-3 DM".to_string(),
+            danger_rating: 75,
+            top_3_weaknesses: vec![],
+            opposition_instructions: vec![],
+            tactical_tweak: app_lib::fm_core::types::TacticalTweakDecision {
+                is_overhaul_recommended: false,
+                current_tactic_win_prob: 0.55,
+                tweak_tactic_win_prob: 0.62,
+                overhaul_formation_name: None,
+                overhaul_win_prob: None,
+                recommended_team_instructions: vec![],
+                overhaul_reasoning: None,
+            },
+        };
+
+        let json = serde_json::to_string(&exploits).expect("Failed to serialize OpponentExploits");
+        assert!(json.contains("\"clubId\":42"), "clubId missing: {}", json);
+        assert!(json.contains("\"clubName\":\"Test Club\""), "clubName missing: {}", json);
+        assert!(json.contains("\"formationName\":\"4-3-3 DM\""), "formationName missing: {}", json);
+        assert!(json.contains("\"dangerRating\":75"), "dangerRating missing: {}", json);
+        assert!(json.contains("\"top3Weaknesses\":[]"), "top3Weaknesses missing: {}", json);
+        assert!(json.contains("\"oppositionInstructions\":[]"), "oppositionInstructions missing: {}", json);
+        assert!(json.contains("\"tacticalTweak\":{"), "tacticalTweak missing: {}", json);
+    }
+}
+

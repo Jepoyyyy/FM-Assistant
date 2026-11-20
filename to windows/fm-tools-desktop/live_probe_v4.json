@@ -1,0 +1,380 @@
+{
+  "timestamp": "2026-10-24T07:09:55.073Z",
+  "process": {
+    "running": true,
+    "pid": 23912,
+    "buildId": 1956370,
+    "version": "24.2.0"
+  },
+  "tactics": [
+    {
+      "slotNumber": 1,
+      "address": "0x5e9c2250",
+      "mentality": "positive",
+      "slots": [
+        {
+          "slotId": "live-slot-1",
+          "position": "AMC",
+          "x": 50,
+          "y": 62,
+          "roleId": "cm",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-2",
+          "position": "AMC",
+          "x": 50,
+          "y": 62,
+          "roleId": "mez",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-3",
+          "position": "DM",
+          "x": 58,
+          "y": 36,
+          "roleId": "if",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-4",
+          "position": "MC",
+          "x": 35,
+          "y": 49,
+          "roleId": "bbm",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-5",
+          "position": "AMC",
+          "x": 35,
+          "y": 62,
+          "roleId": "ap",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-6",
+          "position": "MC",
+          "x": 69,
+          "y": 49,
+          "roleId": "dlp",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-7",
+          "position": "MC",
+          "x": 35,
+          "y": 49,
+          "roleId": "w",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-8",
+          "position": "DM",
+          "x": 50,
+          "y": 36,
+          "roleId": "af",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-9",
+          "position": "MC",
+          "x": 35,
+          "y": 49,
+          "roleId": "cm",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-10",
+          "position": "MC",
+          "x": 50,
+          "y": 49,
+          "roleId": "mez",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-11",
+          "position": "DM",
+          "x": 58,
+          "y": 36,
+          "roleId": "if",
+          "duty": "Support",
+          "customPIs": []
+        }
+      ],
+      "activeAssignedPlayers": []
+    },
+    {
+      "slotNumber": 2,
+      "address": "0x5e9c5260",
+      "mentality": "very_defensive",
+      "slots": [
+        {
+          "slotId": "live-slot-1",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "ap",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-2",
+          "position": "DR",
+          "x": 99,
+          "y": 23,
+          "roleId": "dlp",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-3",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "w",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-4",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "af",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-5",
+          "position": "DR",
+          "x": 99,
+          "y": 23,
+          "roleId": "cm",
+          "duty": "Support",
+          "assignedPlayerId": "106",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-6",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "mez",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-7",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "if",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-8",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "bbm",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-9",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "ap",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-10",
+          "position": "DR",
+          "x": 99,
+          "y": 23,
+          "roleId": "dlp",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-11",
+          "position": "GK",
+          "x": 99,
+          "y": 10,
+          "roleId": "w",
+          "duty": "Support",
+          "customPIs": []
+        }
+      ],
+      "activeAssignedPlayers": [
+        {
+          "slotId": "live-slot-5",
+          "position": "DR",
+          "x": 99,
+          "y": 23,
+          "roleId": "cm",
+          "duty": "Support",
+          "assignedPlayerId": "106",
+          "customPIs": []
+        }
+      ]
+    },
+    {
+      "slotNumber": 3,
+      "address": "0xa4ba8e70",
+      "mentality": "defensive",
+      "slots": [
+        {
+          "slotId": "live-slot-1",
+          "position": "DL",
+          "x": 23,
+          "y": 23,
+          "roleId": "w",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-2",
+          "position": "DM",
+          "x": 35,
+          "y": 36,
+          "roleId": "cm",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-3",
+          "position": "DL",
+          "x": 23,
+          "y": 23,
+          "roleId": "mez",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-4",
+          "position": "GK",
+          "x": 20,
+          "y": 10,
+          "roleId": "if",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-5",
+          "position": "DC",
+          "x": 31,
+          "y": 23,
+          "roleId": "dlp",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-6",
+          "position": "DL",
+          "x": 23,
+          "y": 23,
+          "roleId": "w",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-7",
+          "position": "MR",
+          "x": 255,
+          "y": 49,
+          "roleId": "cm",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-8",
+          "position": "DR",
+          "x": 255,
+          "y": 23,
+          "roleId": "mez",
+          "duty": "Support",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-9",
+          "position": "DR",
+          "x": 255,
+          "y": 23,
+          "roleId": "cm",
+          "duty": "Support",
+          "assignedPlayerId": "42",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-10",
+          "position": "GK",
+          "x": 255,
+          "y": 10,
+          "roleId": "mez",
+          "duty": "Support",
+          "assignedPlayerId": "42",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-11",
+          "position": "GK",
+          "x": 255,
+          "y": 10,
+          "roleId": "if",
+          "duty": "Support",
+          "assignedPlayerId": "42",
+          "customPIs": []
+        }
+      ],
+      "activeAssignedPlayers": [
+        {
+          "slotId": "live-slot-9",
+          "position": "DR",
+          "x": 255,
+          "y": 23,
+          "roleId": "cm",
+          "duty": "Support",
+          "assignedPlayerId": "42",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-10",
+          "position": "GK",
+          "x": 255,
+          "y": 10,
+          "roleId": "mez",
+          "duty": "Support",
+          "assignedPlayerId": "42",
+          "customPIs": []
+        },
+        {
+          "slotId": "live-slot-11",
+          "position": "GK",
+          "x": 255,
+          "y": 10,
+          "roleId": "if",
+          "duty": "Support",
+          "assignedPlayerId": "42",
+          "customPIs": []
+        }
+      ]
+    }
+  ],
+  "teamVectors": [],
+  "squadPlayers": []
+}
