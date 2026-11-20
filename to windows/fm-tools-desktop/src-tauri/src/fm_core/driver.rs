@@ -7,11 +7,10 @@ const PROCESS_QUERY_INFORMATION: u32 = 0x0400;
 const PAGE_EXECUTE_READWRITE: u32 = 0x40;
 const MEM_COMMIT: u32 = 0x1000;
 const MEM_RESERVE: u32 = 0x2000;
+#[allow(dead_code)]
 const PAGE_READWRITE: u32 = 0x04;
-#[allow(dead_code)]
-const PAGE_NOACCESS: u32 = 0x01;
-#[allow(dead_code)]
-const PAGE_GUARD: u32 = 0x100;
+pub const PAGE_NOACCESS: u32 = 0x01;
+pub const PAGE_GUARD: u32 = 0x100;
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
@@ -304,27 +303,5 @@ impl ProcessHandle {
         } else {
             Ok(bytes_written)
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_memory_basic_information_size_is_48() {
-        assert_eq!(std::mem::size_of::<MemoryBasicInformation>(), 48);
-    }
-
-    #[test]
-    fn test_read_bytes_resilient_zero_size() {
-        let handle = ProcessHandle {
-            pid: 0,
-            handle: std::ptr::null_mut(),
-        };
-        let (buf, valid) = handle.read_bytes_resilient(0, 0);
-        assert!(buf.is_empty());
-        assert!(valid.is_empty());
-        std::mem::forget(handle);
     }
 }

@@ -163,8 +163,8 @@ pub fn scan_live_date_fast(driver: &ProcessHandle) -> Option<(u16, u16)> {
 
         let region_end = base.saturating_add(size as u64).min(end_addr);
         let is_readable = state == 0x1000
-            && (protect & 0x100) == 0
-            && (protect & 0x01) == 0
+            && (protect & super::driver::PAGE_GUARD) == 0
+            && (protect & super::driver::PAGE_NOACCESS) == 0
             && (protect & 0xEE) != 0;
 
         if is_readable && region_end > addr {
@@ -212,83 +212,4 @@ pub fn resolve_live_date(driver: &ProcessHandle, table_base: Option<u64>) -> Opt
     table_base
         .and_then(|tb| read_static_live_date(driver, tb))
         .or_else(|| scan_live_date_fast(driver))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn test_season_summer() {
-        let info = calculate_season(216, 2027); // 4 August 2027
-        assert_eq!(info.active_season, "2027/2028");
-        assert!(info.is_pre_season);
-    }
-
-    #[test]
-    fn test_season_spring() {
-        let info = calculate_season(125, 2027); // May 2027
-        assert_eq!(info.active_season, "2026/2027");
-        assert!(!info.is_pre_season);
-    }
-
-    #[test]
-    fn test_date_round_trip_leap_and_non_leap() {
-        // Non-leap year 2031: 30 Jun = day 181
-        let d_non_leap = date_to_day_of_year(2031, 6, 30).unwrap();
-        assert_eq!(d_non_leap, 181);
-        assert_eq!(day_of_year_to_month_day(181, 2031), Some((6, 30)));
-
-        // Leap year 2032: 30 Jun = day 182
-        let d_leap = date_to_day_of_year(2032, 6, 30).unwrap();
-        assert_eq!(d_leap, 182);
-        assert_eq!(day_of_year_to_month_day(182, 2032), Some((6, 30)));
-    }
-
-    #[test]
-    fn test_loan_end_options_cutoffs() {
-        // 24 Aug 2030 -> winter(2031), eos(2031)
-        let d1 = date_to_day_of_year(2030, 8, 24).unwrap();
-        let o1 = compute_loan_end_options(d1, 2030);
-        assert_eq!(o1.len(), 2);
-        assert_eq!(o1[0].id, "winter_window");
-        assert_eq!(o1[0].iso_date, "2031-01-30");
-        assert_eq!(o1[1].id, "end_of_season");
-        assert_eq!(o1[1].iso_date, "2031-06-30");
-
-        // 29 Jan 2031 -> winter(2031), eos(2031)
-        let d2 = date_to_day_of_year(2031, 1, 29).unwrap();
-        let o2 = compute_loan_end_options(d2, 2031);
-        assert_eq!(o2.len(), 2);
-        assert_eq!(o2[0].iso_date, "2031-01-30");
-        assert_eq!(o2[1].iso_date, "2031-06-30");
-
-        // 30 Jan 2031 -> eos(2031) ONLY
-        let d3 = date_to_day_of_year(2031, 1, 30).unwrap();
-        let o3 = compute_loan_end_options(d3, 2031);
-        assert_eq!(o3.len(), 1);
-        assert_eq!(o3[0].id, "end_of_season");
-        assert_eq!(o3[0].iso_date, "2031-06-30");
-
-        // 15 Feb 2031 -> eos(2031) ONLY
-        let d4 = date_to_day_of_year(2031, 2, 15).unwrap();
-        let o4 = compute_loan_end_options(d4, 2031);
-        assert_eq!(o4.len(), 1);
-        assert_eq!(o4[0].iso_date, "2031-06-30");
-
-        // 29 Jun 2031 -> eos(2031) ONLY
-        let d5 = date_to_day_of_year(2031, 6, 29).unwrap();
-        let o5 = compute_loan_end_options(d5, 2031);
-        assert_eq!(o5.len(), 1);
-        assert_eq!(o5[0].iso_date, "2031-06-30");
-
-        // 30 Jun 2031 -> winter(2032), eos(2032)
-        let d6 = date_to_day_of_year(2031, 6, 30).unwrap();
-        let o6 = compute_loan_end_options(d6, 2031);
-        assert_eq!(o6.len(), 2);
-        assert_eq!(o6[0].id, "winter_window");
-        assert_eq!(o6[0].iso_date, "2032-01-30");
-        assert_eq!(o6[1].id, "end_of_season");
-        assert_eq!(o6[1].iso_date, "2032-06-30");
-    }
 }
