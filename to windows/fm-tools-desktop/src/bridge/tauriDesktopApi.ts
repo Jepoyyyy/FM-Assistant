@@ -12,10 +12,18 @@ import {
   Duty,
   PositionalFamiliarity,
   OpponentExploits,
+  ClubSummary,
+  MatchIntelQueryOptions,
   PlayerDevelopmentRecord,
   MentoringBlueprint,
 } from '../types';
 import { DEMO_SQUADS } from '../data/demoSquads';
+
+const MOCK_SCOUT_CLUBS: ClubSummary[] = [
+  { clubId: 2, clubName: 'Manchester Blue', division: 'English Premier Division', playerCount: 25, avgCa: 162 },
+  { clubId: 3, clubName: 'Liverpool Red', division: 'English Premier Division', playerCount: 24, avgCa: 158 },
+  { clubId: 4, clubName: 'Madrid White', division: 'Spanish First Division', playerCount: 26, avgCa: 165 },
+];
 
 const MOCK_OPPONENT_EXPLOITS: OpponentExploits = {
   clubId: 2,
@@ -676,16 +684,40 @@ export function createTauriDesktopApi(): FmDesktopAPI {
       };
     },
 
-    async getNextMatchIntel(): Promise<OpponentExploits> {
+    async listScoutClubs(excludeUserClub = true): Promise<ClubSummary[]> {
       if (!isTauri) {
-        return MOCK_OPPONENT_EXPLOITS;
+        return MOCK_SCOUT_CLUBS;
       }
       try {
-        const res = await invoke<OpponentExploits>('cmd_get_next_match_intel');
+        const res = await invoke<ClubSummary[]>('cmd_list_scout_clubs', { excludeUserClub });
+        return res ?? [];
+      } catch (err: unknown) {
+        console.warn('Failed to invoke cmd_list_scout_clubs:', err);
+        return [];
+      }
+    },
+
+    async getNextMatchIntel(options?: MatchIntelQueryOptions): Promise<OpponentExploits> {
+      if (!isTauri) {
+        const selectedClub = options?.opponentClubId
+          ? MOCK_SCOUT_CLUBS.find((c) => c.clubId === options.opponentClubId)
+          : undefined;
+        return {
+          ...MOCK_OPPONENT_EXPLOITS,
+          clubId: selectedClub?.clubId ?? MOCK_OPPONENT_EXPLOITS.clubId,
+          clubName: selectedClub?.clubName ?? MOCK_OPPONENT_EXPLOITS.clubName,
+          formationName: options?.opponentFormation || MOCK_OPPONENT_EXPLOITS.formationName,
+        };
+      }
+      try {
+        const res = await invoke<OpponentExploits>('cmd_get_next_match_intel', {
+          opponentClubId: options?.opponentClubId ?? null,
+          opponentFormation: options?.opponentFormation ?? null,
+        });
         return res ?? {
           clubId: 0,
-          clubName: 'No Opponent Data',
-          formationName: 'Awaiting Match / Disconnected',
+          clubName: 'Select Opponent Club',
+          formationName: 'Choose an opponent club & formation',
           dangerRating: 0,
           top3Weaknesses: [],
           oppositionInstructions: [],
@@ -700,8 +732,8 @@ export function createTauriDesktopApi(): FmDesktopAPI {
         console.warn('Failed to invoke cmd_get_next_match_intel:', err);
         return {
           clubId: 0,
-          clubName: 'No Opponent Data',
-          formationName: 'Awaiting Match / Disconnected',
+          clubName: 'Select Opponent Club',
+          formationName: 'Choose an opponent club & formation',
           dangerRating: 0,
           top3Weaknesses: [],
           oppositionInstructions: [],

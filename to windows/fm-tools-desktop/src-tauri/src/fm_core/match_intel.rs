@@ -1,5 +1,5 @@
 use super::database::InMemoryPlayerDb;
-use super::scanner::{find_fm_process, KNOWN_BUILDS};
+use super::scanner::{find_fm_process, resolve_verified_active_human_club};
 use super::driver::ProcessHandle;
 use super::types::{
     OpponentExploits, OpponentWeakness, OppositionInstructionRecord, PlayerRecord,
@@ -279,116 +279,138 @@ pub fn evaluate_tactical_tweak(
     }
 }
 
-/// Resolves the upcoming match intel and opponent exploits end-to-end.
-pub fn evaluate_next_match_intel(db: &InMemoryPlayerDb) -> Result<OpponentExploits, String> {
-    // 1. Resolve human manager and user club dynamically
-    let mut resolved_user_club_id = None;
+fn build_unselected_opponent_exploits(
+    club_id: u32,
+    club_name: &str,
+    formation_name: &str,
+    instruction: &str,
+) -> OpponentExploits {
+    OpponentExploits {
+        club_id,
+        club_name: club_name.to_string(),
+        formation_name: formation_name.to_string(),
+        danger_rating: 0,
+        top_3_weaknesses: Vec::new(),
+        opposition_instructions: Vec::new(),
+        tactical_tweak: TacticalTweakDecision {
+            is_overhaul_recommended: false,
+            current_tactic_win_prob: 0.50,
+            tweak_tactic_win_prob: 0.50,
+            overhaul_formation_name: None,
+            overhaul_win_prob: None,
+            recommended_team_instructions: vec![instruction.to_string()],
+            overhaul_reasoning: None,
+        },
+    }
+}
 
+/// Evaluates upcoming match intel and opponent exploits from SQLite for a chosen opponent club & formation.
+pub fn evaluate_next_match_intel(
+    db: &InMemoryPlayerDb,
+    opponent_club_id: Option<u32>,
+    opponent_formation: Option<String>,
+) -> Result<OpponentExploits, String> {
+    let opp_cid = opponent_club_id.unwrap_or(0);
+    if opp_cid == 0 {
+        return Ok(build_unselected_opponent_exploits(
+            0,
+            "Select Opponent Club",
+            "Choose an opponent club & formation",
+            "Select an opponent club from the synced database to generate OIs",
+        ));
+    }
+
+    // 1. Query selected opponent squad ordered by Current Ability (Starting XI proxy)
+    let opp_query = ScoutFilterQuery {
+        club_id: Some(opp_cid),
+        sort_by: Some("ca".to_string()),
+        sort_direction: Some("desc".to_string()),
+        limit: Some(18),
+        ..Default::default()
+    };
+    let opponent_players = db.query_players(&opp_query).map(|r| r.players).unwrap_or_default();
+    if opponent_players.is_empty() {
+        return Ok(build_unselected_opponent_exploits(
+            opp_cid,
+            "Opponent Squad Not Synced",
+            "Run Live RAM Sync to populate this club",
+            "Run Live RAM Sync to populate players for this club",
+        ));
+    }
+
+    let opponent_club_name = opponent_players[0].club_name.clone();
+    let opponent_formation = opponent_formation
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "4-3-3 DM Wide".to_string());
+
+    // 2. Resolve user's active club via invariant-checked Human Manager scan for CA comparison
+    let mut resolved_user_club: Option<(u64, u32, String)> = None;
     if let Some((pid, base)) = find_fm_process() {
         if let Some(driver) = ProcessHandle::open_read(pid) {
-            for build in KNOWN_BUILDS {
-                let table_base = base.wrapping_add(build.global_table_rva);
-                if let Some((_mgr, cid, _cname)) = super::scanner::resolve_active_human_club(&driver, table_base) {
-                    resolved_user_club_id = Some(cid);
-                    break;
-                }
+            if let Some((table_base, _mgr, cid, cname)) = resolve_verified_active_human_club(&driver, base) {
+                resolved_user_club = Some((table_base, cid, cname));
             }
         }
     }
 
-    let user_club_id = resolved_user_club_id
-        .or_else(|| db.get_dominant_club_id().ok())
-        .unwrap_or(1);
+    let user_club_id = resolved_user_club
+        .as_ref()
+        .map(|(_, cid, _)| *cid)
+        .or_else(|| db.get_dominant_club_id().ok().filter(|&cid| cid != opp_cid))
+        .unwrap_or(0);
 
-    // 2. Query user club players & strikers for pace/aerial gap calculation
-    let user_query = ScoutFilterQuery {
-        club_id: Some(user_club_id),
-        limit: Some(25),
-        ..Default::default()
+    let mut user_players = if user_club_id > 0 {
+        let user_query = ScoutFilterQuery {
+            club_id: Some(user_club_id),
+            sort_by: Some("ca".to_string()),
+            sort_direction: Some("desc".to_string()),
+            limit: Some(25),
+            ..Default::default()
+        };
+        db.query_players(&user_query).map(|r| r.players).unwrap_or_default()
+    } else {
+        Vec::new()
     };
-    let mut user_players = db.query_players(&user_query).map(|r| r.players).unwrap_or_default();
+
     if user_players.is_empty() {
-        if let Some((pid, base)) = find_fm_process() {
-            if let Some(driver) = ProcessHandle::open_read(pid) {
-                for build in KNOWN_BUILDS {
-                    let table_base = base.wrapping_add(build.global_table_rva);
-                    let club_name_opt = super::scanner::resolve_active_human_club(&driver, table_base).map(|(_, _, cn)| cn);
-                    user_players = super::player_parser::extract_club_players_fast(&driver, table_base, user_club_id, club_name_opt.as_deref());
+        if let Some((table_base, cid, cname)) = resolved_user_club {
+            if let Some((pid, _)) = find_fm_process() {
+                if let Some(driver) = ProcessHandle::open_read(pid) {
+                    user_players = super::player_parser::extract_club_players_fast(
+                        &driver,
+                        table_base,
+                        cid,
+                        Some(cname.as_str()),
+                    );
                     if !user_players.is_empty() {
                         let _ = db.insert_batch(&user_players);
-                        break;
                     }
                 }
             }
         }
     }
+
     let user_strikers: Vec<PlayerRecord> = user_players
         .iter()
         .filter(|p| p.positions.iter().any(|pos| pos.position == "STC" && pos.rating >= 15))
         .cloned()
         .collect();
 
-    // 3. Resolve opponent club (distinct from user club)
-    let (opponent_club_id, opponent_club_name) = match db.get_distinct_club_excluding(user_club_id) {
-        Ok((cid, cname)) => (cid, cname),
-        Err(_) => (0, String::new()),
-    };
-    let opponent_formation = "Estimated 4-3-3 (Scouted Squad)".to_string();
-
-    let query = ScoutFilterQuery {
-        club_id: if opponent_club_id > 0 { Some(opponent_club_id) } else { None },
-        limit: Some(18),
-        ..Default::default()
-    };
-    let opponent_players = if opponent_club_id > 0 {
-        db.query_players(&query).map(|r| r.players).unwrap_or_default()
-    } else {
-        Vec::new()
-    };
-
-    if opponent_players.is_empty() {
-        return Ok(OpponentExploits {
-            club_id: 0,
-            club_name: if user_players.is_empty() {
-                "No Opponent (FM Disconnected)".to_string()
-            } else {
-                "Awaiting Opponent Data".to_string()
-            },
-            formation_name: "Sync Full Database to Scout Opponents".to_string(),
-            danger_rating: 0,
-            top_3_weaknesses: Vec::new(),
-            opposition_instructions: Vec::new(),
-            tactical_tweak: TacticalTweakDecision {
-                is_overhaul_recommended: false,
-                current_tactic_win_prob: 0.50,
-                tweak_tactic_win_prob: 0.50,
-                overhaul_formation_name: None,
-                overhaul_win_prob: None,
-                recommended_team_instructions: vec!["Sync database to load full league schedule".to_string()],
-                overhaul_reasoning: None,
-            },
-        });
-    }
-
-    // 4. Evaluate 5 vulnerability vectors
+    // 3. Evaluate 5 vulnerability vectors
     let top_3_weaknesses = evaluate_vulnerabilities(&opponent_players, &opponent_formation, &user_strikers);
 
-    // 5. Generate automated OIs
+    // 4. Generate automated OIs
     let opposition_instructions = generate_opposition_instructions(&opponent_players);
 
-    // 6. Dynamic CA-based win probabilities & danger rating
+    // 5. Dynamic CA-based win probabilities & danger rating
     let user_avg_ca = if user_players.is_empty() {
         138.0f32
     } else {
         user_players.iter().map(|p| p.ca as f32).sum::<f32>() / user_players.len() as f32
     };
 
-    let opp_avg_ca = if opponent_players.is_empty() {
-        140.0f32
-    } else {
-        opponent_players.iter().map(|p| p.ca as f32).sum::<f32>() / opponent_players.len() as f32
-    };
-
+    let opp_avg_ca = opponent_players.iter().map(|p| p.ca as f32).sum::<f32>() / opponent_players.len() as f32;
     let danger_rating = ((opp_avg_ca / 200.0) * 100.0).round().clamp(1.0, 99.0) as u8;
 
     let ca_diff = user_avg_ca - opp_avg_ca;
@@ -396,7 +418,10 @@ pub fn evaluate_next_match_intel(db: &InMemoryPlayerDb) -> Result<OpponentExploi
     let base_win_prob = (1.0 / (1.0 + 10.0f32.powf(exponent))).clamp(0.15, 0.85);
     let tweak_win_prob = (base_win_prob + 0.08).clamp(0.20, 0.90);
 
-    let is_narrow = opponent_formation.contains("Narrow") || opponent_formation.contains("Diamond");
+    let is_narrow = opponent_formation.contains("Narrow")
+        || opponent_formation.contains("Diamond")
+        || opponent_formation.contains("4-3-1-2")
+        || opponent_formation.contains("5-3-2");
     let (overhaul_win_prob, overhaul_formation, overhaul_reason) = if is_narrow {
         (
             (tweak_win_prob + 0.16).clamp(0.35, 0.95),
@@ -421,7 +446,7 @@ pub fn evaluate_next_match_intel(db: &InMemoryPlayerDb) -> Result<OpponentExploi
     );
 
     Ok(OpponentExploits {
-        club_id: opponent_club_id,
+        club_id: opp_cid,
         club_name: opponent_club_name,
         formation_name: opponent_formation,
         danger_rating,

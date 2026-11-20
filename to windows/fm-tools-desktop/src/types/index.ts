@@ -424,7 +424,13 @@ export interface DatabaseQueryResult {
 }
 
 export * from './assistant';
-import { OpponentExploits, PlayerDevelopmentRecord, MentoringBlueprint } from './assistant';
+import {
+  ClubSummary,
+  MatchIntelQueryOptions,
+  MentoringBlueprint,
+  OpponentExploits,
+  PlayerDevelopmentRecord,
+} from './assistant';
 
 export interface FmDesktopAPI {
   platform: string;
@@ -437,7 +443,8 @@ export interface FmDesktopAPI {
   getAllDatabasePlayers: (query?: DatabaseQueryOptions) => Promise<DatabaseQueryResult>;
   startStreamingSync: (options?: { clubName?: string }) => Promise<LiveSyncResult>;
   onSyncProgress: (callback: (p: SyncProgress) => void) => () => void;
-  getNextMatchIntel: () => Promise<OpponentExploits>;
+  listScoutClubs: (excludeUserClub?: boolean) => Promise<ClubSummary[]>;
+  getNextMatchIntel: (options?: MatchIntelQueryOptions) => Promise<OpponentExploits>;
   getSquadDevelopmentRadar: (clubId?: number) => Promise<PlayerDevelopmentRecord[]>;
   getMentoringBlueprint: (clubId?: number) => Promise<MentoringBlueprint>;
 }

@@ -11,9 +11,10 @@ use fm_core::scanner::{find_fm_process, get_process_status, KNOWN_BUILDS};
 use fm_core::stats_lab::calculate_per_90;
 use fm_core::tactic_parser::read_live_tactic;
 use fm_core::types::{
-    GameDateInfo, LiveTacticResponse, MatchDifferentialReport, MatchSnapshotT1, MentoringBlueprint,
-    ModifierResult, ModifyFinancesPayload, ModifyPlayerPayload, OpponentExploits,
-    PlayerDevelopmentRecord, PlayerRecord, ProcessStatus, ScoutFilterQuery, ScoutQueryResult,
+    ClubSummary, GameDateInfo, LiveTacticResponse, MatchDifferentialReport, MatchSnapshotT1,
+    MentoringBlueprint, ModifierResult, ModifyFinancesPayload, ModifyPlayerPayload,
+    OpponentExploits, PlayerDevelopmentRecord, PlayerRecord, ProcessStatus, ScoutFilterQuery,
+    ScoutQueryResult,
 };
 
 #[derive(serde::Serialize, Clone)]
@@ -371,13 +372,40 @@ fn cmd_get_player_118_columns(_player_id: u32) -> Result<HashMap<String, f32>, S
 
 // 6. Assistant Helper Domain (Phase 1 Pilot)
 #[tauri::command]
+async fn cmd_list_scout_clubs(
+    db: State<'_, InMemoryPlayerDb>,
+    exclude_user_club: Option<bool>,
+) -> Result<Vec<ClubSummary>, String> {
+    let db = db.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let exclude_id = if exclude_user_club.unwrap_or(true) {
+            find_fm_process().and_then(|(pid, base)| {
+                ProcessHandle::open_read(pid).and_then(|driver| {
+                    fm_core::scanner::resolve_verified_active_human_club(&driver, base)
+                        .map(|(_, _, cid, _)| cid)
+                })
+            })
+        } else {
+            None
+        };
+        db.list_clubs_summary(exclude_id, Some(500)).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| format!("List scout clubs task failed: {}", e))?
+}
+
+#[tauri::command]
 async fn cmd_get_next_match_intel(
     db: State<'_, InMemoryPlayerDb>,
+    opponent_club_id: Option<u32>,
+    opponent_formation: Option<String>,
 ) -> Result<OpponentExploits, String> {
     let db = db.inner().clone();
-    tauri::async_runtime::spawn_blocking(move || fm_core::match_intel::evaluate_next_match_intel(&db))
-        .await
-        .map_err(|e| format!("Match intel task failed: {}", e))?
+    tauri::async_runtime::spawn_blocking(move || {
+        fm_core::match_intel::evaluate_next_match_intel(&db, opponent_club_id, opponent_formation)
+    })
+    .await
+    .map_err(|e| format!("Match intel task failed: {}", e))?
 }
 
 #[tauri::command]
@@ -427,6 +455,7 @@ pub fn run() {
             cmd_capture_snapshot_t1,
             cmd_compare_snapshot_t2,
             cmd_get_player_118_columns,
+            cmd_list_scout_clubs,
             cmd_get_next_match_intel,
             cmd_get_squad_development_radar,
             cmd_get_mentoring_blueprint,

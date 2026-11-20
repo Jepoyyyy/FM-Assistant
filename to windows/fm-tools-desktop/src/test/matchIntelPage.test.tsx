@@ -101,4 +101,29 @@ describe('MatchIntelPage Component', () => {
 
     Object.assign(navigator, { clipboard: originalClipboard });
   });
+
+  it('renders opponent club and formation selectors and updates formation on change', async () => {
+    render(
+      <MemoryRouter>
+        <MatchIntelPage />
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText('Manchester Blue')).toBeInTheDocument();
+    });
+
+    const clubSelect = screen.getByLabelText('Select opponent club') as HTMLSelectElement;
+    const formationSelect = screen.getByLabelText('Select opponent formation') as HTMLSelectElement;
+    expect(clubSelect).toBeInTheDocument();
+    expect(formationSelect).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: /Liverpool Red/i })).toBeInTheDocument();
+
+    fireEvent.change(formationSelect, { target: { value: '4-2-3-1 Gegenpress' } });
+
+    await waitFor(() => {
+      const formationTexts = screen.getAllByText(/4-2-3-1 Gegenpress/i);
+      expect(formationTexts.length).toBeGreaterThanOrEqual(2);
+    });
+  });
 });
