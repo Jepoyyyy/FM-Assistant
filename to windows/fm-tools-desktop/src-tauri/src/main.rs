@@ -652,5 +652,507 @@ mod tests {
         assert_eq!(playing_wage, 123_456);
         assert_eq!(unused_wage, 123_456);
     }
+
+    #[test]
+    #[ignore = "Requires live fm.exe backup save running"]
+    fn live_wave3_backup_roundtrip() {
+        use app_lib::fm_core::calendar::resolve_live_date;
+        use app_lib::fm_core::driver::ProcessHandle;
+        use app_lib::fm_core::editor_relations::list_live_clubs;
+        use app_lib::fm_core::editor_transfers::{
+            compute_finance_settlement, execute_loan_transfer, execute_permanent_transfer,
+            is_full_club_finance, is_valid_playing_time_code, read_live_transfer_state,
+            resolve_club_first_team, revert_last_transfer_action,
+        };
+        use app_lib::fm_core::modifier::resolve_live_player_ptrs;
+        use app_lib::fm_core::player_parser::extract_club_players_fast;
+        use app_lib::fm_core::scanner::{find_fm_process, verify_invariants, KNOWN_BUILDS};
+        use app_lib::fm_core::types::{LoanTransferPayload, PermanentTransferPayload};
+
+        struct LiveTransferUndoGuard<'a> {
+            driver: &'a ProcessHandle,
+            table_base: u64,
+            uid: u32,
+            pending_revert: bool,
+        }
+
+        impl<'a> Drop for LiveTransferUndoGuard<'a> {
+            fn drop(&mut self) {
+                if self.pending_revert {
+                    let _ = revert_last_transfer_action(self.driver, self.table_base, self.uid);
+                }
+            }
+        }
+
+        #[derive(Clone, Debug, PartialEq, Eq)]
+        struct TeamSquadSnapshot {
+            team_ptr: u64,
+            start: u64,
+            end: u64,
+            cap: u64,
+            entries: Vec<u64>,
+        }
+
+        #[derive(Clone, Debug, PartialEq, Eq)]
+        struct ClubFinanceSnapshot {
+            fin_ptr: u64,
+            is_full: bool,
+            bank: Option<i32>,
+            tb: Option<i32>,
+            tb_pct: Option<i32>,
+        }
+
+        #[derive(Clone, Debug, PartialEq, Eq)]
+        struct LiveTransferSnapshot {
+            person_ptr: u64,
+            pd_base: u64,
+            contract_ptr: u64,
+            orig_contract_team: u64,
+            orig_pd130: u64,
+            orig_pd138: u64,
+            orig_pd140: u64,
+            orig_sub_d0_ptr: u64,
+            orig_sub_d0_slot0: Option<u64>,
+            src_squad: TeamSquadSnapshot,
+            dest_squad: TeamSquadSnapshot,
+            src_fin: ClubFinanceSnapshot,
+            dest_fin: ClubFinanceSnapshot,
+        }
+
+        fn read_team_squad_snapshot(driver: &ProcessHandle, team_ptr: u64) -> TeamSquadSnapshot {
+            let start = driver.read_u64(team_ptr + 0x38).expect("read TEAM+0x38 start");
+            let end = driver.read_u64(team_ptr + 0x40).expect("read TEAM+0x40 end");
+            let cap = driver.read_u64(team_ptr + 0x48).expect("read TEAM+0x48 cap");
+            assert!(end >= start, "TEAM+0x38 end < start: {start:#x}..{end:#x}");
+            let count = ((end - start) / 8) as usize;
+            let mut entries = Vec::with_capacity(count);
+            for idx in 0..count {
+                entries.push(
+                    driver
+                        .read_u64(start + (idx as u64) * 8)
+                        .expect("read squad entry"),
+                );
+            }
+            TeamSquadSnapshot {
+                team_ptr,
+                start,
+                end,
+                cap,
+                entries,
+            }
+        }
+
+        fn read_club_finance_snapshot(driver: &ProcessHandle, club_ptr: u64) -> ClubFinanceSnapshot {
+            let fin_ptr = driver.read_u64(club_ptr + 0x150).unwrap_or(0);
+            if fin_ptr == 0 {
+                return ClubFinanceSnapshot {
+                    fin_ptr: 0,
+                    is_full: false,
+                    bank: None,
+                    tb: None,
+                    tb_pct: None,
+                };
+            }
+            let is_full = is_full_club_finance(driver, fin_ptr);
+            let bank = driver.read_i32(fin_ptr + 0x14);
+            let tb = if is_full {
+                driver.read_i32(fin_ptr + 0x7CC)
+            } else {
+                None
+            };
+            let tb_pct = if is_full {
+                driver.read_i32(fin_ptr + 0x7D4)
+            } else {
+                None
+            };
+            ClubFinanceSnapshot {
+                fin_ptr,
+                is_full,
+                bank,
+                tb,
+                tb_pct,
+            }
+        }
+
+        fn capture_live_snapshot(
+            driver: &ProcessHandle,
+            table_base: u64,
+            uid: u32,
+            person_hint: u64,
+            src_club_ptr: u64,
+            dest_club_ptr: u64,
+            src_team_ptr: u64,
+            dest_team_ptr: u64,
+        ) -> LiveTransferSnapshot {
+            let ptrs = resolve_live_player_ptrs(driver, table_base, uid, Some(person_hint))
+                .expect("resolve_live_player_ptrs");
+            let person_ptr = ptrs.person_ptr;
+            let pd_base = ptrs.player_data_base;
+            let contract_ptr = driver.read_u64(person_ptr + 0xC8).expect("Person+0xC8");
+            assert_ne!(contract_ptr, 0, "contract_ptr must be non-null");
+            let orig_contract_team = driver.read_u64(contract_ptr + 0x10).expect("contract+0x10");
+            let orig_pd130 = driver.read_u64(pd_base + 0x130).expect("PD+0x130");
+            let orig_pd138 = driver.read_u64(pd_base + 0x138).expect("PD+0x138");
+            let orig_pd140 = driver.read_u64(pd_base + 0x140).expect("PD+0x140");
+            let orig_sub_d0_ptr = driver.read_u64(person_ptr + 0xD0).unwrap_or(0);
+            let orig_sub_d0_slot0 = if orig_sub_d0_ptr > 0x10000 {
+                driver.read_u64(orig_sub_d0_ptr)
+            } else {
+                None
+            };
+
+            LiveTransferSnapshot {
+                person_ptr,
+                pd_base,
+                contract_ptr,
+                orig_contract_team,
+                orig_pd130,
+                orig_pd138,
+                orig_pd140,
+                orig_sub_d0_ptr,
+                orig_sub_d0_slot0,
+                src_squad: read_team_squad_snapshot(driver, src_team_ptr),
+                dest_squad: read_team_squad_snapshot(driver, dest_team_ptr),
+                src_fin: read_club_finance_snapshot(driver, src_club_ptr),
+                dest_fin: read_club_finance_snapshot(driver, dest_club_ptr),
+            }
+        }
+
+        // 1. Attach to Live fm.exe
+        let (pid, base) = find_fm_process().expect("fm.exe must be running");
+        let driver = ProcessHandle::open_read_write(pid).expect("open_read_write(pid)");
+        let table_base = KNOWN_BUILDS
+            .iter()
+            .map(|b| base.wrapping_add(b.global_table_rva))
+            .find(|&tb| verify_invariants(&driver, tb))
+            .expect("verify_invariants failed for all KNOWN_BUILDS");
+
+        // 2. Validate Live Calendar Date
+        let (live_day, live_year) =
+            resolve_live_date(&driver, Some(table_base)).expect("resolve_live_date");
+        assert!(
+            (1..=366).contains(&live_day) && (2023..=2050).contains(&live_year),
+            "Unexpected live date: day={live_day}, year={live_year}"
+        );
+        println!("[LIVE] Attached PID={pid}, table_base={table_base:#x}, date=day {live_day}/{live_year}");
+
+        // 3. Dynamically Discover Test Subject Player & Distinct Destination Club
+        let clubs = list_live_clubs(&driver, table_base).expect("list_live_clubs");
+        assert!(!clubs.is_empty(), "No live clubs found");
+
+        let mut ordered_src_clubs = Vec::new();
+        if let Some(pfc) = clubs
+            .iter()
+            .find(|c| c.name.eq_ignore_ascii_case("Paris FC"))
+        {
+            ordered_src_clubs.push(pfc.clone());
+        }
+        for c in &clubs {
+            if !c.name.eq_ignore_ascii_case("Paris FC") {
+                ordered_src_clubs.push(c.clone());
+            }
+        }
+
+        let mut chosen_src_club = None;
+        let mut chosen_player = None;
+        let mut chosen_state = None;
+
+        'club_search: for club in ordered_src_clubs.into_iter().take(40) {
+            let players = extract_club_players_fast(
+                &driver,
+                table_base,
+                club.club_id,
+                Some(&club.name),
+            );
+            for p in players {
+                let state = match read_live_transfer_state(
+                    &driver,
+                    table_base,
+                    p.id,
+                    Some(p.person_address),
+                ) {
+                    Ok(s) => s,
+                    Err(_) => continue,
+                };
+                if state.is_on_loan
+                    || state.current_club_ptr != club.club_ptr
+                    || state.current_wage_per_week <= 0
+                    || state.playing_time_options.is_empty()
+                    || state.loan_end_options.is_empty()
+                {
+                    continue;
+                }
+                let ptrs = match resolve_live_player_ptrs(
+                    &driver,
+                    table_base,
+                    p.id,
+                    Some(p.person_address),
+                ) {
+                    Ok(ptrs) => ptrs,
+                    Err(_) => continue,
+                };
+                let contract_ptr = driver.read_u64(ptrs.person_ptr + 0xC8).unwrap_or(0);
+                if contract_ptr == 0 {
+                    continue;
+                }
+                chosen_src_club = Some(club);
+                chosen_player = Some(p);
+                chosen_state = Some(state);
+                break 'club_search;
+            }
+        }
+
+        let src_club = chosen_src_club.expect("No eligible source club/player found");
+        let player = chosen_player.expect("No eligible player found");
+        let init_state = chosen_state.expect("No eligible player state found");
+
+        let dest_club = clubs
+            .iter()
+            .find(|c| {
+                c.club_ptr != src_club.club_ptr
+                    && (c.name.eq_ignore_ascii_case("AA Gent") || c.name.eq_ignore_ascii_case("Gent"))
+                    && resolve_club_first_team(&driver, c.club_ptr).is_ok()
+            })
+            .cloned()
+            .or_else(|| {
+                clubs
+                    .iter()
+                    .find(|c| {
+                        if c.club_ptr == src_club.club_ptr
+                            || resolve_club_first_team(&driver, c.club_ptr).is_err()
+                        {
+                            return false;
+                        }
+                        let fin_ptr = driver.read_u64(c.club_ptr + 0x150).unwrap_or(0);
+                        fin_ptr != 0 && is_full_club_finance(&driver, fin_ptr)
+                    })
+                    .cloned()
+            })
+            .or_else(|| {
+                clubs
+                    .iter()
+                    .find(|c| {
+                        c.club_ptr != src_club.club_ptr
+                            && resolve_club_first_team(&driver, c.club_ptr).is_ok()
+                            && driver.read_u64(c.club_ptr + 0x150).unwrap_or(0) != 0
+                    })
+                    .cloned()
+            })
+            .expect("No eligible destination club found");
+
+        let src_team = resolve_club_first_team(&driver, src_club.club_ptr).expect("src_team");
+        let dest_team = resolve_club_first_team(&driver, dest_club.club_ptr).expect("dest_team");
+        println!(
+            "[LIVE] Subject: {} (UID={}), src={} ({:#x}), dest={} ({:#x})",
+            player.full_name, player.id, src_club.name, src_club.club_ptr, dest_club.name, dest_club.club_ptr
+        );
+
+        let mut undo_guard = LiveTransferUndoGuard {
+            driver: &driver,
+            table_base,
+            uid: player.id,
+            pending_revert: false,
+        };
+
+        // 6. Permanent Transfer Round-Trip Test + Bit-Exact Restore Check
+        let perm_pre = capture_live_snapshot(
+            &driver,
+            table_base,
+            player.id,
+            player.person_address,
+            src_club.club_ptr,
+            dest_club.club_ptr,
+            src_team,
+            dest_team,
+        );
+        let transfer_fee = 1_500_000i32;
+        let perm_res = execute_permanent_transfer(
+            &driver,
+            table_base,
+            PermanentTransferPayload {
+                uid: player.id,
+                hint_person_address: Some(perm_pre.person_ptr),
+                destination_club_ptr: dest_club.club_ptr,
+                transfer_fee,
+            },
+        )
+        .expect("execute_permanent_transfer");
+        undo_guard.pending_revert = true;
+        assert!(perm_res.0.success, "permanent transfer failed: {}", perm_res.0.message);
+
+        assert_eq!(
+            driver.read_u64(perm_pre.contract_ptr + 0x10),
+            Some(dest_team),
+            "contract+0x10 should point to dest_team"
+        );
+        assert_eq!(
+            driver.read_u64(perm_pre.pd_base + 0x130),
+            Some(dest_team),
+            "PD+0x130 should point to dest_team"
+        );
+        assert_eq!(
+            driver.read_u64(perm_pre.pd_base + 0x138),
+            Some(dest_team),
+            "PD+0x138 should point to dest_team"
+        );
+        if perm_pre.orig_pd140 != 0 {
+            assert_eq!(
+                driver.read_u64(perm_pre.pd_base + 0x140),
+                Some(dest_team),
+                "PD+0x140 should point to dest_team"
+            );
+        }
+
+        let perm_mid_src_squad = read_team_squad_snapshot(&driver, src_team);
+        let perm_mid_dest_squad = read_team_squad_snapshot(&driver, dest_team);
+        assert!(
+            !perm_mid_src_squad.entries.contains(&perm_pre.pd_base),
+            "pd_base must be removed from src_team squad"
+        );
+        assert!(
+            perm_mid_dest_squad.entries.contains(&perm_pre.pd_base),
+            "pd_base must be added to dest_team squad"
+        );
+
+        let perm_mid_src_fin = read_club_finance_snapshot(&driver, src_club.club_ptr);
+        let perm_mid_dest_fin = read_club_finance_snapshot(&driver, dest_club.club_ptr);
+        let (exp_buyer_bank, exp_seller_bank, exp_buyer_tb, exp_seller_tb) =
+            compute_finance_settlement(
+                perm_pre.dest_fin.bank.unwrap_or(0),
+                perm_pre.src_fin.bank.unwrap_or(0),
+                if perm_pre.dest_fin.is_full { perm_pre.dest_fin.tb } else { None },
+                if perm_pre.src_fin.is_full {
+                    perm_pre.src_fin.tb.map(|tb| (tb, perm_pre.src_fin.tb_pct.unwrap_or(0)))
+                } else {
+                    None
+                },
+                transfer_fee,
+            );
+        if perm_pre.dest_fin.fin_ptr != 0 {
+            assert_eq!(perm_mid_dest_fin.bank, Some(exp_buyer_bank));
+            if perm_pre.dest_fin.is_full {
+                assert_eq!(perm_mid_dest_fin.tb, exp_buyer_tb);
+            }
+        }
+        if perm_pre.src_fin.fin_ptr != 0 {
+            assert_eq!(perm_mid_src_fin.bank, Some(exp_seller_bank));
+            if perm_pre.src_fin.is_full {
+                assert_eq!(perm_mid_src_fin.tb, exp_seller_tb);
+            }
+        }
+
+        let undo_perm = revert_last_transfer_action(&driver, table_base, player.id)
+            .expect("revert permanent transfer");
+        undo_guard.pending_revert = false;
+        assert!(undo_perm.0.success, "undo permanent failed: {}", undo_perm.0.message);
+
+        let perm_post = capture_live_snapshot(
+            &driver,
+            table_base,
+            player.id,
+            player.person_address,
+            src_club.club_ptr,
+            dest_club.club_ptr,
+            src_team,
+            dest_team,
+        );
+        assert_eq!(perm_post, perm_pre, "Permanent transfer undo was not bit-exact!");
+        println!("[LIVE] Permanent transfer + bit-exact undo PASSED");
+
+        // 7. Loan Deal Round-Trip Test + Bit-Exact Restore Check
+        let loan_pre = capture_live_snapshot(
+            &driver,
+            table_base,
+            player.id,
+            player.person_address,
+            src_club.club_ptr,
+            dest_club.club_ptr,
+            src_team,
+            dest_team,
+        );
+        let loan_end_option = if init_state
+            .loan_end_options
+            .iter()
+            .any(|o| o.id == "winter_window")
+        {
+            "winter_window".to_string()
+        } else {
+            "end_of_season".to_string()
+        };
+        let agreed_playing_time = if is_valid_playing_time_code(0x03, init_state.is_goalkeeper) {
+            0x03
+        } else {
+            init_state.playing_time_options[0].code
+        };
+
+        let loan_res = execute_loan_transfer(
+            &driver,
+            base,
+            table_base,
+            LoanTransferPayload {
+                uid: player.id,
+                hint_person_address: Some(loan_pre.person_ptr),
+                destination_club_ptr: dest_club.club_ptr,
+                playing_monthly_fee: 50_000,
+                unused_monthly_fee: 75_000,
+                agreed_playing_time,
+                loan_end_option,
+            },
+        )
+        .expect("execute_loan_transfer");
+        undo_guard.pending_revert = true;
+        assert!(loan_res.0.success, "loan transfer failed: {}", loan_res.0.message);
+
+        let loan_state =
+            read_live_transfer_state(&driver, table_base, player.id, Some(loan_pre.person_ptr))
+                .expect("read_live_transfer_state after loan");
+        assert!(loan_state.is_on_loan, "player must be on loan");
+        assert_eq!(loan_state.loan_club_ptr, Some(dest_club.club_ptr));
+
+        let sub_d0_now = driver.read_u64(loan_pre.person_ptr + 0xD0).expect("Person+0xD0");
+        let lc_ptr = driver.read_u64(sub_d0_now).expect("*sub_d0");
+        let actual_wage = init_state.current_wage_per_week as i32;
+        assert_eq!(driver.read_i32(lc_ptr + 0x18), Some(actual_wage));
+        assert_eq!(driver.read_i32(lc_ptr + 0xBC), Some(actual_wage));
+        assert_eq!(driver.read_i32(lc_ptr + 0xB4), Some(50_000));
+        assert_eq!(driver.read_i32(lc_ptr + 0xB8), Some(75_000));
+        assert_eq!(
+            driver.read_bytes(lc_ptr + 0x4C, 1),
+            Some(vec![agreed_playing_time])
+        );
+        assert_eq!(
+            driver.read_bytes(lc_ptr + 0x4E, 1),
+            Some(vec![agreed_playing_time])
+        );
+        assert_eq!(driver.read_bytes(lc_ptr + 0x60, 1), Some(vec![0u8]));
+        assert_eq!(driver.read_u64(loan_pre.pd_base + 0x138), Some(dest_team));
+        let loan_mid_dest_squad = read_team_squad_snapshot(&driver, dest_team);
+        assert!(
+            loan_mid_dest_squad.entries.contains(&loan_pre.pd_base),
+            "pd_base must be in dest_team squad during loan"
+        );
+
+        let undo_loan = revert_last_transfer_action(&driver, table_base, player.id)
+            .expect("revert loan transfer");
+        undo_guard.pending_revert = false;
+        assert!(undo_loan.0.success, "undo loan failed: {}", undo_loan.0.message);
+
+        let post_loan_state =
+            read_live_transfer_state(&driver, table_base, player.id, Some(loan_pre.person_ptr))
+                .expect("read_live_transfer_state after loan undo");
+        assert!(!post_loan_state.is_on_loan, "is_on_loan must be false after undo");
+        let loan_post = capture_live_snapshot(
+            &driver,
+            table_base,
+            player.id,
+            player.person_address,
+            src_club.club_ptr,
+            dest_club.club_ptr,
+            src_team,
+            dest_team,
+        );
+        assert_eq!(loan_post, loan_pre, "Loan transfer undo was not bit-exact!");
+        println!("[LIVE] Loan deal + bit-exact undo PASSED");
+    }
 }
 
