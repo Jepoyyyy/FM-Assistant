@@ -9,6 +9,7 @@ import {
   Player,
   TacticSlot,
   Position,
+  Duty,
   PositionalFamiliarity,
   OpponentExploits,
   PlayerDevelopmentRecord,
@@ -257,15 +258,48 @@ export interface LiveTacticSlot {
   mentality?: string;
 }
 
+const RAW_TO_ROLE_ID: Record<number, string> = {
+  1: 'gk',
+  2: 'sk',
+  3: 'cd',
+  4: 'bpd',
+  5: 'cm',
+  6: 'bbm',
+  7: 'dlp',
+  8: 'mez',
+  9: 'ap',
+  10: 'w',
+  11: 'if',
+  12: 'af',
+  13: 'tf',
+  14: 'iw',
+  15: 'pf',
+  16: 'car',
+  17: 'bwm',
+  18: 'fb',
+  19: 'wb',
+  20: 'cwb',
+  21: 'iwb',
+};
+
+const RAW_TO_DUTY: Record<number, Duty> = {
+  0: 'Defend',
+  1: 'Support',
+  2: 'Attack',
+  3: 'Stopper',
+  4: 'Cover',
+  5: 'Automatic',
+};
+
 export function mapLiveTacticSlot(s: LiveTacticSlot, index: number): TacticSlot {
   return {
     slotId: String(s.slot_index ?? index),
     position: s.position_code as Position,
     x: s.pitch_x,
     y: s.pitch_y,
-    roleId: String(s.role_id),
-    duty: s.duty_id === 1 ? 'Defend' : s.duty_id === 2 ? 'Support' : 'Attack',
-    assignedPlayerId: s.assigned_player_id ? String(s.assigned_player_id) : undefined,
+    roleId: RAW_TO_ROLE_ID[s.role_id] ?? 'cm',
+    duty: RAW_TO_DUTY[s.duty_id] ?? 'Support',
+    assignedPlayerId: s.assigned_player_id ? `fm-uid-${s.assigned_player_id}` : undefined,
     customPIs: [],
   };
 }
@@ -504,7 +538,7 @@ export function createTauriDesktopApi(): FmDesktopAPI {
         return {
           success: true,
           slots: [],
-          mentality: 'Balanced',
+          mentality: 'balanced',
         };
       }
       try {
@@ -513,7 +547,7 @@ export function createTauriDesktopApi(): FmDesktopAPI {
         return {
           success: true,
           slots,
-          mentality: res?.mentality ?? 'Balanced',
+          mentality: res?.mentality ?? 'balanced',
         };
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
