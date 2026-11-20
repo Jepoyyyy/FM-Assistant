@@ -526,6 +526,10 @@ pub fn apply_player_editor_patch(
         }
     }
 
+    let (rel_patches, vec1_backup) =
+        super::editor_relations::apply_relations_patch(driver, ptrs.person_ptr, payload)?;
+    patch_count += rel_patches;
+
     if patch_count > 0 {
         store_undo_snapshot(PlayerUndoSnapshot {
             uid: ptrs.uid,
@@ -534,7 +538,7 @@ pub fn apply_player_editor_patch(
             playing_data_offset: ptrs.playing_data_offset,
             orig_player_buf,
             orig_person_buf,
-            vec1_backup: None,
+            vec1_backup,
         });
     }
 
