@@ -577,7 +577,7 @@ async fn cmd_execute_permanent_transfer(
         let table_base = find_verified_table_base(&driver, base)
             .ok_or_else(|| "Build invariants check failed.".to_string())?;
         let (result, updated_record) =
-            fm_core::editor_transfers::execute_permanent_transfer(&driver, table_base, payload)?;
+            fm_core::editor_transfers::execute_permanent_transfer(&driver, base, table_base, payload)?;
         if let Some(rec) = updated_record {
             let _ = db.insert_batch(&[rec]);
         }
@@ -651,7 +651,7 @@ async fn cmd_revert_player_transfer(
         let table_base = find_verified_table_base(&driver, base)
             .ok_or_else(|| "Build invariants check failed.".to_string())?;
         let (result, updated_record) =
-            fm_core::editor_transfers::revert_last_transfer_action(&driver, table_base, uid)?;
+            fm_core::editor_transfers::revert_last_transfer_action(&driver, base, table_base, uid)?;
         if let Some(rec) = updated_record {
             let _ = db.insert_batch(&[rec]);
         }

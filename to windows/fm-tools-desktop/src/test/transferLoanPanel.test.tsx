@@ -122,6 +122,11 @@ describe('TransferLoanPanel', () => {
 
     const submitBtn = screen.getByRole('button', { name: /Execute Permanent Transfer/i });
     expect(submitBtn).not.toBeDisabled();
+
+    // Verify Official FFP & History Transaction and Mid-Season Stats Reset indicators
+    expect(screen.getAllByText(/Official FFP & History Transaction/i)[0]).toBeInTheDocument();
+    expect(screen.getAllByText(/Mid-Season Stats Reset:/i)[0]).toBeInTheDocument();
+
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
@@ -217,6 +222,10 @@ describe('TransferLoanPanel', () => {
     const lockedSalaryTexts = screen.getAllByText(/locked to actual salary/i);
     expect(lockedSalaryTexts).toHaveLength(2);
     expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+
+    // Verify Official FFP & History Transaction and Mid-Season Stats Reset indicators in Loan Deal view
+    expect(screen.getByText(/Loan deal is officially registered in FM accounts/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mid-Season Stats Reset:/i)).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText('Loan destination club'), {
       target: { value: String(0x200003) },
