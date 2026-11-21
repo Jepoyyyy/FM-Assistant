@@ -438,6 +438,19 @@ export const TransferLoanPanel: React.FC<TransferLoanPanelProps> = ({
             &amp; Transfer Budget.
           </div>
 
+          <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-3 space-y-1 text-xs">
+            <div className="flex items-center gap-2 font-semibold text-sky-300">
+              <span className="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
+              Official FFP &amp; History Transaction
+            </div>
+            <p className="text-slate-300">
+              Registered officially in FM accounts and transfer records for Financial Fair Play (FFP) compliance and club transfer history.
+            </p>
+            <div className="mt-1 pt-1 border-t border-sky-500/20 text-[11px] text-sky-200/80">
+              <span className="font-semibold text-sky-200">Mid-Season Stats Reset:</span> Mid-season transfer cleanly separates season stats by resetting active match/season performance counters.
+            </div>
+          </div>
+
           <button
             type="button"
             disabled={permDisabled}
@@ -618,6 +631,19 @@ export const TransferLoanPanel: React.FC<TransferLoanPanelProps> = ({
                   Winter window (30 Jan) has passed; only End of Season is available.
                 </p>
               )}
+            </div>
+          </div>
+
+          <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-3 space-y-1 text-xs">
+            <div className="flex items-center gap-2 font-semibold text-sky-300">
+              <span className="inline-block w-2 h-2 rounded-full bg-sky-400"></span>
+              Official FFP &amp; History Transaction
+            </div>
+            <p className="text-slate-300">
+              Loan deal is officially registered in FM accounts, recording monthly loan fees and wage contributions for FFP tracking.
+            </p>
+            <div className="mt-1 pt-1 border-t border-sky-500/20 text-[11px] text-sky-200/80">
+              <span className="font-semibold text-sky-200">Mid-Season Stats Reset:</span> Mid-season moves reset active performance statistics counters to isolate destination club stats.
             </div>
           </div>
 

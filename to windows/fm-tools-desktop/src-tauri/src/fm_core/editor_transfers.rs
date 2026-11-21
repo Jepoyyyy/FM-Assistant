@@ -17,6 +17,12 @@ const MIN_VALID_PTR: u64 = 0x100_0000;
 const MAX_VALID_PTR: u64 = 0x7FFF_FFFF_FFFF;
 const LOAN_CONTRACT_SIZE: usize = 0xE8;
 const LOAN_CONTRACT_VTABLE_FALLBACK_RVA: u64 = 0x5C7_8638;
+const FULL_TRANSFER_OFFER_VTABLE_FALLBACK_RVA: u64 = 0x5C8_5388;
+const LOAN_OFFER_VTABLE_FALLBACK_RVA: u64 = 0x5A8_6988;
+const TRANSFER_MANAGER_OFFSET: u64 = 0x637_4650;
+const FULL_TRANSFER_OFFER_SIZE: usize = 0xD0;
+const LOAN_OFFER_SIZE: usize = 0xD0;
+const STATS_MASTER_BUFFER_SIZE: usize = 0x1E0;
 const MAX_SQUAD_SLOTS: usize = 512;
 
 fn is_valid_ptr(ptr: u64) -> bool {
@@ -40,6 +46,18 @@ struct FinanceBackup {
 }
 
 #[derive(Debug, Clone)]
+struct InjectedOfferBackup {
+    vector_offset: u64, // 0x020 or 0x038
+    offer_ptr: u64,
+}
+
+#[derive(Debug, Clone)]
+struct StatsMasterBackup {
+    stats_ptr: u64,
+    orig_bytes: Vec<u8>,
+}
+
+#[derive(Debug, Clone)]
 struct TransferUndoSnapshot {
     uid: u32,
     person_ptr: u64,
@@ -53,10 +71,14 @@ struct TransferUndoSnapshot {
     orig_sub_d0_slot0: Option<u64>,
     squad_backups: Vec<SquadVecBackup>,
     finance_backups: Vec<FinanceBackup>,
+    injected_offer: Option<InjectedOfferBackup>,
+    stats_backup: Option<StatsMasterBackup>,
 }
 
 static TRANSFER_UNDO_STACK: OnceLock<Mutex<HashMap<u32, TransferUndoSnapshot>>> = OnceLock::new();
 static LOAN_VTABLE_CACHE: OnceLock<Mutex<Option<(u32, u64)>>> = OnceLock::new();
+static FULL_TRANSFER_OFFER_VTABLE_CACHE: OnceLock<Mutex<Option<(u32, u64)>>> = OnceLock::new();
+static LOAN_OFFER_VTABLE_CACHE: OnceLock<Mutex<Option<(u32, u64)>>> = OnceLock::new();
 
 fn undo_stack() -> &'static Mutex<HashMap<u32, TransferUndoSnapshot>> {
     TRANSFER_UNDO_STACK.get_or_init(|| Mutex::new(HashMap::new()))
@@ -155,6 +177,86 @@ pub fn build_loan_contract_bytes(
         0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xFF,
         0x00, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00,
     ]);
+    buf
+}
+
+pub fn build_full_transfer_offer_bytes(
+    vtable: u64,
+    person_ptr: u64,
+    buy_team_ptr: u64,
+    sell_team_ptr: u64,
+    transfer_fee: i32,
+    day_of_year: u16,
+    year: u16,
+) -> [u8; FULL_TRANSFER_OFFER_SIZE] {
+    let mut buf = [0u8; FULL_TRANSFER_OFFER_SIZE];
+    buf[0x00..0x08].copy_from_slice(&vtable.to_le_bytes());
+    buf[0x08..0x0C].copy_from_slice(&[0x01, 0x00, 0x00, 0x00]);
+    // +0x0C..+0x30 zeros
+    buf[0x30..0x38].copy_from_slice(&person_ptr.to_le_bytes());
+    buf[0x38..0x40].copy_from_slice(&buy_team_ptr.to_le_bytes());
+    buf[0x40..0x48].copy_from_slice(&buy_team_ptr.to_le_bytes());
+    buf[0x48..0x50].copy_from_slice(&sell_team_ptr.to_le_bytes());
+    buf[0x50..0x54].copy_from_slice(&transfer_fee.to_le_bytes());
+    buf[0x54..0x58].copy_from_slice(&[0xFF, 0x00, 0x00, 0x00]);
+    buf[0x58..0x5C].copy_from_slice(&[0x0D, 0xB3, 0x01, 0x00]);
+    buf[0x5C..0x64].copy_from_slice(&[0xFF; 8]);
+    buf[0x64..0x68].copy_from_slice(&[0x01, 0x00, 0x6C, 0x07]);
+    // DateStructs:
+    // +0x68 Completed Date: [dayOfYear (9-bit), year]
+    buf[0x68..0x6A].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x6A..0x6C].copy_from_slice(&year.to_le_bytes());
+    // +0x6C Bid Date: set to active day/year
+    buf[0x6C..0x6E].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x6E..0x70].copy_from_slice(&year.to_le_bytes());
+    // +0x70 Deadline: set to active day/year
+    buf[0x70..0x72].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x72..0x74].copy_from_slice(&year.to_le_bytes());
+    // +0x74 Status Code 0xA2 (Completed/Registered Official Offer), +0x75 SubState 0x1A
+    buf[0x74] = 0xA2;
+    buf[0x75] = 0x1A;
+    buf[0x76..0x78].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x78..0x80].copy_from_slice(&[0x02, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x00]);
+    buf[0x80..0x88].copy_from_slice(&[0x42, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00]);
+    buf[0x88..0x90].copy_from_slice(&[0x01, 0x01, 0x00, 0xFF, 0x00, 0x01, 0x00, 0x00]);
+    // +0x90..+0xD0 remain zeros
+    buf
+}
+
+pub fn build_loan_offer_bytes(
+    vtable: u64,
+    person_ptr: u64,
+    buy_team_ptr: u64,
+    sell_team_ptr: u64,
+    day_of_year: u16,
+    year: u16,
+) -> [u8; LOAN_OFFER_SIZE] {
+    let mut buf = [0u8; LOAN_OFFER_SIZE];
+    buf[0x00..0x08].copy_from_slice(&vtable.to_le_bytes());
+    buf[0x08..0x0C].copy_from_slice(&[0x01, 0x00, 0x00, 0x00]);
+    // +0x0C..+0x30 zeros
+    buf[0x30..0x38].copy_from_slice(&person_ptr.to_le_bytes());
+    buf[0x38..0x40].copy_from_slice(&buy_team_ptr.to_le_bytes());
+    buf[0x40..0x48].copy_from_slice(&buy_team_ptr.to_le_bytes());
+    buf[0x48..0x50].copy_from_slice(&sell_team_ptr.to_le_bytes());
+    buf[0x50..0x54].copy_from_slice(&[0x00, 0x00, 0x00, 0x00]);
+    buf[0x54..0x58].copy_from_slice(&[0x00, 0x00, 0x00, 0x00]);
+    buf[0x58..0x5C].copy_from_slice(&[0x35, 0xBB, 0x01, 0x00]);
+    buf[0x5C..0x64].copy_from_slice(&[0xFF; 8]);
+    buf[0x64..0x68].copy_from_slice(&[0x01, 0x00, 0x6C, 0x07]);
+    // DateStructs:
+    buf[0x68..0x6A].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x6A..0x6C].copy_from_slice(&year.to_le_bytes());
+    buf[0x6C..0x6E].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x6E..0x70].copy_from_slice(&year.to_le_bytes());
+    buf[0x70..0x72].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x72..0x74].copy_from_slice(&year.to_le_bytes());
+    // +0x74 Status Code 0xA6 (Completed/Active Loan Offer), +0x75 SubState 0x1A
+    buf[0x74] = 0xA6;
+    buf[0x75] = 0x1A;
+    buf[0x76..0x78].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x88..0x90].copy_from_slice(&[0x01, 0x00, 0x02, 0xFF, 0x00, 0x01, 0x00, 0x00]);
+    // +0x90..+0xD0 remain zeros
     buf
 }
 
@@ -421,6 +523,192 @@ pub fn resolve_loan_contract_vtable(
         *guard = Some((driver.pid, final_vt));
     }
     final_vt
+}
+
+pub fn resolve_full_transfer_offer_vtable(
+    driver: &ProcessHandle,
+    module_base: u64,
+) -> u64 {
+    let cache = FULL_TRANSFER_OFFER_VTABLE_CACHE.get_or_init(|| Mutex::new(None));
+    if let Ok(guard) = cache.lock() {
+        if let Some((cached_pid, cached_vt)) = *guard {
+            if cached_pid == driver.pid && is_valid_ptr(cached_vt) {
+                return cached_vt;
+            }
+        }
+    }
+
+    let mut found_vt: Option<u64> = None;
+    if let Some(tm_ptr) = driver.read_u64(module_base + TRANSFER_MANAGER_OFFSET).filter(|&p| is_valid_ptr(p)) {
+        if let (Some(vs), Some(ve)) = (driver.read_u64(tm_ptr + 0x020), driver.read_u64(tm_ptr + 0x028)) {
+            if is_valid_ptr(vs) && ve >= vs && (ve - vs) % 8 == 0 {
+                let count = ((ve - vs) / 8) as usize;
+                let scan_limit = count.min(50);
+                if let Some(bytes) = driver.read_bytes(vs, scan_limit * 8) {
+                    for chunk in bytes.chunks_exact(8) {
+                        let offer_ptr = u64::from_le_bytes(chunk.try_into().unwrap());
+                        if is_valid_ptr(offer_ptr) {
+                            if let Some(name) = read_rtti_class_name(driver, offer_ptr, module_base) {
+                                if name == ".?AVFULL_TRANSFER_OFFER@@" {
+                                    if let Some(vt) = driver.read_u64(offer_ptr) {
+                                        found_vt = Some(vt);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let final_vt = found_vt.unwrap_or_else(|| module_base.wrapping_add(FULL_TRANSFER_OFFER_VTABLE_FALLBACK_RVA));
+    if let Ok(mut guard) = cache.lock() {
+        *guard = Some((driver.pid, final_vt));
+    }
+    final_vt
+}
+
+pub fn resolve_loan_offer_vtable(
+    driver: &ProcessHandle,
+    module_base: u64,
+) -> u64 {
+    let cache = LOAN_OFFER_VTABLE_CACHE.get_or_init(|| Mutex::new(None));
+    if let Ok(guard) = cache.lock() {
+        if let Some((cached_pid, cached_vt)) = *guard {
+            if cached_pid == driver.pid && is_valid_ptr(cached_vt) {
+                return cached_vt;
+            }
+        }
+    }
+
+    let mut found_vt: Option<u64> = None;
+    if let Some(tm_ptr) = driver.read_u64(module_base + TRANSFER_MANAGER_OFFSET).filter(|&p| is_valid_ptr(p)) {
+        if let (Some(vs), Some(ve)) = (driver.read_u64(tm_ptr + 0x038), driver.read_u64(tm_ptr + 0x040)) {
+            if is_valid_ptr(vs) && ve >= vs && (ve - vs) % 8 == 0 {
+                let count = ((ve - vs) / 8) as usize;
+                let scan_limit = count.min(50);
+                if let Some(bytes) = driver.read_bytes(vs, scan_limit * 8) {
+                    for chunk in bytes.chunks_exact(8) {
+                        let offer_ptr = u64::from_le_bytes(chunk.try_into().unwrap());
+                        if is_valid_ptr(offer_ptr) {
+                            if let Some(name) = read_rtti_class_name(driver, offer_ptr, module_base) {
+                                if name == ".?AVLOAN_OFFER@@" {
+                                    if let Some(vt) = driver.read_u64(offer_ptr) {
+                                        found_vt = Some(vt);
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let final_vt = found_vt.unwrap_or_else(|| module_base.wrapping_add(LOAN_OFFER_VTABLE_FALLBACK_RVA));
+    if let Ok(mut guard) = cache.lock() {
+        *guard = Some((driver.pid, final_vt));
+    }
+    final_vt
+}
+
+fn register_in_tm_vector(
+    driver: &ProcessHandle,
+    module_base: u64,
+    vec_offset: u64,
+    offer_ptr: u64,
+) -> Result<Option<InjectedOfferBackup>, String> {
+    let tm_ptr = match driver.read_u64(module_base + TRANSFER_MANAGER_OFFSET) {
+        Some(p) if is_valid_ptr(p) => p,
+        _ => return Ok(None),
+    };
+    let vs = match driver.read_u64(tm_ptr + vec_offset) {
+        Some(p) if is_valid_ptr(p) => p,
+        _ => return Ok(None),
+    };
+    let ve = match driver.read_u64(tm_ptr + vec_offset + 0x08) {
+        Some(p) if p >= vs => p,
+        _ => return Ok(None),
+    };
+    let vc = match driver.read_u64(tm_ptr + vec_offset + 0x10) {
+        Some(p) if p >= ve => p,
+        _ => return Ok(None),
+    };
+
+    if vc > ve {
+        write_u64_val(driver, ve, offer_ptr)?;
+        write_u64_val(driver, tm_ptr + vec_offset + 0x08, ve + 8)?;
+        Ok(Some(InjectedOfferBackup {
+            vector_offset: vec_offset,
+            offer_ptr,
+        }))
+    } else {
+        Ok(None)
+    }
+}
+
+fn cancel_injected_offer(
+    driver: &ProcessHandle,
+    module_base: u64,
+    backup: &InjectedOfferBackup,
+) -> Result<(), String> {
+    let tm_ptr = match driver.read_u64(module_base + TRANSFER_MANAGER_OFFSET) {
+        Some(p) if is_valid_ptr(p) => p,
+        _ => return Ok(()),
+    };
+    let vs = match driver.read_u64(tm_ptr + backup.vector_offset) {
+        Some(p) if is_valid_ptr(p) => p,
+        _ => return Ok(()),
+    };
+    let ve = match driver.read_u64(tm_ptr + backup.vector_offset + 0x08) {
+        Some(p) if p >= vs && (p - vs) >= 8 => p,
+        _ => return Ok(()),
+    };
+
+    let count = ((ve - vs) / 8) as usize;
+    if count == 0 {
+        return Ok(());
+    }
+
+    if let Some(bytes) = driver.read_bytes(vs, count * 8) {
+        let mut entries: Vec<u64> = bytes
+            .chunks_exact(8)
+            .map(|c| u64::from_le_bytes(c.try_into().unwrap()))
+            .collect();
+        if let Some(pos) = entries.iter().rposition(|&p| p == backup.offer_ptr) {
+            entries.remove(pos);
+            let new_bytes: Vec<u8> = entries.iter().flat_map(|e| e.to_le_bytes()).collect();
+            driver.write_bytes_protected(vs, &new_bytes)?;
+            write_u64_val(driver, tm_ptr + backup.vector_offset + 0x08, vs + (entries.len() as u64) * 8)?;
+        }
+    }
+    Ok(())
+}
+
+fn reset_pd_stats_master(
+    driver: &ProcessHandle,
+    pd_base: u64,
+) -> Result<Option<StatsMasterBackup>, String> {
+    let stats_ptr = match driver.read_u64(pd_base + 0x110) {
+        Some(p) if is_valid_ptr(p) => p,
+        _ => return Ok(None),
+    };
+
+    let orig_bytes = match driver.read_bytes(stats_ptr, STATS_MASTER_BUFFER_SIZE) {
+        Some(b) => b,
+        None => return Ok(None),
+    };
+
+    let zero_buf = vec![0u8; STATS_MASTER_BUFFER_SIZE];
+    driver.write_bytes_protected(stats_ptr, &zero_buf)?;
+
+    Ok(Some(StatsMasterBackup {
+        stats_ptr,
+        orig_bytes,
+    }))
 }
 
 fn read_squad_vec(driver: &ProcessHandle, team_ptr: u64) -> Result<(u64, u64, u64, Vec<u64>), String> {
@@ -738,6 +1026,7 @@ fn verify_uid_before_write(driver: &ProcessHandle, person_ptr: u64, expected_uid
 
 pub fn execute_permanent_transfer(
     driver: &ProcessHandle,
+    module_base: u64,
     table_base: u64,
     payload: PermanentTransferPayload,
 ) -> Result<(TransferActionResult, Option<PlayerRecord>), String> {
@@ -836,6 +1125,25 @@ pub fn execute_permanent_transfer(
         }
     }
 
+    // In-game transaction registration: FULL_TRANSFER_OFFER at TM+0x020
+    let (cur_day, cur_yr) = resolve_live_date(driver, Some(table_base)).unwrap_or((1, 2024));
+    let fto_vtable = resolve_full_transfer_offer_vtable(driver, module_base);
+    let fto_bytes = build_full_transfer_offer_bytes(
+        fto_vtable,
+        ptrs.person_ptr,
+        dest_team,
+        parent_team,
+        payload.transfer_fee,
+        cur_day,
+        cur_yr,
+    );
+    let offer_page = driver.alloc_rw_page(0x1000)?;
+    driver.write_bytes_protected(offer_page, &fto_bytes)?;
+    let injected_offer = register_in_tm_vector(driver, module_base, 0x020, offer_page)?;
+
+    // Season stats separation: zero active PD+0x110 stats buffer on mid-season move
+    let stats_backup = reset_pd_stats_master(driver, ptrs.player_data_base)?;
+
     {
         let mut map = undo_stack().lock().unwrap_or_else(|e| e.into_inner());
         map.insert(
@@ -853,6 +1161,8 @@ pub fn execute_permanent_transfer(
                 orig_sub_d0_slot0,
                 squad_backups,
                 finance_backups,
+                injected_offer,
+                stats_backup,
             },
         );
     }
@@ -955,6 +1265,23 @@ pub fn execute_loan_transfer(
         write_u64_val(driver, ptrs.player_data_base + 0x140, dest_team)?;
     }
 
+    // In-game transaction registration: LOAN_OFFER at TM+0x038
+    let lo_vtable = resolve_loan_offer_vtable(driver, module_base);
+    let lo_bytes = build_loan_offer_bytes(
+        lo_vtable,
+        ptrs.person_ptr,
+        dest_team,
+        parent_team,
+        start_day,
+        start_yr,
+    );
+    let offer_page = driver.alloc_rw_page(0x1000)?;
+    driver.write_bytes_protected(offer_page, &lo_bytes)?;
+    let injected_offer = register_in_tm_vector(driver, module_base, 0x038, offer_page)?;
+
+    // Season stats separation: zero active PD+0x110 stats buffer on mid-season move
+    let stats_backup = reset_pd_stats_master(driver, ptrs.player_data_base)?;
+
     {
         let mut map = undo_stack().lock().unwrap_or_else(|e| e.into_inner());
         map.insert(
@@ -972,6 +1299,8 @@ pub fn execute_loan_transfer(
                 orig_sub_d0_slot0,
                 squad_backups,
                 finance_backups: Vec::new(),
+                injected_offer,
+                stats_backup,
             },
         );
     }
@@ -1055,6 +1384,8 @@ pub fn execute_terminate_loan(
                 orig_sub_d0_slot0: Some(slot0),
                 squad_backups,
                 finance_backups: Vec::new(),
+                injected_offer: None,
+                stats_backup: None,
             },
         );
     }
@@ -1075,6 +1406,7 @@ pub fn execute_terminate_loan(
 
 pub fn revert_last_transfer_action(
     driver: &ProcessHandle,
+    module_base: u64,
     table_base: u64,
     uid: u32,
 ) -> Result<(TransferActionResult, Option<PlayerRecord>), String> {
@@ -1085,6 +1417,18 @@ pub fn revert_last_transfer_action(
         .ok_or_else(|| format!("No transfer undo snapshot available for UID {}", uid))?;
 
     verify_uid_before_write(driver, snap.person_ptr, snap.uid)?;
+
+    // Cancel injected offer if present
+    if let Some(ref inj) = snap.injected_offer {
+        let _ = cancel_injected_offer(driver, module_base, inj);
+    }
+
+    // Restore season stats buffer if present
+    if let Some(ref sb) = snap.stats_backup {
+        if is_valid_ptr(sb.stats_ptr) && !sb.orig_bytes.is_empty() {
+            let _ = driver.write_bytes_protected(sb.stats_ptr, &sb.orig_bytes);
+        }
+    }
 
     if let (Some(cp), Some(orig_ct)) = (snap.contract_ptr, snap.orig_contract_team) {
         write_u64_val(driver, cp + 0x10, orig_ct)?;

@@ -468,6 +468,73 @@ mod tests {
     }
 
     #[test]
+    fn test_build_full_transfer_offer_bytes_layout() {
+        use app_lib::fm_core::editor_transfers::build_full_transfer_offer_bytes;
+        let vtable = 0x145C85388u64;
+        let person_ptr = 0x2000_1234_5678u64;
+        let buy_team = 0x2000_A000_0000u64;
+        let sell_team = 0x2000_B000_0000u64;
+        let fee = 2_500_000i32;
+        let day = 180u16;
+        let yr = 2024u16;
+
+        let bytes = build_full_transfer_offer_bytes(
+            vtable,
+            person_ptr,
+            buy_team,
+            sell_team,
+            fee,
+            day,
+            yr,
+        );
+
+        assert_eq!(bytes.len(), 0xD0);
+        assert_eq!(u64::from_le_bytes(bytes[0x00..0x08].try_into().unwrap()), vtable);
+        assert_eq!(u32::from_le_bytes(bytes[0x08..0x0C].try_into().unwrap()), 1); // state=1
+        assert_eq!(u64::from_le_bytes(bytes[0x30..0x38].try_into().unwrap()), person_ptr);
+        assert_eq!(u64::from_le_bytes(bytes[0x38..0x40].try_into().unwrap()), buy_team);
+        assert_eq!(u64::from_le_bytes(bytes[0x40..0x48].try_into().unwrap()), buy_team);
+        assert_eq!(u64::from_le_bytes(bytes[0x48..0x50].try_into().unwrap()), sell_team);
+        assert_eq!(i32::from_le_bytes(bytes[0x50..0x54].try_into().unwrap()), fee);
+        assert_eq!(u16::from_le_bytes(bytes[0x68..0x6A].try_into().unwrap()), day);
+        assert_eq!(u16::from_le_bytes(bytes[0x6A..0x6C].try_into().unwrap()), yr);
+        assert_eq!(bytes[0x74], 0xA2); // status byte
+        assert_eq!(bytes[0x75], 0x1A); // substate byte
+    }
+
+    #[test]
+    fn test_build_loan_offer_bytes_layout() {
+        use app_lib::fm_core::editor_transfers::build_loan_offer_bytes;
+        let vtable = 0x145A86988u64;
+        let person_ptr = 0x2000_1234_5678u64;
+        let buy_team = 0x2000_A000_0000u64;
+        let sell_team = 0x2000_B000_0000u64;
+        let day = 180u16;
+        let yr = 2024u16;
+
+        let bytes = build_loan_offer_bytes(
+            vtable,
+            person_ptr,
+            buy_team,
+            sell_team,
+            day,
+            yr,
+        );
+
+        assert_eq!(bytes.len(), 0xD0);
+        assert_eq!(u64::from_le_bytes(bytes[0x00..0x08].try_into().unwrap()), vtable);
+        assert_eq!(u32::from_le_bytes(bytes[0x08..0x0C].try_into().unwrap()), 1); // state=1
+        assert_eq!(u64::from_le_bytes(bytes[0x30..0x38].try_into().unwrap()), person_ptr);
+        assert_eq!(u64::from_le_bytes(bytes[0x38..0x40].try_into().unwrap()), buy_team);
+        assert_eq!(u64::from_le_bytes(bytes[0x40..0x48].try_into().unwrap()), buy_team);
+        assert_eq!(u64::from_le_bytes(bytes[0x48..0x50].try_into().unwrap()), sell_team);
+        assert_eq!(u16::from_le_bytes(bytes[0x68..0x6A].try_into().unwrap()), day);
+        assert_eq!(u16::from_le_bytes(bytes[0x6A..0x6C].try_into().unwrap()), yr);
+        assert_eq!(bytes[0x74], 0xA6); // status byte
+        assert_eq!(bytes[0x75], 0x1A); // substate byte
+    }
+
+    #[test]
     fn test_build_loan_contract_bytes_layout() {
         use app_lib::fm_core::editor_transfers::build_loan_contract_bytes;
         let vt = 0x145C78638u64;
@@ -671,6 +738,7 @@ mod tests {
 
         struct LiveTransferUndoGuard<'a> {
             driver: &'a ProcessHandle,
+            module_base: u64,
             table_base: u64,
             uid: u32,
             pending_revert: bool,
@@ -679,7 +747,7 @@ mod tests {
         impl<'a> Drop for LiveTransferUndoGuard<'a> {
             fn drop(&mut self) {
                 if self.pending_revert {
-                    let _ = revert_last_transfer_action(self.driver, self.table_base, self.uid);
+                    let _ = revert_last_transfer_action(self.driver, self.module_base, self.table_base, self.uid);
                 }
             }
         }
@@ -960,6 +1028,7 @@ mod tests {
 
         let mut undo_guard = LiveTransferUndoGuard {
             driver: &driver,
+            module_base: base,
             table_base,
             uid: player.id,
             pending_revert: false,
@@ -979,6 +1048,7 @@ mod tests {
         let transfer_fee = 1_500_000i32;
         let perm_res = execute_permanent_transfer(
             &driver,
+            base,
             table_base,
             PermanentTransferPayload {
                 uid: player.id,
@@ -1052,7 +1122,7 @@ mod tests {
             }
         }
 
-        let undo_perm = revert_last_transfer_action(&driver, table_base, player.id)
+        let undo_perm = revert_last_transfer_action(&driver, base, table_base, player.id)
             .expect("revert permanent transfer");
         undo_guard.pending_revert = false;
         assert!(undo_perm.0.success, "undo permanent failed: {}", undo_perm.0.message);
@@ -1149,7 +1219,7 @@ mod tests {
             "pd_base must be in dest_team squad during loan"
         );
 
-        let undo_loan = revert_last_transfer_action(&driver, table_base, player.id)
+        let undo_loan = revert_last_transfer_action(&driver, base, table_base, player.id)
             .expect("revert loan transfer");
         undo_guard.pending_revert = false;
         assert!(undo_loan.0.success, "undo loan failed: {}", undo_loan.0.message);
