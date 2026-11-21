@@ -25,6 +25,19 @@ const LOAN_OFFER_SIZE: usize = 0xD0;
 const STATS_MASTER_BUFFER_SIZE: usize = 0x1E0;
 const MAX_SQUAD_SLOTS: usize = 512;
 
+const CLUB_FIN_MONTH_BOUGHT_OFF: u64 = 0x2A4;
+const CLUB_FIN_MONTH_SOLD_OFF: u64 = 0x334;
+const CLUB_FIN_SEASON_BOUGHT_OFF: u64 = 0x4D4;
+const CLUB_FIN_SEASON_SOLD_OFF: u64 = 0x564;
+const PAST_TRANSFER_SIZE: usize = 0xB0;
+const NTC_VTABLE_FALLBACK_RVA: u64 = 0x5A6_CD98;
+const NTC_NATION_UID_OFF: u64 = 0x00C;
+const NTC_PAST_TRANSFER_VEC_OFF: u64 = 0x138;
+const NTC_NATION_PTR_OFF: u64 = 0x170;
+const PERSON_PREV_CLUB_OFF: u64 = 0x138;
+const CONTRACT_START_DATE_OFF: u64 = 0x3C;
+const CONTRACT_JOINED_DATE_OFF: u64 = 0x44;
+
 fn is_valid_ptr(ptr: u64) -> bool {
     (MIN_VALID_PTR..=MAX_VALID_PTR).contains(&ptr)
 }
@@ -43,6 +56,19 @@ struct FinanceBackup {
     fin_ptr: u64,
     orig_bank: i32,
     orig_tb: Option<i32>,
+    orig_month_bought: Option<i32>,
+    orig_season_bought: Option<i32>,
+    orig_month_sold: Option<i32>,
+    orig_season_sold: Option<i32>,
+}
+
+#[derive(Debug, Clone)]
+struct PastTransferBackup {
+    vec_addr: u64,
+    orig_vs: u64,
+    orig_ve: u64,
+    orig_vc: u64,
+    reallocated: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -73,6 +99,10 @@ struct TransferUndoSnapshot {
     finance_backups: Vec<FinanceBackup>,
     injected_offer: Option<InjectedOfferBackup>,
     stats_backup: Option<StatsMasterBackup>,
+    orig_prev_club_ptr: Option<(u64, u64)>,
+    orig_contract_start_date: Option<(u64, [u8; 4])>,
+    orig_contract_joined_date: Option<(u64, [u8; 4])>,
+    past_transfer_backups: Vec<PastTransferBackup>,
 }
 
 static TRANSFER_UNDO_STACK: OnceLock<Mutex<HashMap<u32, TransferUndoSnapshot>>> = OnceLock::new();
@@ -212,15 +242,64 @@ pub fn build_full_transfer_offer_bytes(
     // +0x70 Deadline: set to active day/year
     buf[0x70..0x72].copy_from_slice(&day_of_year.to_le_bytes());
     buf[0x72..0x74].copy_from_slice(&year.to_le_bytes());
-    // +0x74 Status Code 0xA2 (Completed/Registered Official Offer), +0x75 SubState 0x1A
-    buf[0x74] = 0xA2;
-    buf[0x75] = 0x1A;
-    buf[0x76..0x78].copy_from_slice(&day_of_year.to_le_bytes());
+    // +0x74..+0x78: 4-byte DateStruct (day_of_year, year)
+    buf[0x74..0x76].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x76..0x78].copy_from_slice(&year.to_le_bytes());
     buf[0x78..0x80].copy_from_slice(&[0x02, 0x00, 0x00, 0x14, 0x00, 0x00, 0x00, 0x00]);
     buf[0x80..0x88].copy_from_slice(&[0x42, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00]);
     buf[0x88..0x90].copy_from_slice(&[0x01, 0x01, 0x00, 0xFF, 0x00, 0x01, 0x00, 0x00]);
     // +0x90..+0xD0 remain zeros
     buf
+}
+
+pub fn build_past_transfer_bytes(
+    person_ptr: u64,
+    player_nation_ptr: u64,
+    dest_team_ptr: u64,
+    src_senior_team_ptr: u64,
+    dest_comp_ptr: u64,
+    src_comp_ptr: u64,
+    day_of_year: u16,
+    year: u16,
+    fee_gbp: i32,
+    age_u8: u8,
+) -> [u8; PAST_TRANSFER_SIZE] {
+    let mut buf = [0u8; PAST_TRANSFER_SIZE];
+    buf[0x00..0x08].copy_from_slice(&person_ptr.to_le_bytes());
+    buf[0x08..0x10].copy_from_slice(&player_nation_ptr.to_le_bytes());
+    buf[0x10..0x18].copy_from_slice(&dest_team_ptr.to_le_bytes());
+    buf[0x18..0x20].copy_from_slice(&src_senior_team_ptr.to_le_bytes());
+    buf[0x20..0x28].copy_from_slice(&dest_comp_ptr.to_le_bytes());
+    buf[0x28..0x30].copy_from_slice(&src_comp_ptr.to_le_bytes());
+    buf[0x60..0x62].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x62..0x64].copy_from_slice(&year.to_le_bytes());
+    buf[0x70..0x74].copy_from_slice(&fee_gbp.to_le_bytes());
+    for off in [0x74usize, 0x78, 0x7C, 0x80, 0x84] {
+        buf[off..off + 4].copy_from_slice(&(-1i32).to_le_bytes());
+    }
+    buf[0x8C..0x90].copy_from_slice(&0x0000_00FFu32.to_le_bytes());
+    buf[0x90..0x94].copy_from_slice(&0x10u32.to_le_bytes());
+    buf[0x98..0x9C].copy_from_slice(&0x02u32.to_le_bytes());
+    buf[0xA0..0xA8].copy_from_slice(&[age_u8, 0x02, 0x01, 0, 0, 0, 0, 0]);
+    buf
+}
+
+pub fn compute_finance_ledger_delta(orig_month: i32, orig_season: i32, fee: i32) -> (i32, i32) {
+    let pos_fee = fee.max(0);
+    (orig_month.saturating_add(pos_fee), orig_season.saturating_add(pos_fee))
+}
+
+pub fn compute_player_age_u8(birth_day: u16, birth_year: u16, cur_day: u16, cur_year: u16) -> u8 {
+    if !(1950..=2050).contains(&birth_year) || cur_year <= birth_year {
+        return 22;
+    }
+    let b_doy = birth_day & 0x01FF;
+    let c_doy = cur_day & 0x01FF;
+    let mut age = (cur_year - birth_year) as i32;
+    if c_doy < b_doy {
+        age -= 1;
+    }
+    age.clamp(15, 50) as u8
 }
 
 pub fn build_loan_offer_bytes(
@@ -251,10 +330,9 @@ pub fn build_loan_offer_bytes(
     buf[0x6E..0x70].copy_from_slice(&year.to_le_bytes());
     buf[0x70..0x72].copy_from_slice(&day_of_year.to_le_bytes());
     buf[0x72..0x74].copy_from_slice(&year.to_le_bytes());
-    // +0x74 Status Code 0xA6 (Completed/Active Loan Offer), +0x75 SubState 0x1A
-    buf[0x74] = 0xA6;
-    buf[0x75] = 0x1A;
-    buf[0x76..0x78].copy_from_slice(&day_of_year.to_le_bytes());
+    // +0x74..+0x78: 4-byte DateStruct (day_of_year, year)
+    buf[0x74..0x76].copy_from_slice(&day_of_year.to_le_bytes());
+    buf[0x76..0x78].copy_from_slice(&year.to_le_bytes());
     buf[0x88..0x90].copy_from_slice(&[0x01, 0x00, 0x02, 0xFF, 0x00, 0x01, 0x00, 0x00]);
     // +0x90..+0xD0 remain zeros
     buf
@@ -1011,6 +1089,52 @@ pub fn read_live_transfer_state(
     })
 }
 
+fn find_ntc_for_nation(driver: &ProcessHandle, ntc_vt: u64, target_nation: u64, nation_uid: u32) -> Option<u64> {
+    let vt_bytes = ntc_vt.to_le_bytes();
+    let mut addr = 0x1000_0000u64;
+    while addr < 0x7FFF_FFFF_FFFFu64 {
+        let Some((base_addr, region_size, state, protect)) = driver.query_memory_region(addr) else {
+            break;
+        };
+        let is_rw = state == 0x1000
+            && (protect & 0xCC) != 0
+            && (protect & super::driver::PAGE_GUARD) == 0
+            && (protect & super::driver::PAGE_NOACCESS) == 0
+            && region_size > 0;
+        if is_rw {
+            let mut off = 0usize;
+            while off < region_size {
+                let chunk_sz = (region_size - off).min(0x40_0000);
+                if let Some(buf) = driver.read_bytes(base_addr + off as u64, chunk_sz) {
+                    for pos in (0..buf.len().saturating_sub(7)).step_by(8) {
+                        if buf[pos..pos + 8] == vt_bytes {
+                            let inst = base_addr + off as u64 + pos as u64;
+                            if driver.read_u64(inst + NTC_NATION_PTR_OFF).unwrap_or(0) == target_nation
+                                && driver.read_u32(inst + NTC_NATION_UID_OFF).unwrap_or(0) == nation_uid
+                            {
+                                if let (Some(vs), Some(ve), Some(vc)) = (
+                                    driver.read_u64(inst + NTC_PAST_TRANSFER_VEC_OFF),
+                                    driver.read_u64(inst + NTC_PAST_TRANSFER_VEC_OFF + 8),
+                                    driver.read_u64(inst + NTC_PAST_TRANSFER_VEC_OFF + 16),
+                                ) {
+                                    let vec_ok = (vs == 0 && ve == 0 && vc == 0)
+                                        || (is_valid_ptr(vs) && ve >= vs && vc >= ve && (ve - vs) % 8 == 0 && (vc - vs) <= 0x10000);
+                                    if vec_ok {
+                                        return Some(inst);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                off += chunk_sz;
+            }
+        }
+        addr = base_addr.saturating_add((region_size as u64).max(0x1000));
+    }
+    None
+}
+
 fn verify_uid_before_write(driver: &ProcessHandle, person_ptr: u64, expected_uid: u32) -> Result<(), String> {
     let live_uid = driver
         .read_u32(person_ptr + 0x0C)
@@ -1103,15 +1227,28 @@ pub fn execute_permanent_transfer(
                 payload.transfer_fee,
             );
 
+            let b_mb = if buyer_full { driver.read_i32(buyer_fin + CLUB_FIN_MONTH_BOUGHT_OFF) } else { None };
+            let b_sb = if buyer_full { driver.read_i32(buyer_fin + CLUB_FIN_SEASON_BOUGHT_OFF) } else { None };
+            let s_ms = if seller_full { driver.read_i32(seller_fin + CLUB_FIN_MONTH_SOLD_OFF) } else { None };
+            let s_ss = if seller_full { driver.read_i32(seller_fin + CLUB_FIN_SEASON_SOLD_OFF) } else { None };
+
             finance_backups.push(FinanceBackup {
                 fin_ptr: buyer_fin,
                 orig_bank: buyer_bank,
                 orig_tb: buyer_tb,
+                orig_month_bought: b_mb,
+                orig_season_bought: b_sb,
+                orig_month_sold: None,
+                orig_season_sold: None,
             });
             finance_backups.push(FinanceBackup {
                 fin_ptr: seller_fin,
                 orig_bank: seller_bank,
                 orig_tb: seller_tb.map(|(tb, _)| tb),
+                orig_month_bought: None,
+                orig_season_bought: None,
+                orig_month_sold: s_ms,
+                orig_season_sold: s_ss,
             });
 
             write_i32_val(driver, buyer_fin + 0x14, new_bb)?;
@@ -1121,6 +1258,16 @@ pub fn execute_permanent_transfer(
             }
             if let Some(stb) = new_stb {
                 write_i32_val(driver, seller_fin + 0x7CC, stb)?;
+            }
+            if let (Some(mb), Some(sb)) = (b_mb, b_sb) {
+                let (nmb, nsb) = compute_finance_ledger_delta(mb, sb, payload.transfer_fee);
+                write_i32_val(driver, buyer_fin + CLUB_FIN_MONTH_BOUGHT_OFF, nmb)?;
+                write_i32_val(driver, buyer_fin + CLUB_FIN_SEASON_BOUGHT_OFF, nsb)?;
+            }
+            if let (Some(ms), Some(ss)) = (s_ms, s_ss) {
+                let (nms, nss) = compute_finance_ledger_delta(ms, ss, payload.transfer_fee);
+                write_i32_val(driver, seller_fin + CLUB_FIN_MONTH_SOLD_OFF, nms)?;
+                write_i32_val(driver, seller_fin + CLUB_FIN_SEASON_SOLD_OFF, nss)?;
             }
         }
     }
@@ -1144,6 +1291,93 @@ pub fn execute_permanent_transfer(
     // Season stats separation: zero active PD+0x110 stats buffer on mid-season move
     let stats_backup = reset_pd_stats_master(driver, ptrs.player_data_base)?;
 
+    // Domain 3: Person+0x138 (PreviousClub*) & FULL_CONTRACT +0x3C/+0x44 DateStructs (NEVER touch PD+0x1D8!)
+    let mut orig_prev_club_ptr = None;
+    if is_valid_ptr(src_club_ptr) && src_club_ptr != payload.destination_club_ptr {
+        if let Some(prev_c) = driver.read_u64(ptrs.person_ptr + PERSON_PREV_CLUB_OFF) {
+            orig_prev_club_ptr = Some((ptrs.person_ptr, prev_c));
+            let _ = write_u64_val(driver, ptrs.person_ptr + PERSON_PREV_CLUB_OFF, src_club_ptr);
+        }
+    }
+    let live_date_opt = resolve_live_date(driver, Some(table_base));
+    let mut orig_contract_start_date = None;
+    let mut orig_contract_joined_date = None;
+    if let Some((ld_day, ld_yr)) = live_date_opt {
+        let mut live_date_bytes = [0u8; 4];
+        live_date_bytes[0..2].copy_from_slice(&ld_day.to_le_bytes());
+        live_date_bytes[2..4].copy_from_slice(&ld_yr.to_le_bytes());
+        if let Some(b_start) = driver.read_bytes(contract_ptr + CONTRACT_START_DATE_OFF, 4) {
+            if let Ok(arr) = <[u8; 4]>::try_from(b_start.as_slice()) {
+                orig_contract_start_date = Some((contract_ptr, arr));
+                let _ = driver.write_bytes_protected(contract_ptr + CONTRACT_START_DATE_OFF, &live_date_bytes);
+            }
+        }
+        if let Some(b_joined) = driver.read_bytes(contract_ptr + CONTRACT_JOINED_DATE_OFF, 4) {
+            if let Ok(arr) = <[u8; 4]>::try_from(b_joined.as_slice()) {
+                orig_contract_joined_date = Some((contract_ptr, arr));
+                let _ = driver.write_bytes_protected(contract_ptr + CONTRACT_JOINED_DATE_OFF, &live_date_bytes);
+            }
+        }
+    }
+
+    // Domain 2: PAST_TRANSFER (0xB0) into NATIONAL_TEAM_CONTAINER + 0x138 (buyer & seller if cross-border)
+    let mut past_transfer_backups = Vec::new();
+    let p_nation = driver.read_u64(ptrs.person_ptr + 0x70).unwrap_or(0);
+    let src_senior_team = resolve_club_first_team(driver, src_club_ptr).unwrap_or(parent_team);
+    let dest_comp = driver.read_u64(dest_team + 0x50).unwrap_or(0);
+    let src_comp = driver.read_u64(src_senior_team + 0x50).unwrap_or(0);
+    let (b_day, b_yr) = driver
+        .read_bytes(ptrs.person_ptr + 0x44, 4)
+        .map(|b| (u16::from_le_bytes([b[0], b[1]]), u16::from_le_bytes([b[2], b[3]])))
+        .unwrap_or((0, 0));
+    let age_u8 = compute_player_age_u8(b_day, b_yr, cur_day, cur_yr);
+    let ptx_bytes = build_past_transfer_bytes(
+        ptrs.person_ptr, p_nation, dest_team, src_senior_team, dest_comp, src_comp,
+        cur_day, cur_yr, payload.transfer_fee, age_u8,
+    );
+    if let Ok(ptx_page) = driver.alloc_rw_page(0x1000) {
+        if driver.write_bytes_protected(ptx_page, &ptx_bytes).is_ok() {
+            let buyer_nation = driver.read_u64(payload.destination_club_ptr + 0xD8).unwrap_or(0);
+            let seller_nation = if is_valid_ptr(src_club_ptr) { driver.read_u64(src_club_ptr + 0xD8).unwrap_or(0) } else { 0 };
+            let mut nations = Vec::new();
+            if is_valid_ptr(buyer_nation) { nations.push(buyer_nation); }
+            if is_valid_ptr(seller_nation) && seller_nation != buyer_nation { nations.push(seller_nation); }
+            let ntc_vt = module_base + NTC_VTABLE_FALLBACK_RVA;
+            for nat in nations {
+                let nat_uid = driver.read_u32(nat + 0x0C).unwrap_or(0);
+                if let Some(ntc_inst) = find_ntc_for_nation(driver, ntc_vt, nat, nat_uid) {
+                    let vec_addr = ntc_inst + NTC_PAST_TRANSFER_VEC_OFF;
+                    if let (Some(vs), Some(ve), Some(vc)) = (driver.read_u64(vec_addr), driver.read_u64(vec_addr + 8), driver.read_u64(vec_addr + 16)) {
+                        if ve < vc {
+                            if write_u64_val(driver, ve, ptx_page).is_ok() && write_u64_val(driver, vec_addr + 8, ve + 8).is_ok() {
+                                past_transfer_backups.push(PastTransferBackup { vec_addr, orig_vs: vs, orig_ve: ve, orig_vc: vc, reallocated: false });
+                            }
+                        } else if ve >= vs && (ve - vs) % 8 == 0 {
+                            let cnt = ((ve - vs) / 8) as usize;
+                            let new_cap = (cnt + 16) * 8;
+                            if let Ok(new_buf) = driver.alloc_rw_page(new_cap) {
+                                let copied = if cnt == 0 {
+                                    true
+                                } else {
+                                    driver.read_bytes(vs, cnt * 8).map(|old| driver.write_bytes_protected(new_buf, &old).is_ok()).unwrap_or(false)
+                                };
+                                if copied && write_u64_val(driver, new_buf + (cnt * 8) as u64, ptx_page).is_ok() {
+                                    let mut hdr = [0u8; 24];
+                                    hdr[0..8].copy_from_slice(&new_buf.to_le_bytes());
+                                    hdr[8..16].copy_from_slice(&(new_buf + ((cnt + 1) * 8) as u64).to_le_bytes());
+                                    hdr[16..24].copy_from_slice(&(new_buf + new_cap as u64).to_le_bytes());
+                                    if driver.write_bytes_protected(vec_addr, &hdr).is_ok() {
+                                        past_transfer_backups.push(PastTransferBackup { vec_addr, orig_vs: vs, orig_ve: ve, orig_vc: vc, reallocated: true });
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     {
         let mut map = undo_stack().lock().unwrap_or_else(|e| e.into_inner());
         map.insert(
@@ -1163,6 +1397,10 @@ pub fn execute_permanent_transfer(
                 finance_backups,
                 injected_offer,
                 stats_backup,
+                orig_prev_club_ptr,
+                orig_contract_start_date,
+                orig_contract_joined_date,
+                past_transfer_backups,
             },
         );
     }
@@ -1301,6 +1539,10 @@ pub fn execute_loan_transfer(
                 finance_backups: Vec::new(),
                 injected_offer,
                 stats_backup,
+                orig_prev_club_ptr: None,
+                orig_contract_start_date: None,
+                orig_contract_joined_date: None,
+                past_transfer_backups: Vec::new(),
             },
         );
     }
@@ -1386,6 +1628,10 @@ pub fn execute_terminate_loan(
                 finance_backups: Vec::new(),
                 injected_offer: None,
                 stats_backup: None,
+                orig_prev_club_ptr: None,
+                orig_contract_start_date: None,
+                orig_contract_joined_date: None,
+                past_transfer_backups: Vec::new(),
             },
         );
     }
@@ -1423,7 +1669,25 @@ pub fn revert_last_transfer_action(
         let _ = cancel_injected_offer(driver, module_base, inj);
     }
 
-    // Restore season stats buffer if present
+    if let Some((pb, prev_c)) = snap.orig_prev_club_ptr {
+        let _ = write_u64_val(driver, pb + PERSON_PREV_CLUB_OFF, prev_c);
+    }
+    if let Some((cp, b)) = snap.orig_contract_start_date {
+        let _ = driver.write_bytes_protected(cp + CONTRACT_START_DATE_OFF, &b);
+    }
+    if let Some((cp, b)) = snap.orig_contract_joined_date {
+        let _ = driver.write_bytes_protected(cp + CONTRACT_JOINED_DATE_OFF, &b);
+    }
+    for ptb in &snap.past_transfer_backups {
+        let mut hdr = [0u8; 24];
+        hdr[0..8].copy_from_slice(&ptb.orig_vs.to_le_bytes());
+        hdr[8..16].copy_from_slice(&ptb.orig_ve.to_le_bytes());
+        hdr[16..24].copy_from_slice(&ptb.orig_vc.to_le_bytes());
+        let _ = driver.write_bytes_protected(ptb.vec_addr, &hdr);
+        if !ptb.reallocated {
+            let _ = write_u64_val(driver, ptb.orig_ve, 0);
+        }
+    }
     if let Some(ref sb) = snap.stats_backup {
         if is_valid_ptr(sb.stats_ptr) && !sb.orig_bytes.is_empty() {
             let _ = driver.write_bytes_protected(sb.stats_ptr, &sb.orig_bytes);
@@ -1458,6 +1722,18 @@ pub fn revert_last_transfer_action(
         write_i32_val(driver, fb.fin_ptr + 0x14, fb.orig_bank)?;
         if let Some(tb) = fb.orig_tb {
             write_i32_val(driver, fb.fin_ptr + 0x7CC, tb)?;
+        }
+        if let Some(mb) = fb.orig_month_bought {
+            write_i32_val(driver, fb.fin_ptr + CLUB_FIN_MONTH_BOUGHT_OFF, mb)?;
+        }
+        if let Some(sb) = fb.orig_season_bought {
+            write_i32_val(driver, fb.fin_ptr + CLUB_FIN_SEASON_BOUGHT_OFF, sb)?;
+        }
+        if let Some(ms) = fb.orig_month_sold {
+            write_i32_val(driver, fb.fin_ptr + CLUB_FIN_MONTH_SOLD_OFF, ms)?;
+        }
+        if let Some(ss) = fb.orig_season_sold {
+            write_i32_val(driver, fb.fin_ptr + CLUB_FIN_SEASON_SOLD_OFF, ss)?;
         }
     }
 

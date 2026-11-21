@@ -7,6 +7,57 @@ fn main() {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn test_offer_bytes_datestruct_at_74_regression() {
+        let fto = app_lib::fm_core::editor_transfers::build_full_transfer_offer_bytes(
+            0x145A_0000, 0x1000, 0x2000, 0x3000, 5_000_000, 244, 2030,
+        );
+        assert_eq!(u16::from_le_bytes([fto[0x74], fto[0x75]]), 244);
+        assert_eq!(u16::from_le_bytes([fto[0x76], fto[0x77]]), 2030);
+        assert_eq!(u64::from_le_bytes(fto[0x00..0x08].try_into().unwrap()), 0x145A_0000);
+        let lo = app_lib::fm_core::editor_transfers::build_loan_offer_bytes(
+            0x145A_1111, 0x1000, 0x2000, 0x3000, 244, 2030,
+        );
+        assert_eq!(u16::from_le_bytes([lo[0x74], lo[0x75]]), 244);
+        assert_eq!(u16::from_le_bytes([lo[0x76], lo[0x77]]), 2030);
+        assert_eq!(u64::from_le_bytes(lo[0x00..0x08].try_into().unwrap()), 0x145A_1111);
+    }
+
+    #[test]
+    fn test_build_past_transfer_bytes_layout() {
+        let b = app_lib::fm_core::editor_transfers::build_past_transfer_bytes(
+            0x1111, 0x2222, 0x3333, 0x4444, 0x5555, 0x6666, 244, 2030, 5_000_000, 21,
+        );
+        assert_eq!(u64::from_le_bytes(b[0x00..0x08].try_into().unwrap()), 0x1111);
+        assert_eq!(u64::from_le_bytes(b[0x08..0x10].try_into().unwrap()), 0x2222);
+        assert_eq!(u64::from_le_bytes(b[0x10..0x18].try_into().unwrap()), 0x3333);
+        assert_eq!(u64::from_le_bytes(b[0x18..0x20].try_into().unwrap()), 0x4444);
+        assert_eq!(u64::from_le_bytes(b[0x20..0x28].try_into().unwrap()), 0x5555);
+        assert_eq!(u64::from_le_bytes(b[0x28..0x30].try_into().unwrap()), 0x6666);
+        assert_eq!(u16::from_le_bytes([b[0x60], b[0x61]]), 244);
+        assert_eq!(u16::from_le_bytes([b[0x62], b[0x63]]), 2030);
+        assert_eq!(i32::from_le_bytes(b[0x70..0x74].try_into().unwrap()), 5_000_000);
+        for off in [0x74usize, 0x78, 0x7C, 0x80, 0x84] {
+            assert_eq!(i32::from_le_bytes(b[off..off + 4].try_into().unwrap()), -1);
+        }
+        assert_eq!(u32::from_le_bytes(b[0x8C..0x90].try_into().unwrap()), 0xFF);
+        assert_eq!(u32::from_le_bytes(b[0x90..0x94].try_into().unwrap()), 0x10);
+        assert_eq!(u32::from_le_bytes(b[0x98..0x9C].try_into().unwrap()), 0x02);
+        assert_eq!(b[0xA0], 21);
+        assert_eq!(b[0xA1], 0x02);
+        assert_eq!(b[0xA2], 0x01);
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_player_age_u8(100, 2008, 244, 2030), 22);
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_player_age_u8(100 | 0x4000, 2008, 244, 2030), 22);
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_player_age_u8(300, 2008, 244, 2030), 21);
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_player_age_u8(0, 0, 244, 2030), 22);
+    }
+
+    #[test]
+    fn test_compute_finance_ledger_delta_and_saturation() {
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_finance_ledger_delta(77304, 22241810, 5_000_000), (5077304, 27241810));
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_finance_ledger_delta(100, 200, -500), (100, 200));
+        assert_eq!(app_lib::fm_core::editor_transfers::compute_finance_ledger_delta(i32::MAX - 10, i32::MAX, 100), (i32::MAX, i32::MAX));
+    }
     use app_lib::fm_core::database::InMemoryPlayerDb;
     use app_lib::fm_core::development::*;
     use app_lib::fm_core::match_intel::*;
@@ -498,8 +549,8 @@ mod tests {
         assert_eq!(i32::from_le_bytes(bytes[0x50..0x54].try_into().unwrap()), fee);
         assert_eq!(u16::from_le_bytes(bytes[0x68..0x6A].try_into().unwrap()), day);
         assert_eq!(u16::from_le_bytes(bytes[0x6A..0x6C].try_into().unwrap()), yr);
-        assert_eq!(bytes[0x74], 0xA2); // status byte
-        assert_eq!(bytes[0x75], 0x1A); // substate byte
+        assert_eq!(u16::from_le_bytes(bytes[0x74..0x76].try_into().unwrap()), day);
+        assert_eq!(u16::from_le_bytes(bytes[0x76..0x78].try_into().unwrap()), yr);
     }
 
     #[test]
@@ -530,8 +581,8 @@ mod tests {
         assert_eq!(u64::from_le_bytes(bytes[0x48..0x50].try_into().unwrap()), sell_team);
         assert_eq!(u16::from_le_bytes(bytes[0x68..0x6A].try_into().unwrap()), day);
         assert_eq!(u16::from_le_bytes(bytes[0x6A..0x6C].try_into().unwrap()), yr);
-        assert_eq!(bytes[0x74], 0xA6); // status byte
-        assert_eq!(bytes[0x75], 0x1A); // substate byte
+        assert_eq!(u16::from_le_bytes(bytes[0x74..0x76].try_into().unwrap()), day);
+        assert_eq!(u16::from_le_bytes(bytes[0x76..0x78].try_into().unwrap()), yr);
     }
 
     #[test]
